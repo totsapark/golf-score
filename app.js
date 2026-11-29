@@ -7,7 +7,7 @@ import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
 import { createMap, createReplay, satLayer, nativeZoom, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.24.0';
+const APPVER = '2.25.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -448,13 +448,22 @@ function rCreate() {
     <label class="lb">คุณตีด้วยไหม</label><div class="seg" id="c_role"><button data-v="" class="on">⛳ ตีด้วย</button><button data-v="watch">👀 ไม่ได้ตี (จัดการ/ลุ้น)</button></div>
     <div id="c_lunchw" style="display:none"><label class="lb">ร่วมหารค่าข้าวด้วยไหม</label><div class="seg" id="c_lunch"><button data-v="1" class="on">🍛 ร่วม</button><button data-v="0">🙅 ไม่ร่วม</button></div></div>
     <label class="lb">PIN แก๊ง 4 หลัก</label><input id="c_pin" class="pin" type="tel" inputmode="numeric" maxlength="4" placeholder="••••"></div>
-  <div class="card"><div class="trow"><span style="flex:1"><h2 style="margin:0">🎲 สุ่มซวย</h2><span class="muted" style="font-size:12px">เกมเงินรายหลุม · Olympic / Best one-two เปิดเพิ่มได้ในแท็บแก๊ง</span></span><button class="sw on" id="c_money" type="button"></button></div>
+  <div class="card"><h2>💰 เกมเงิน</h2><p class="muted" style="margin:-8px 0 6px">เลือกได้หลายเกม · ปรับทีหลังได้ในแท็บแก๊ง</p>
+    <div class="trow"><span style="flex:1"><b>🎲 สุ่มซวย</b><br><span class="muted" style="font-size:12px">เกมเงินรายหลุม</span></span><button class="sw on" id="c_money" type="button"></button></div>
     <div id="c_moneyopts">
     
     <label class="lb">รูปแบบ</label><div class="seg" id="c_mode">${MMODES.map(([v, t], k) => `<button data-v="${v}" class="${k ? '' : 'on'}">${t}</button>`).join('')}</div>
     <div class="grid3">${[20, 20, 10].map((a, k) => `<div><label class="lb" id="c_l${k + 1}">${MLAB.last2[k]}</label><input id="c_a${k + 1}" type="number" inputmode="numeric" value="${a}"></div>`).join('')}</div>
     <label class="lb">จัดอันดับด้วย</label><div class="seg" id="c_by"><button data-v="gross" class="on">Gross</button><button data-v="net">Net (หักแต้มต่อ)</button></div>
     <label class="lb">อันดับที่โดนมีคนเสมอกัน</label><div class="seg" id="c_tie"><button data-v="all" class="on">เสียทุกคน</button><button data-v="putt">ตัดด้วยพัตต์</button><button data-v="one">สุ่ม 1 คน</button></div></div>
+    <div class="trow" style="margin-top:12px"><span style="flex:1"><b>🥇 Olympic</b><br><span class="muted" style="font-size:12px">1 พัตต์ได้แต้มตามความไกล · เบอร์ดี้คูณแต้ม</span></span><button class="sw" id="c_oly" type="button"></button></div>
+    <div id="c_olyopts" style="display:none"><div class="grid2"><div><label class="lb">บาท / แต้ม</label><input id="c_orate" type="number" inputmode="numeric" value="10"></div><div><label class="lb">เบอร์ดี้ขึ้นไป คูณ</label><input id="c_omul" type="number" inputmode="numeric" value="2"></div></div>
+      <label class="lb">เงิน Olympic</label><div class="seg" id="c_oset">${SETTLE.map(([v, t], k) => `<button data-v="${v}" class="${k ? '' : 'on'}">${t}</button>`).join('')}</div></div>
+    <div class="trow" style="margin-top:12px"><span style="flex:1"><b>🤝 Best one / Best two</b><br><span class="muted" style="font-size:12px">แบ่งทีม · นับชนะรายหลุม · จ่ายทีเดียวตอนจบ</span></span><button class="sw" id="c_best" type="button"></button></div>
+    <div id="c_bestopts" style="display:none"><div class="grid2"><div><label class="lb">Best one (บาท/หลุม/คน)</label><input id="c_b1" type="number" inputmode="numeric" value="20"></div><div><label class="lb">Best two (บาท/หลุม/คน)</label><input id="c_b2" type="number" inputmode="numeric" value="20"></div></div>
+      <label class="lb">นับสกอร์</label><div class="seg" id="c_bby"><button data-v="gross" class="on">Gross</button><button data-v="net">Net</button></div>
+      <label class="lb">เงิน Best</label><div class="seg" id="c_bset">${SETTLE.map(([v, t], k) => `<button data-v="${v}" class="${k ? '' : 'on'}">${t}</button>`).join('')}</div>
+      <p class="muted" style="font-size:12px;margin:6px 0 0">👥 แบ่งทีมได้ในแท็บแก๊ง หลังเพื่อนเข้าแก๊งแล้ว</p></div>
     </div>
   <button class="btn full big-btn" data-act="docreate">✅ สร้างแก๊ง</button>
   <button class="btn sec full" data-act="home">ยกเลิก</button>`;
@@ -463,6 +472,7 @@ function rCreate() {
   document.getElementById('c_mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const m = b.dataset.v, def = m === 'last2' ? [20, 20, 10] : [30, 20, 10];
     [1, 2, 3].forEach(k => { document.getElementById('c_l' + k).textContent = MLAB[m][k - 1]; document.getElementById('c_a' + k).value = def[k - 1]; }); });
   document.getElementById('c_money').onclick = e => { const on = e.currentTarget.classList.toggle('on'); document.getElementById('c_moneyopts').style.display = on ? '' : 'none';  };
+  [['c_oly', 'c_olyopts'], ['c_best', 'c_bestopts']].forEach(([sw, box]) => { document.getElementById(sw).onclick = e => { const on = e.currentTarget.classList.toggle('on'); document.getElementById(box).style.display = on ? '' : 'none'; }; });
   $app.querySelectorAll('.seg').forEach(s => s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }));
 }
 // ช่องที่กรอกไม่ครบ: เลื่อนไปหา ขึ้นกรอบแดง และวางเคอร์เซอร์ให้พิมพ์ได้เลย
@@ -479,7 +489,9 @@ async function doCreate() {
   let code; for (let k = 0; k < 5; k++) { code = newCode(); if (!(await ST.get('games/' + code + '/meta'))) break; }
   const holes = +seg('c_holes'), cid = UI.pendGeo?.d?.cid || (course ? slug(course) : ''), lib = UI.pendGeo?.d?.lib || (cid ? UI.courses?.[cid] || UI.courses?.[slug(course)] : null);
   const meta = { code, course, cid, date: v('c_date') || today(), tee: document.querySelector('#c_tee .on')?.dataset.tee || lib?.tee || '', holes, cr: lib?.cr || '', slope: lib?.slope || '',
-    pinHash: await sha(code + ':' + pin), amounts: [+v('c_a1') || 0, +v('c_a2') || 0, +v('c_a3') || 0], moneyBy: seg('c_by'), tieRule: seg('c_tie'), moneyMode: seg('c_mode'), money: document.getElementById('c_money').classList.contains('on'), host: UID, lunch: '', createdAt: Date.now(), penIn: true };
+    pinHash: await sha(code + ':' + pin), amounts: [+v('c_a1') || 0, +v('c_a2') || 0, +v('c_a3') || 0], moneyBy: seg('c_by'), tieRule: seg('c_tie'), moneyMode: seg('c_mode'), money: document.getElementById('c_money').classList.contains('on'),
+    oly: { on: document.getElementById('c_oly').classList.contains('on'), rate: +v('c_orate') || 0, mul: +v('c_omul') || 2, settle: seg('c_oset') },
+    best: { on: document.getElementById('c_best').classList.contains('on'), one: +v('c_b1') || 0, two: +v('c_b2') || 0, by: seg('c_bby'), settle: seg('c_bset'), matches: [{ n: 1, a: [], b: [] }] }, host: UID, lunch: '', createdAt: Date.now(), penIn: true };
   const pid = 'p' + Date.now().toString(36); meta.hostPid = pid;
   const game = { meta, players: { [pid]: { name, hc: v('c_hc'), uid: UID, color: COLORS[0], joinedAt: Date.now(), host: true, ...(seg('c_role') === 'watch' ? { role: 'watch', lunch: seg('c_lunch') === '1', hc: '' } : {}) } }, holes: {} };
   const pg = UI.pendGeo?.d, P = pg ? parsOf(pg) : { pars: lib?.pars || {}, si: lib?.si || {}, n: Object.keys(lib?.pars || {}).length };

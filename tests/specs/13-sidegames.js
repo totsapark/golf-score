@@ -61,4 +61,15 @@ module.exports = async t => {
   t.ok('net card shows pay / receive amounts', /รับ/.test(net) && /จ่าย/.test(net), net);
   t.ok('no page errors', !P.errs.length, P.errs);
   await P.ctx.close();
+  // all three money games can be chosen when creating the gang
+  const Q = await phone(t), C = await Q.page();
+  await open(t, C); await C.tap('[data-act=create]');
+  await C.tap('#c_oly'); await C.fill('#c_orate', '5'); await C.tap('#c_oset [data-v=pot]');
+  await C.tap('#c_best'); await C.fill('#c_b1', '30'); await C.fill('#c_b2', '0');
+  await C.fill('#c_name', 'ต้น'); await C.fill('#c_pin', '1234'); await C.tap('[data-act=docreate]'); await C.waitForSelector('.qr svg');
+  const c2 = await C.$eval('.code', e => e.textContent), m2 = (await mockdb(C)).games[c2].meta;
+  t.ok('create form: Unlucky Draw + Olympic + Best one/two saved', m2.money === true && m2.oly.on && m2.oly.rate === 5 && m2.oly.settle === 'pot' && m2.best.on && m2.best.one === 30 && m2.best.two === 0, { oly: m2.oly, best: m2.best });
+  t.ok('gang tab shows team picker straight away', !!(await C.$('.match')));
+  t.ok('no page errors (create)', !Q.errs.length, Q.errs);
+  await Q.ctx.close();
 };
