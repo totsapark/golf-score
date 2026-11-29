@@ -27,7 +27,7 @@ module.exports = async t => {
   t.ok('GPS back on when visible', s.active === 1, s);
   await H.tap('[data-tab=gang]'); await H.tap('[data-act=eco]'); await H.clock.runFor(500);
   await H.tap('[data-tab=hole]'); const a = await L(); await H.clock.runFor(61000); s = await L();
-  t.ok('battery saver: no continuous GPS, polls ~every 20 s', s.active === 0 && s.once - a.once >= 3 && s.once - a.once <= 4, { ...s, polls: s.once - a.once });
+  t.ok('battery saver: no continuous GPS, polls ~every minute', s.active === 0 && s.once - a.once >= 1 && s.once - a.once <= 2, { ...s, polls: s.once - a.once });
   await H.tap('[data-tab=map]'); await H.clock.runFor(500); s = await L();
   t.ok('battery saver: map tab uses live GPS', s.active === 1, s);
   t.ok('no page errors', !P.errs.length, P.errs);

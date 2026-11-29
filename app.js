@@ -7,7 +7,7 @@ import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
 import { createMap, createReplay, satLayer, nativeZoom, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.29.0';
+const APPVER = '2.30.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -247,7 +247,7 @@ function showDraw(i) {
 }
 
 /* ---------- GPS ---------- */
-// ปกติ: ติดตาม GPS ต่อเนื่อง · โหมดประหยัดแบต: ขอตำแหน่งทุก 20 วิ (ยกเว้นหน้าแผนที่ที่ต้องวัดระยะสด)
+// ปกติ: ติดตาม GPS ต่อเนื่อง · โหมดประหยัดแบต: ขอตำแหน่งทุก 1 นาที (ยกเว้นหน้าแผนที่ที่ต้องวัดระยะสด)
 let gpsPoll = null;
 // GPS ให้นิ่งและแม่นขึ้น: เก็บค่าที่อ่านได้ช่วง 5 วิล่าสุด ทิ้งค่าที่คลาดเคลื่อนมาก แล้วเฉลี่ยถ่วงน้ำหนักตามความแม่น (1/acc²)
 let fixes = [];
@@ -267,17 +267,17 @@ function onFix(p) {
 }
 function startGps() {
   if (gpsWatch != null || gpsPoll != null || !navigator.geolocation || document.visibilityState === 'hidden') return;
-  const opt = { enableHighAccuracy: true, maximumAge: PREF.eco ? 15000 : 5000, timeout: 20000 };
+  const opt = { enableHighAccuracy: true, maximumAge: PREF.eco ? 30000 : 5000, timeout: 20000 };
   if (PREF.eco && UI.tab !== 'map') {
     const once = () => navigator.geolocation.getCurrentPosition(onFix, () => {}, opt);
-    once(); gpsPoll = setInterval(once, 20000);
+    once(); gpsPoll = setInterval(once, 60000);
   } else gpsWatch = navigator.geolocation.watchPosition(onFix, () => {}, opt);
 }
-// ส่งตำแหน่งตัวเองให้เพื่อนเห็น: ทุก ~5 วิเมื่อขยับเกิน 5 ม. และอย่างน้อยทุก 30 วิ (ประหยัดแบต: 20 วิ / 10 ม. / 90 วิ)
+// ส่งตำแหน่งตัวเองให้เพื่อนเห็น: ทุก ~5 วิเมื่อขยับเกิน 5 ม. และอย่างน้อยทุก 30 วิ (ประหยัดแบต: 1 นาที / 10 ม. / 2 นาที)
 function sendLoc(force) {
   if (!CODE || !ME || !gps || UI.view !== 'game' || amWatch()) return;
   const now = Date.now(), moved = lastPos ? K.dist([lastPos.lat, lastPos.lng], [gps.lat, gps.lng]) : 1e9;
-  const [gap, mv, beat] = PREF.eco ? [20000, 10, 90000] : [5000, 5, 30000];
+  const [gap, mv, beat] = PREF.eco ? [60000, 10, 120000] : [5000, 5, 30000];
   if (!force && (now - lastPosSent < gap || (moved < mv && now - lastPosSent < beat))) return;
   lastPosSent = now; lastPos = { ...gps };
   ST.set(`locs/${CODE}/${ME}`, { lat: +gps.lat.toFixed(6), lng: +gps.lng.toFixed(6), acc: Math.round(gps.acc || 0), gt: now });
@@ -1134,7 +1134,7 @@ function rGang() {
       ${tgl('🏌️', 'บันทึกช็อต', 'เลือกไม้ + ตำแหน่งทุกช็อต · จบรอบดูแผนที่ย้อนหลังได้ว่าตีไปตรงไหน ระยะเท่าไหร่', 'shotspref', PREF.shots)}
       ${tgl('🌞', 'โหมดกลางแดด', 'ตัวใหญ่ สีเข้ม อ่านง่ายกลางแดด', 'sun', PREF.sun)}
       ${tgl('💡', 'กันจอดับ', 'จอไม่ดับระหว่างเล่น (ปล่อยเองเมื่อไม่แตะ 3 นาที)', 'wake', PREF.wake)}
-      ${tgl('🔋', 'ประหยัดแบต', 'GPS ทุก 20 วิ · จอดับเร็วขึ้น', 'eco', PREF.eco)}
+      ${tgl('🔋', 'ประหยัดแบต', 'GPS ทุก 1 นาที · จอดับเร็วขึ้น', 'eco', PREF.eco)}
     </div>
     <div class="grid2"><div><label class="lb">หน่วยระยะ</label><div class="seg"><button data-act="unit" data-v="y" class="${PREF.unit === 'y' ? 'on' : ''}">หลา</button><button data-act="unit" data-v="m" class="${PREF.unit === 'm' ? 'on' : ''}">เมตร</button></div></div>
       <div data-notr><label class="lb">🌐 ภาษา / Language</label><div class="seg"><button data-act="lang" data-v="th" class="${(PREF.lang || 'th') === 'th' ? 'on' : ''}">ไทย</button><button data-act="lang" data-v="en" class="${PREF.lang === 'en' ? 'on' : ''}">EN</button></div></div></div>
@@ -1308,7 +1308,7 @@ document.addEventListener('click', async e => {
     case 'moneytoggle': { const on = !K.moneyOn(G); if (!on && !(await ask('ปิดสุ่มซวย? (ไม่สุ่มเงินหลุมต่อไป ยอดที่คิดไปแล้วจะไม่แสดง)'))) return; gw('meta/money', on); toast(on ? '🎲 เปิดสุ่มซวยแล้ว' : 'ปิดสุ่มซวยแล้ว'); render(); return; }
     case 'setmeta': gw(`meta/${t.dataset.k}`, t.dataset.k === 'holes' ? +v : v); if (t.dataset.k === 'moneyMode') toast('ใช้กับหลุมที่ยังไม่ได้สุ่ม · หลุมที่จ่ายไปแล้วไม่เปลี่ยน'); return;
     case 'unit': setPref('unit', v); render(); return;
-    case 'eco': setPref('eco', !PREF.eco); toast(PREF.eco ? '🔋 ประหยัดแบต: เปิด (GPS ทุก 20 วิ · จอดับเองถ้าไม่แตะ 1 นาที)' : 'ประหยัดแบต: ปิด'); if (G) { stopGps(); startGps(); } keepAwake(); render(); return;
+    case 'eco': setPref('eco', !PREF.eco); toast(PREF.eco ? '🔋 ประหยัดแบต: เปิด (GPS ทุก 1 นาที · จอดับเองถ้าไม่แตะ 1 นาที)' : 'ประหยัดแบต: ปิด'); if (G) { stopGps(); startGps(); } keepAwake(); render(); return;
     case 'shotspref': setPref('shots', !PREF.shots); toast(PREF.shots ? '📍 เปิดบันทึกช็อต' : 'ปิดบันทึกช็อตแล้ว'); render(); return;
     case 'leave': if (Object.keys(OUT).length && !(await ask(`ยังมีข้อมูลรอส่ง ${Object.keys(OUT).length} รายการ (รอเน็ต) ถ้าออกตอนนี้จะหาย ออกเลยไหม?`))) return;
       if (await ask('ออกจากก๊วนในเครื่องนี้? (คะแนนที่ส่งแล้วยังอยู่ เข้าใหม่ได้ด้วย PIN)')) { DEV.removeItem(okey()); DEV.removeItem(ckey()); setId(CODE, null); go(null); } return;
