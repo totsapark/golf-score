@@ -7,7 +7,7 @@ import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
 import { createMap, createReplay, satLayer, nativeZoom, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.23.0';
+const APPVER = '2.24.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -542,8 +542,8 @@ async function claim(pid, isNew, watch, lunch = true) {
 const PN = id => esc(G.players[id]?.name || '?');
 function olyHoleNote(i) {
   const h = S.olyHole(G, i); if (!h.length) return '';
-  return `<div class="note oly">🥇 <b>Olympic</b> ${h.map(x => `<span class="olyp">${PN(x.id)} <b>${x.pts}</b>${x.bird ? ' 🐦×' + S.olyCfg(G).mul : ''} <span class="muted">(${x.chip ? 'ชิพลง' : x.pd ? x.pd + ' ฟุต' : '?'})</span></span>`).join(' · ')}
-    ${h.some(x => x.missing) ? '<br><span class="warn">⚠️ ใส่ระยะพัตต์ให้ครบ เพื่อเรียงว่าใครไกลกว่า</span>' : ''}</div>`;
+  return `<div class="note oly">🥇 <b>Olympic</b> ${h.map(x => `<span class="olyp">${PN(x.id)} <b>${x.pts}</b>${x.bird ? ' 🐦×' + S.olyCfg(G).mul : ''} <span class="muted">(${x.chip ? 'ชิพลง' : x.rank ? '<span>อันดับ</span> ' + x.rank : '?'})</span></span>`).join(' · ')}
+    ${h.some(x => x.missing) ? '<br><span class="warn">⚠️ กดอันดับความไกลของคนที่ลง 1 พัตต์ให้ครบ</span>' : ''}</div>`;
 }
 const TEAM = { a: '🔵', b: '🔴' };
 function bestHoleNote(i) {
@@ -579,7 +579,7 @@ function rHole() {
       <span>${sc != null ? `<span class="badge ${cl}">${sc} · ${lb}</span>` : ''}${K.gir(G, pid, i) ? '<span class="badge b-gir">GIR</span>' : ''}</span></div>
     <div class="frow"><span class="t">ตีถึงออน${K.penIn(G) ? '<small>รวมลูกโทษแล้ว</small>' : ''}</span>${stepper('on', e.on)}</div>
     <div class="frow"><span class="t">พัตต์</span>${stepper('putt', e.putt)}</div>
-    ${OLY.on && e.putt === 1 ? `<div class="frow"><span class="t">🥇 ระยะพัตต์</span><div class="pdin"><input type="number" inputmode="numeric" min="1" data-pd="${pid}" value="${esc(e.pd ?? '')}" placeholder="?"><span class="muted">ฟุต</span></div></div>` : OLY.on && e.putt === 0 ? '<div class="formula">🥇 ชิพลง = ไกลสุดในหลุมนี้ (Olympic)</div>' : ''}
+    ${OLY.on && e.putt === 1 ? `<div class="frow"><span class="t">🥇 Olympic<small>ลูกไกลเป็นอันดับที่</small></span><div class="orank">${PL.map((_, k) => `<button class="${+e.or === k + 1 ? 'on' : ''}" data-act="orank" data-v="${k + 1}">${k + 1}</button>`).join('')}</div></div>` : OLY.on && e.putt === 0 ? '<div class="formula">🥇 ชิพลง = ไกลสุดในหลุมนี้ (Olympic)</div>' : ''}
     <div class="frow"><span class="t">Tee-off</span><div class="seg">
       <button class="l ${e.tee === 'l' ? 'on' : ''}" data-act="tee" data-v="l">⬅ ซ้าย</button><button class="${e.tee === 's' ? 'on' : ''}" data-act="tee" data-v="s">⬆ ตรง</button><button class="r ${e.tee === 'r' ? 'on' : ''}" data-act="tee" data-v="r">ขวา ➡</button></div></div>
     <div class="grid4 pen">${K.PEN.map(([k, ic, nm, pt]) => `<button class="${e[k] ? 'on' : ''} ${pt ? '' : 'sand'}" data-act="pen" data-v="${k}">${ic} ${nm}${e[k] ? `<b>×${e[k]}</b>` : ''}</button>`).join('')}</div>
@@ -824,7 +824,7 @@ function olyCard(T) {
   const rows = K.players(G).map(p => ({ p, pts: O.pts[p.id], n1: O.ones[p.id], b: O.birds[p.id], v: O.net[p.id] })).sort((a, b) => b.pts - a.pts)
     .map(x => `<tr><td class="l"><b>${esc(x.p.name)}</b></td><td>${x.n1 || '·'}</td><td>${x.b || '·'}</td><td><b>${x.pts}</b></td><td>${baht(x.v)}</td></tr>`).join('');
   return `<div class="card"><h2>🥇 Olympic</h2><p class="muted" style="margin:-4px 0 6px;font-size:12px">${O.cfg.rate} <span>บาท/แต้ม</span> · <span>เบอร์ดี้</span> ×${O.cfg.mul} · ${O.cfg.settle === 'pot' ? '💰 เข้ากองกลาง' : '💸 จ่ายกันเอง'}</p>
-    ${O.missing ? '<div class="note"><span class="warn">⚠️ มีหลุมที่ยังไม่ได้ใส่ระยะพัตต์ แต้มของหลุมนั้นยังเป็นค่าประมาณ</span></div>' : ''}
+    ${O.missing ? '<div class="note"><span class="warn">⚠️ มีหลุมที่ยังไม่ได้กดอันดับความไกล แต้มของหลุมนั้นยังเป็นค่าประมาณ</span></div>' : ''}
     <div class="scroll"><table><tr><th class="l">ผู้เล่น</th><th>1 พัตต์</th><th>🐦</th><th>แต้ม</th><th>เงิน</th></tr>${rows}</table></div></div>`;
 }
 function bestCard(T) {
@@ -971,7 +971,7 @@ function sideCard(host, dis, inp) {
     <div class="trow" style="margin-top:12px"><span style="flex:1"><b>🥇 Olympic</b><br><span class="muted" style="font-size:12px">1 พัตต์ได้แต้มตามความไกล · เบอร์ดี้คูณแต้ม</span></span><button ${dis} class="sw ${O.on ? 'on' : ''}" data-act="olyon"></button></div>
     ${O.on ? `<div class="grid2"><div><label class="lb">บาท / แต้ม</label>${num('oly', 'rate', O.rate, 'เช่น 10')}</div><div><label class="lb">เบอร์ดี้ขึ้นไป คูณ</label>${num('oly', 'mul', O.mul, '2')}</div></div>
       <label class="lb">เงิน Olympic</label>${seg('oly', O.settle)}
-      <p class="muted" style="font-size:12px;margin:6px 0 0">แต้มตามลำดับความไกล: ${n} คน → ${[...Array(Math.max(1, n)).keys()].map(k => n - k).join('-')} · ใส่ระยะพัตต์ (ฟุต) ในหน้าจดสกอร์เมื่อ 1 พัตต์</p>` : ''}
+      <p class="muted" style="font-size:12px;margin:6px 0 0">${n} คน → ลูกไกลสุดได้ ${n} แต้ม … ใกล้สุดได้ 1 · ใครลง 1 พัตต์ ให้กดในหน้าจดสกอร์ว่าลูกไกลเป็นอันดับที่เท่าไหร่</p>` : ''}
     <div class="trow" style="margin-top:12px"><span style="flex:1"><b>🤝 Best one / Best two</b><br><span class="muted" style="font-size:12px">แบ่งทีม · นับชนะรายหลุม · จ่ายทีเดียวตอนจบ</span></span><button ${dis} class="sw ${B.on ? 'on' : ''}" data-act="beston"></button></div>
     ${B.on ? `<div class="grid2"><div><label class="lb">Best one (บาท/หลุม/คน)</label>${num('best', 'one', B.one, '0 = ไม่เล่น')}</div><div><label class="lb">Best two (บาท/หลุม/คน)</label>${num('best', 'two', B.two, '0 = ไม่เล่น')}</div></div>
       <label class="lb">นับสกอร์</label><div class="seg">${[['gross', 'Gross'], ['net', 'Net']].map(([v, t]) => `<button ${dis} data-act="sgby" data-v="${v}" class="${B.by === v ? 'on' : ''}">${t}</button>`).join('')}</div>
@@ -1138,6 +1138,7 @@ document.addEventListener('click', async e => {
     case 'claim': claim(v, false); return;
     case 'joinnew': claim(null, true); return;
     case 'tiles': cacheTiles(); return;
+    case 'orank': { if (!pid) return; const cur = +K.ent(G, pid, i)?.or; gw(`scores/${pid}/${hk(i)}/or`, cur === +v ? null : +v); return; }
     case 'penin': { const on = !K.penIn(G); gw('meta/penIn', on); toast(on ? 'ลูกโทษนับรวมใน "ตีถึงออน" แล้ว · หลุมที่มีลูกโทษจะคิดสกอร์ใหม่' : 'ลูกโทษบวกแยกจาก "ตีถึงออน"'); render(); return; }
     case 'lzoom': if (liveMap) { liveMap.touched = Date.now(); liveMap.m.setZoom(liveMap.m.getZoom() + +v); } return;
     case 'lfull': UI.liveFull = !UI.liveFull; document.body.classList.toggle('noscroll', UI.liveFull); render(); if (UI.liveFull) scrollTo(0, 0); return;

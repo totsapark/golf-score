@@ -5,20 +5,21 @@ const arr = v => Array.isArray(v) ? v.filter(Boolean) : Object.values(v || {}).f
 const settleOf = v => v === 'pot' ? 'pot' : 'direct';
 
 /* ---------- Olympic ----------
- * หลุมไหนมีคนลงด้วย 1 พัตต์ (หรือชิพลงจากนอกกรีน) เรียงจากไกลสุด → ได้แต้ม n, n-1, n-2 … (n = จำนวนผู้เล่นในแก๊ง)
- * ระยะเท่ากันได้แต้มเท่ากัน · ทำเบอร์ดี้ขึ้นไป แต้มคูณ mul (ค่าเริ่มต้น ×2)
+ * หลุมไหนมีคนลงด้วย 1 พัตต์ (หรือชิพลง) → ได้แต้มตามอันดับความไกลของลูกบนกรีน (เทียบกับทุกคนในหลุม)
+ * แต้ม = n + 1 − อันดับ (n = จำนวนผู้เล่น: ไกลสุดได้ n) · ชิพลงได้ n · ทำเบอร์ดี้ขึ้นไป แต้มคูณ mul (ค่าเริ่มต้น ×2)
  * จบรอบคิดเงินตามส่วนต่างแต้ม: ทุกคู่จ่ายกัน (แต้มต่างกัน × บาทต่อแต้ม)
+ * (ข้อมูลเก่าที่ใส่เป็นระยะฟุต pd ยังคิดได้: เรียงจากไกลไปใกล้)
  */
 export function olyCfg(G) { const o = G.meta?.oly || {}; return { on: !!o.on, rate: +o.rate || 0, mul: +o.mul || 2, settle: settleOf(o.settle) }; }
 export function olyHole(G, i) {
   const c = olyCfg(G), n = players(G).length, p = par(G, i);
   const q = players(G).map(pl => ({ id: pl.id, e: ent(G, pl.id, i), sc: score(G, pl.id, i) })).filter(x => x.e && x.sc != null && x.e.putt <= 1);
-  const dist = x => x.e.putt === 0 ? Infinity : (+x.e.pd > 0 ? +x.e.pd : 0);
-  q.sort((a, b) => dist(b) - dist(a) || (a.e.t || 0) - (b.e.t || 0));
-  return q.map((x, k) => {
-    const r = q.findIndex(y => dist(y) === dist(x)), base = Math.max(1, n - r), bird = x.sc <= p - 1;
-    return { id: x.id, pd: +x.e.pd || null, chip: x.e.putt === 0, base, bird, pts: base * (bird ? c.mul : 1), missing: q.length > 1 && dist(x) === 0 };
-  });
+  const legacy = q.filter(x => x.e.putt === 1 && !(+x.e.or > 0) && +x.e.pd > 0).sort((a, b) => b.e.pd - a.e.pd);
+  return q.map(x => {
+    const chip = x.e.putt === 0, rank = chip ? 1 : +x.e.or > 0 ? +x.e.or : +x.e.pd > 0 ? legacy.findIndex(y => +y.e.pd === +x.e.pd) + 1 : null;
+    const base = rank ? Math.max(1, n + 1 - rank) : 1, bird = x.sc <= p - 1;
+    return { id: x.id, rank, chip, base, bird, pts: base * (bird ? c.mul : 1), missing: !rank };
+  }).sort((a, b) => b.pts - a.pts);
 }
 export function olympic(G) {
   const c = olyCfg(G), ps = players(G), n = ps.length, pts = {}, ones = {}, birds = {}, holes = [];

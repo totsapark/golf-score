@@ -13,6 +13,9 @@ module.exports = async t => {
   t.ok('olympic: lone 1-putt (par) gets n points', S.olyHole(G, 1).map(x => x.id + x.pts).join() === 'b4');
   G.scores.c.h0.pd = 20; const tie = S.olyHole(G, 0); G.scores.c.h0.pd = 12;
   t.ok('olympic: equal distance → equal points', tie[0].pts === tie[1].pts, tie);
+  const GR = JSON.parse(JSON.stringify(G)); GR.scores.a.h0 = { on: 2, putt: 1, or: 3 }; GR.scores.c.h0 = { on: 2, putt: 1, or: 1 };
+  const hr = S.olyHole(GR, 0);
+  t.ok('olympic by distance rank: points = players + 1 − rank (birdie ×2)', hr.map(x => x.id + x.pts).join() === 'c8,a4', hr);
   const O = S.olympic(G);
   t.ok('olympic money is zero-sum: rate × (n·pts − total)', O.net.a === 10 * (4 * 8 - 18) && Object.values(O.net).reduce((a, b) => a + b, 0) === 0, O.net);
   const B = S.best(G), m = B.matches[0];
@@ -40,12 +43,12 @@ module.exports = async t => {
   const mt = g.meta.best.matches[0] || Object.values(g.meta.best.matches)[0];
   t.ok('teams picked by tapping names', mt.a.join() === [ids[0], ids[1]].join() && mt.b.join() === [ids[2], ids[3]].join(), mt);
   await H.tap('[data-tab=hole]'); await H.waitForSelector('[data-act=inc]');
-  const plan = [[0, 1, 1, 20], [1, 1, 2], [2, 1, 1, 10], [3, 2, 2]];
-  for (const [k, on, putt, pd] of plan) {
+  const plan = [[0, 1, 1, 1], [1, 1, 2], [2, 1, 1, 2], [3, 2, 2]]; // [player, on taps, putts, distance rank]
+  for (const [k, on, putt, rk] of plan) {
     await H.tap(`[data-act=editfor][data-v="${ids[k]}"]`);
     for (let j = 0; j < on; j++) await H.tap('[data-act=inc][data-f=on]');
     await H.tap('[data-act=inc][data-f=putt]'); if (putt === 1) await H.tap('[data-act=dec][data-f=putt]');
-    if (pd) { await H.fill('[data-pd]', String(pd)); await H.press('[data-pd]', 'Tab'); await H.waitForTimeout(150); }
+    if (rk) { await H.tap(`[data-act=orank][data-v="${rk}"]`); await H.waitForTimeout(150); }
   }
   await H.waitForTimeout(300);
   const note = await H.$eval('.note.oly', e => e.innerText).catch(() => '');
