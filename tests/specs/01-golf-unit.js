@@ -9,6 +9,7 @@ module.exports = async t => {
   const GW = { meta: { penIn: true }, holes, players: { a: { name: 'A' } }, scores: { a: { h0: { on: 3, putt: 2, water: 1 }, h1: { on: 2, putt: 2, ob: 1 } } } };
   t.ok('watch style: strokes to green already include penalties', K.score(GW, 'a', 0) === 5 && K.gir(GW, 'a', 1) && K.onPlay(GW, GW.scores.a.h1) === 1);
   t.ok('new gangs default to watch style, old gangs keep the old rule', K.penIn({ meta: { createdAt: Date.now() } }) && !K.penIn({ meta: { createdAt: Date.UTC(2026, 10, 14) } }) && !K.penIn({ meta: {} }));
+  t.ok('score types: HIO / Albatross / Eagle / Birdie / Par / Bogey / Double / Worst', [[1, 3], [2, 5], [3, 5], [3, 4], [4, 4], [5, 4], [6, 4], [8, 4]].map(([sc, p]) => K.distIdx(sc, p)).join() === '0,1,2,3,4,5,6,7');
   t.ok('score = on + putt + penalties', K.score(G, 'a', 0) === 4 && K.score(G, 'b', 0) === 6);
   t.ok('GIR when on <= par-2', K.gir(G, 'a', 0) && !K.gir(G, 'b', 0));
   t.ok('handicap 18 → one stroke per hole', K.hStrokes(G, 'a', 0) === 1 && K.net(G, 'a', 0) === 3);

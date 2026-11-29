@@ -1,6 +1,8 @@
 // คำนวณสกอร์ / เงิน / สถิติ จากข้อมูลก๊วน (G) — ไม่มีการแตะ UI หรือฐานข้อมูล
 export const PEN = [['lost', '🌳', 'ป่า/หาย', 1], ['water', '💧', 'ตกน้ำ', 1], ['ob', '🚫', 'OB', 1], ['bunker', '🏖️', 'บังเกอร์', 0]];
-export const DIST = [['Eagle+', '#b71c1c', '#fff'], ['Birdie', '#e57373', '#1c2b1c'], ['Par', '#cfd8dc', '#1c2b1c'], ['Bogey', '#90caf9', '#1c2b1c'], ['Double', '#42a5f5', '#1c2b1c'], ['Triple+', '#1565c0', '#fff']];
+// ประเภทสกอร์ (แบบนาฬิกา Garmin): HIO, Albatross, Eagle, Birdie, Par, Bogey, Double, Worst (+3 ขึ้นไป)
+export const DIST = [['HIO', '#6a1b9a', '#fff'], ['Albatross', '#880e4f', '#fff'], ['Eagle', '#b71c1c', '#fff'], ['Birdie', '#e57373', '#1c2b1c'], ['Par', '#cfd8dc', '#1c2b1c'], ['Bogey', '#90caf9', '#1c2b1c'], ['Double', '#42a5f5', '#1c2b1c'], ['Worst', '#1565c0', '#fff']];
+export function distIdx(sc, p) { if (sc === 1) return 0; const d = sc - p; return d <= -3 ? 1 : d === -2 ? 2 : d === -1 ? 3 : d === 0 ? 4 : d === 1 ? 5 : d === 2 ? 6 : 7; }
 export const hk = i => 'h' + i;
 
 export function nHoles(G) { return +G.meta?.holes || 18; }
@@ -114,7 +116,7 @@ export function stats(G, pid) {
   return { gross, par: pr, putts, n, g, st, l, r, money, hcp, ch, net: nt };
 }
 export function more(G, pid) {
-  const o = { dist: [0, 0, 0, 0, 0, 0], pt: { 3: [0, 0, 0], 4: [0, 0, 0], 5: [0, 0, 0] }, out: [0, 0, 0], inn: [0, 0, 0], one: 0, three: 0, chip: 0, gPutt: 0,
+  const o = { dist: [0, 0, 0, 0, 0, 0, 0, 0], pt: { 3: [0, 0, 0], 4: [0, 0, 0], 5: [0, 0, 0] }, out: [0, 0, 0], inn: [0, 0, 0], one: 0, three: 0, chip: 0, gPutt: 0,
     scrO: 0, scrN: 0, bbO: 0, bbN: 0, fw: { n: 0, hit: 0, hitD: 0, missD: 0 }, best: null, worst: null, streak: 0, hits: 0,
     lost: 0, water: 0, ob: 0, bunker: 0, pen: 0, sandN: 0, sandO: 0 };
   let cur = 0, prevBad = false;
@@ -124,7 +126,7 @@ export function more(G, pid) {
     if (e) { o.lost += e.lost || 0; o.water += e.water || 0; o.ob += e.ob || 0; o.bunker += e.bunker || 0; o.pen += penOf(e); }
     const sc = score(G, pid, i); if (sc == null) { cur = 0; prevBad = false; continue; }
     const p = par(G, i), d = sc - p;
-    o.dist[d <= -2 ? 0 : d === -1 ? 1 : d === 0 ? 2 : d === 1 ? 3 : d === 2 ? 4 : 5]++;
+    o.dist[distIdx(sc, p)]++;
     const b = o.pt[p >= 5 ? 5 : p]; b[0]++; b[1] += sc; b[2] += p;
     const hf = i < 9 ? o.out : o.inn; hf[0]++; hf[1] += sc; hf[2] += p;
     if (e.putt === 1) o.one++; if (e.putt >= 3) o.three++; if (e.putt === 0) o.chip++;
@@ -149,7 +151,7 @@ export function awards(G, list) {
   pick('🎯', 'ราชาพัตต์', x => x.s.putts / x.s.n, v => v.toFixed(2) + ' พัตต์/หลุม', 'min');
   pick('🟢', 'เทพ GIR', x => x.s.g / x.s.n, v => Math.round(v * 100) + '%', 'max', x => x.s.g > 0);
   pick('🏌️', 'ไดรฟ์ตรงสุด', x => x.m.fw.hit / x.m.fw.n, v => Math.round(v * 100) + '% ลงแฟร์เวย์', 'max', x => x.m.fw.n > 0 && x.m.fw.hit > 0);
-  pick('🐦', 'นักล่าเบอร์ดี้', x => x.m.dist[0] + x.m.dist[1], v => v + ' หลุม', 'max', x => x.m.dist[0] + x.m.dist[1] > 0);
+  const under = x => x.m.dist[0] + x.m.dist[1] + x.m.dist[2] + x.m.dist[3]; pick('🐦', 'นักล่าเบอร์ดี้', under, v => v + ' หลุม', 'max', x => under(x) > 0);
   pick('🔥', 'ฟอร์มนิ่งสุด', x => x.m.streak, v => 'พาร์หรือดีกว่าติดกัน ' + v + ' หลุม', 'max', x => x.m.streak >= 2);
   pick('🛟', 'สายเซฟพาร์', x => x.m.scrO / x.m.scrN, v => 'Scrambling ' + Math.round(v * 100) + '%', 'max', x => x.m.scrN > 0 && x.m.scrO > 0);
   pick('🌳', 'นักสำรวจป่า', x => x.m.lost, v => 'หาลูกไม่เจอ ' + v + ' ครั้ง', 'max', x => x.m.lost > 0);

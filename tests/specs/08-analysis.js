@@ -46,11 +46,13 @@ module.exports = async t => {
     g.scores = { [me]: sc, pB: sc }; g.shots = { [me]: shots };
     db.geos = { [code]: { holes: gh, features: [], t: Date.now() } };
     localStorage.setItem('golf_mockdb', JSON.stringify(db));
-    localStorage.setItem('golf2_hist', JSON.stringify([1, 2].map(k => ({ rid: 'R' + k, date: '2026-11-0' + k, course: 'X', holes: 18, par: 72, players: [{ name: 'ต้น', gross: 90 - k, net: 0, par: 72, n: 18, putts: 34, g: 4, money: 0, diff: 15 }] }))));
+    localStorage.setItem('golf2_hist', JSON.stringify([1, 2].map(k => ({ rid: 'R' + k, date: '2026-11-0' + k, course: 'X', holes: 18, par: 72, players: [{ name: 'ต้น', gross: 90 - k, net: 0, par: 72, n: 18, putts: 34, g: 4, money: 0, diff: 15, dist: [0, 0, 0, 1, 4, 7, 4, 2] }] }))));
   }, { code, sc, PARS, gh, shots });
   await H.reload(); await H.waitForTimeout(600); await H.tap('[data-tab=sum]'); await H.waitForTimeout(600);
   const titles = await H.$$eval('.card h2', hs => hs.map(h => h.textContent).join('|'));
   for (const k of ['วิเคราะห์ฟอร์ม', 'สกอร์สะสมรายหลุม', 'หลุมยาก', 'ไดรฟ์ & ลูกเข้ากรีน']) t.ok(`summary shows "${k}"`, titles.includes(k), titles);
+  const types = await H.$eval('table.types', e => e.innerText).catch(() => '');
+  t.ok('summary shows score types table (HIO … Worst + Putt Avg.)', ['HIO', 'Albatross', 'Eagle', 'Birdie', 'Par', 'Bogey', 'Double', 'Worst', 'Putt Avg.'].every(w => types.includes(w)), types);
   t.ok('breakdown total shown', (await H.$eval('.bkrow.tot', e => e.innerText)).includes('+11'));
   await H.tap('.rp-full'); await H.waitForSelector('.hview'); await H.waitForSelector('.pill', { timeout: 8000 }).catch(() => {});
   const pills = await H.$$eval('.pill', ps => ps.map(x => x.innerText.replace(/\s+/g, ' ')));
@@ -59,6 +61,8 @@ module.exports = async t => {
   await H.tap('[data-hv=next]'); await H.tap('[data-hv=close]');
   t.ok('full-screen hole view closes', !(await H.$('.hview')));
   await H.tap('[data-tab=gang]'); await H.tap('[data-act=home]'); await H.tap('[data-act=hist]'); await H.waitForTimeout(300);
+  const ht = await H.$eval('.card:has(h2:text("ประเภทสกอร์สะสม"))', e => e.innerText).catch(() => '');
+  t.ok('history: score types total and avg per round', /Bogey\s+14\s+7/.test(ht) && /Putt Avg\.\s+1\.89/.test(ht), ht);
   t.ok('history shows trend card', (await H.$$eval('.card h2', hs => hs.map(h => h.textContent).join('|'))).includes('แนวโน้มหลายรอบ'));
   t.ok('no page errors', !P.errs.length, P.errs);
   await P.ctx.close();

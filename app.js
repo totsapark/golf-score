@@ -7,7 +7,7 @@ import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
 import { createMap, createReplay, satLayer, nativeZoom, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.27.0';
+const APPVER = '2.28.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -892,6 +892,18 @@ function shotCard(list) {
   }
   return out + '</div>';
 }
+function typesHistCard() {
+  const by = {}; HIST.forEach(r => r.players.forEach(p => { if (!p.n || !Array.isArray(p.dist)) return; const o = (by[p.name] = by[p.name] || { r: 0, d: Array(8).fill(0), putts: 0, n: 0 });
+    o.r++; o.putts += p.putts; o.n += p.n; const d = p.dist.length === 8 ? p.dist : [0, 0, ...p.dist]; d.forEach((c, k) => o.d[k] += c); }));
+  const names = Object.keys(by).sort((a, b) => by[b].r - by[a].r); if (!names.length) return '';
+  const name = names.includes(UI.typesP) ? UI.typesP : names[0], o = by[name];
+  const chips = names.length > 1 ? `<div class="chips" style="padding:0 0 8px">${names.map(n => `<button style="width:auto;padding:0 12px;border-radius:16px" class="${n === name ? 'cur' : ''}" data-act="typesp" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
+  const avg = c => (Math.round(c / o.r * 10) / 10).toString();
+  return `<div class="card"><h2>📊 ประเภทสกอร์สะสม</h2>${chips}
+    <table class="types"><tr><th class="l">${o.r} <span>รอบ</span></th><th>รวม</th><th>เฉลี่ย/รอบ</th></tr>
+    <tr class="tot"><td class="l"><b>Putt Avg.</b></td><td colspan="2"><b>${K.av(o.putts, o.n, 2)}</b></td></tr>
+    ${K.DIST.map((d, k) => `<tr><td class="l"><i class="dsw" style="background:${d[1]}"></i>${d[0]}</td><td><b>${o.d[k]}</b></td><td>${avg(o.d[k])}</td></tr>`).join('')}</table></div>`;
+}
 function trendCard() {
   const cnt = {}; HIST.forEach(r => r.players.forEach(p => { if (p.n) cnt[p.name] = (cnt[p.name] || 0) + 1; }));
   const names = Object.keys(cnt).filter(n => cnt[n] >= 2).sort((a, b) => cnt[b] - cnt[a]); if (!names.length) return '';
@@ -942,6 +954,14 @@ function netCard(T) {
     <div class="scroll"><table><tr><th class="l">ชื่อ</th>${MON ? '<th>สุ่มซวย</th>' : ''}${O.on ? '<th>Olympic</th>' : ''}${B.on ? '<th>Best</th>' : ''}${T.extra ? '<th>ค่าข้าว</th>' : ''}<th>สุทธิ</th></tr>${rows}</table></div>
     <p class="muted" style="font-size:12px;margin:6px 0 0">+ ได้ · − เสีย · ทุกคนจ่าย/รับกับคนถือเงินกองกลาง (คนจ่ายค่าข้าว) ยอดเดียวจบ</p></div>`;
 }
+// ตารางประเภทสกอร์: แถว = HIO … Worst, คอลัมน์ = ผู้เล่น (+ พัตต์เฉลี่ยต่อหลุม)
+function typesTable(played) {
+  if (!played.length) return '';
+  const head = played.map(x => `<th>${esc(x.p.name)}</th>`).join('');
+  const rows = K.DIST.map((d, k) => `<tr><td class="l"><i class="dsw" style="background:${d[1]}"></i>${d[0]}</td>${played.map(x => `<td>${x.m.dist[k] ? `<b>${x.m.dist[k]}</b>` : '<span class="muted">0</span>'}</td>`).join('')}</tr>`).join('');
+  const putt = `<tr class="tot"><td class="l"><b>Putt Avg.</b></td>${played.map(x => `<td><b>${K.av(x.s.putts, x.s.n, 2)}</b></td>`).join('')}</tr>`;
+  return `<div class="scroll" style="margin-top:10px"><table class="types"><tr><th class="l">Score Types</th>${head}</tr>${rows}${putt}</table></div>`;
+}
 function rSum() {
   const hc = K.hasHC(G), list = board().map(x => ({ ...x, m: K.more(G, x.p.id) })), played = list.filter(x => x.s.n), N = K.nHoles(G), two = N == 18;
   let pot = 0; list.forEach(x => pot += x.s.money);
@@ -973,7 +993,7 @@ function rSum() {
   ${K.moneyOn(G) ? `<div class="card"><h2>🎲 สุ่มซวย</h2><div class="big"><span>เข้ากองกลาง</span> ${pot} <span>บาท</span></div>
     <div class="scroll"><table><tr><th class="l">ผู้เล่น</th><th>เสียเงิน<br>(หลุม)</th><th>เข้ากอง</th></tr>${moneyT}</table></div></div>` : ''}
   ${olyCard(T)}${bestCard(T)}${netCard(T)}
-  ${bars ? `<div class="card"><h2>📈 การกระจายสกอร์</h2><div class="legend">${legend}</div>${bars}</div>` : ''}
+  ${bars ? `<div class="card"><h2>📈 การกระจายสกอร์</h2><div class="legend">${legend}</div>${bars}${typesTable(played)}</div>` : ''}
   ${parT ? `<div class="card"><h2>⛳ สกอร์เฉลี่ยตาม Par${two ? ' / หน้า-หลัง' : ''}</h2><div class="scroll"><table><tr><th class="l">ผู้เล่น</th><th>Par 3</th><th>Par 4</th><th>Par 5</th>${two ? '<th>OUT</th><th>IN</th>' : ''}<th>ดีสุด</th><th>แย่สุด</th></tr>${parT}</table></div></div>` : ''}
   ${shortT ? `<div class="card"><h2>🎯 พัตต์ & ลูกสั้น</h2><div class="scroll"><table><tr><th class="l">ผู้เล่น</th><th>พัตต์<br>/หลุม</th><th>พัตต์<br>/GIR</th><th>1 พัตต์</th><th>3 พัตต์+</th><th>ชิปลง</th><th>Scram-<br>bling</th><th>Bounce<br>back</th></tr>${shortT}</table></div></div>` : ''}
   <div class="card"><h2>🚫 ลูกโทษ & บังเกอร์</h2><div class="scroll"><table><tr><th class="l">ผู้เล่น</th><th>🌳</th><th>💧</th><th>🚫 OB</th><th>แต้มโทษ</th><th>🏖️</th><th>Sand save</th></tr>${penT}</table></div></div>
@@ -1128,7 +1148,7 @@ function rGang() {
 /* ---------- history (เก็บในเครื่อง) ---------- */
 function saveRound() {
   const r = { rid: CODE, date: G.meta.date, course: G.meta.course, tee: G.meta.tee, holes: K.nHoles(G), cr: G.meta.cr, slope: G.meta.slope, par: K.totalPar(G),
-    players: K.players(G).map(p => { const s = K.stats(G, p.id); return { name: p.name.trim(), gross: s.gross, net: s.net, par: s.par, n: s.n, putts: s.putts, g: s.g, money: s.money, diff: s.n === K.nHoles(G) ? s.hcp : null }; }) };
+    players: K.players(G).map(p => { const s = K.stats(G, p.id); return { name: p.name.trim(), gross: s.gross, net: s.net, par: s.par, n: s.n, putts: s.putts, g: s.g, money: s.money, diff: s.n === K.nHoles(G) ? s.hcp : null, dist: K.more(G, p.id).dist }; }) };
   const d = gameReplayData(), ix = {}; d.players.forEach((p, n) => { ix[p.id] = 'p' + n; });
   const rk = o => { const x = {}; Object.entries(o || {}).forEach(([k, v]) => { if (ix[k]) x[ix[k]] = v; }); return x; };
   r.rp = { N: d.N, holes: d.holes, pars: d.pars, si: d.si, putts: rk(d.putts), center: d.center, players: d.players.map(p => ({ id: ix[p.id], name: p.name, color: p.color })), shots: rk(d.shots), scores: rk(d.scores) };
@@ -1149,7 +1169,7 @@ function rHist() {
   HIST.forEach(r => r.players.forEach(p => { if (!p.n) return; (m[p.name] = m[p.name] || { name: p.name, rounds: 0, diffs: [] }); m[p.name].rounds++; if (p.diff != null) m[p.name].diffs.push(p.diff); }));
   const ph = Object.values(m).map(x => ({ ...x, hi: K.hIndex(x.diffs), avg: x.diffs.length ? Math.round(x.diffs.reduce((a, b) => a + b, 0) / x.diffs.length * 10) / 10 : null })).sort((a, b) => (a.hi ?? a.avg ?? 99) - (b.hi ?? b.avg ?? 99));
   $app.innerHTML = `
-  ${trendCard()}
+  ${trendCard()}${typesHistCard()}
   <div class="card"><h2>🏌️ Handicap Index</h2>${ph.length ? `<table><tr><th class="l">ผู้เล่น</th><th>รอบ</th><th>HI</th></tr>${ph.map(x => `<tr><td class="l"><b>${esc(x.name)}</b></td><td>${x.rounds}</td><td class="hcp">${x.hi ?? (x.avg != null ? '~' + x.avg : '-')}</td></tr>`).join('')}</table>
     ` : '<p class="muted">ยังไม่มีประวัติ จบรอบแล้วกด "บันทึกรอบนี้ลงประวัติ" ในหน้าสรุป</p>'}</div>
   ${[...HIST].reverse().map(r => `<div class="card"><div class="ptop"><span><b>${esc(r.course || 'รอบกอล์ฟ')}</b><br><span class="muted">${thDate(r.date)} · ${r.holes} หลุม · Par ${r.par}</span></span><span style="display:flex;gap:6px">${r.rp && Object.keys(r.rp.shots || {}).length ? `<button class="btn sec" data-act="histrp" data-v="${r.rid}">🗺️ ดูการตี</button>` : ''}<button class="x" data-act="delround" data-v="${r.rid}">🗑</button></span></div>
@@ -1268,6 +1288,7 @@ document.addEventListener('click', async e => {
     case 'sortBy': UI.sortBy = v; render(); return;
     case 'anap': UI.anaP = v; render(); return;
     case 'trendp': UI.trendP = v; render(); return;
+    case 'typesp': UI.typesP = v; render(); return;
     case 'gsearch': searchDownload(); return;
     case 'gwiz': window.__wiz(); return;
     case 'ghere': if (!gps) { toast('ยังไม่ได้ตำแหน่ง GPS · อนุญาตตำแหน่งให้ Safari/Chrome แล้วลองใหม่'); startGps(); return; } downloadIntoGame({ lat: gps.lat, lng: gps.lng, radius: 2000 }); return;
