@@ -695,7 +695,8 @@ function clubStats() {
 }
 /* ---------- แผนที่การตีย้อนหลัง ---------- */
 let replayObj = null;
-function slimHoles(hs) { const o = {}; Object.entries(hs || {}).forEach(([h, x]) => { o[h] = { tee: x.tees?.Blue || x.tee || null, green: x.green || null, line: x.line || null }; }); return o; }
+function teeFor(x) { const t = x.tees; if (!t) return x.tee || null; const w = (G?.meta?.tee || '').toLowerCase(), al = { yellow: 'gold', gold: 'yellow' }, ks = Object.keys(t); const k = ks.find(q => q.toLowerCase() === w) || ks.find(q => q.toLowerCase() === al[w]) || (t.Blue ? 'Blue' : ks[0]); return t[k] || x.tee || null; }
+function slimHoles(hs) { const o = {}; Object.entries(hs || {}).forEach(([h, x]) => { o[h] = { tee: teeFor(x), green: x.green || null, line: x.line || null }; }); return o; }
 function gameReplayData() {
   const N = K.nHoles(G), pars = {}, scores = {}, si = {}, putts = {};
   for (let i = 0; i < N; i++) { pars[hk(i)] = K.par(G, i); if (K.si(G, i)) si[hk(i)] = K.si(G, i); }
@@ -855,6 +856,37 @@ function sumTextTh() {
 /* ---------- game: gang (QR / ตั้งค่า / ผู้เล่น) ---------- */
 function joinUrl() { const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('g', CODE); if (MOCK) u.searchParams.set('mock', '1'); return u.toString(); }
 function qrSvg(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
+/* ---------- โหลดภาพดาวเทียมของสนามเก็บไว้ในเครื่อง (ใช้ตอนเน็ตที่สนามไม่ดี) ---------- */
+const lon2x = (lng, z) => Math.floor((lng + 180) / 360 * 2 ** z);
+const lat2y = (lat, z) => { const r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z); };
+function courseTiles(geo) {
+  const pts = [...(geo?.outline || []), ...Object.values(geo?.holes || {}).flatMap(h => [h.tee, h.green, h.front, h.back, ...Object.values(h.tees || {}), ...(h.line || [])])].filter(p => Array.isArray(p) && p.length === 2 && isFinite(p[0]));
+  if (!pts.length) return [];
+  const m = 0.0012, la = pts.map(p => p[0]), ln = pts.map(p => p[1]), S = Math.min(...la) - m, N = Math.max(...la) + m, W = Math.min(...ln) - m, E = Math.max(...ln) + m, out = [];
+  for (let z = 15; z <= 19; z++) for (let x = lon2x(W, z); x <= lon2x(E, z); x++) for (let y = lat2y(N, z); y <= lat2y(S, z); y++) out.push(SAT.replace('{z}', z).replace('{y}', y).replace('{x}', x));
+  return out;
+}
+const tileKey = () => G?.meta?.cid || CODE;
+async function cacheTiles() {
+  const urls = courseTiles(geoCache); if (!urls.length) return toast('ยังไม่มีแผนที่สนาม · ดาวน์โหลดสนามก่อน');
+  if (!('caches' in window)) return toast('เครื่องนี้เก็บภาพแผนที่ไม่ได้');
+  const c = await caches.open('golflive-tiles'), need = [];
+  for (const u of urls) if (!(await c.match(u))) need.push(u);
+  const mark = () => { const m = jget(localStorage, 'golf2_tiles', {}); m[tileKey()] = { n: urls.length, t: Date.now() }; jset(localStorage, 'golf2_tiles', m); };
+  if (!need.length) { mark(); render(); return toast('✅ ภาพแผนที่สนามนี้อยู่ในเครื่องครบแล้ว'); }
+  if (!navigator.onLine) return toast('ต้องต่อเน็ตก่อน');
+  if (!(await ask(`โหลดภาพดาวเทียมสนามนี้ ${need.length} ชิ้น (ประมาณ ${Math.max(1, Math.round(need.length * 0.025))} MB) เก็บไว้ในเครื่อง? แนะนำให้ต่อ Wi-Fi`))) return;
+  let done = 0, fail = 0, stop = false;
+  const d = dlg('<p><b>📥 กำลังโหลดภาพแผนที่</b></p><p id="tp" style="font-size:22px;font-weight:800">0%</p><button class="btn sec full" data-r>หยุด</button>', d => d.addEventListener('click', e => { if (e.target.closest('[data-r]')) stop = true; }));
+  const q = [...need], work = async () => { while (q.length && !stop) { const u = q.shift();
+    try { const r = await fetch(u, { mode: 'cors', credentials: 'omit' }); if (r.ok) await c.put(u, r); else fail++; } catch (e) { fail++; }
+    done++; const el = d.querySelector('#tp'); if (el) el.textContent = Math.round(done / need.length * 100) + '%'; } };
+  await Promise.all(Array.from({ length: 6 }, work));
+  d.remove();
+  if (!stop && fail < need.length * 0.05) { mark(); toast(`✅ เก็บภาพแผนที่ไว้ในเครื่องแล้ว (${urls.length} ชิ้น)`); }
+  else toast(stop ? `หยุดแล้ว · เก็บไปแล้ว ${done - fail} ชิ้น` : `โหลดไม่ครบ ${fail} ชิ้น · ลองกดอีกครั้ง`);
+  render();
+}
 function rGang() {
   const host = isHost(), m = G.meta, PL = K.players(G), pin = jget(DEV, 'golf2_pin_' + CODE, null), am = K.amounts(G), dis = host ? '' : 'disabled';
   const inp = (k, v, ph, type = 'text', im = '') => `<input ${dis} type="${type}" ${im ? `inputmode="${im}"` : ''} data-meta="${k}" value="${esc(v)}" placeholder="${ph}">`;
@@ -877,6 +909,7 @@ function rGang() {
   <div class="card"><h2>🗺️ แผนที่สนาม</h2>
     ${(() => { const st = geoStat(geoCache); return st.ok ? `<div class="note ok">✅ มีแผนที่แล้ว: ข้อมูลกรีน <b>${st.nh}</b> หลุม · รูปทรง <b>${st.nf}</b> ชิ้น</div>` : ''; })()}
     <button class="btn full" data-act="gsearch">🔎 ค้นหาสนามจากชื่อ & ดาวน์โหลด</button>
+    ${geoStat(geoCache).nh ? (() => { const tc = jget(localStorage, 'golf2_tiles', {})[tileKey()]; return `<button class="btn ${tc ? 'sec' : ''} full" data-act="tiles">${tc ? `✅ ภาพแผนที่อยู่ในเครื่องแล้ว · ${shortDate(new Date(tc.t).toISOString().slice(0, 10))} (แตะเพื่อเช็ก)` : '📥 โหลดภาพแผนที่เก็บไว้ในเครื่อง (ใช้ตอนเน็ตไม่ดี)'}</button>`; })() : ''}
     ${geoStat(geoCache).nh < K.nHoles(G) ? `<button class="btn sec full" data-act="gwiz">🛠 ตั้งค่าหลุมเอง (แตะแท่นที/กรีนบนภาพดาวเทียม)</button>` : ''}
     <div class="grid2"><button class="btn sec" data-act="ghere">📍 ใช้ตำแหน่งฉัน</button><button class="btn sec" data-act="tab" data-v="map">🗺️ เปิดแผนที่</button></div>
     </div>
@@ -1012,6 +1045,7 @@ document.addEventListener('click', async e => {
     case 'checkpin': checkPin(); return;
     case 'claim': claim(v, false); return;
     case 'joinnew': claim(null, true); return;
+    case 'tiles': cacheTiles(); return;
     case 'joinwatch': { if (!document.getElementById('j_name').value.trim()) return toast('ใส่ชื่อก่อน'); const l = await askLunch(); if (l) claim(null, true, true, l === '1'); return; }
     case 'setrole': { const w = t.dataset.r === 'watch', q = G.players[v]; if (!q) return;
       if (w && Object.keys(G.scores?.[v] || {}).length && !(await ask(`เปลี่ยน "${q.name}" เป็นผู้ชม? (สกอร์ที่จดไว้จะไม่ถูกนับ)`))) return;
