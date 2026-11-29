@@ -7,7 +7,7 @@ import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
 import { createMap, createReplay, satLayer, nativeZoom, srcTpl, chosenSource, sourceNz, findSources, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.32.0';
+const APPVER = '2.33.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -378,7 +378,7 @@ function gpsLine() {
 }
 
 /* ---------- prefs / header ---------- */
-function applyPrefs() { document.body.classList.toggle('sun', !!PREF.sun); keepAwake(); }
+function applyPrefs() { document.body.classList.toggle('sun', !!PREF.sun); const lb = document.getElementById('langbtn'); if (lb) lb.textContent = PREF.lang === 'en' ? 'EN' : 'ไทย'; keepAwake(); }
 let wl = null;
 // กันจอดับ: ปล่อยเองเมื่อไม่ได้แตะจอนาน (เช่น ใส่กระเป๋าเดินไปหลุมต่อไป) แตะจอเมื่อไหร่ก็กันจอดับต่อ
 let lastTouch = Date.now();
@@ -446,7 +446,6 @@ function rHome() {
     <button class="btn red full" data-act="forgetall">ลบรายการทั้งหมด</button></div>` : ''}
   <button class="btn sec full" data-act="hist">📚 ประวัติ & Handicap Index</button>
   <a class="btn sec full" href="golf-live-tutorial.mp4" target="_blank">▶️ วิดีโอแนะนำการใช้งาน</a>
-  <div class="card" data-notr><h2>🌐 ภาษา / Language</h2><div class="seg"><button data-act="lang" data-v="th" class="${(PREF.lang || 'th') === 'th' ? 'on' : ''}">ไทย</button><button data-act="lang" data-v="en" class="${PREF.lang === 'en' ? 'on' : ''}">English</button></div></div>
   <p class="muted center" style="margin-top:16px">เวอร์ชัน ${APPVER}${MOCK ? ' · โหมดทดสอบ' : ''}</p>`;
 }
 function rCreate() {
@@ -1175,8 +1174,7 @@ function rGang() {
       ${tgl('💡', 'กันจอดับ', 'จอไม่ดับระหว่างเล่น (ปล่อยเองเมื่อไม่แตะ 3 นาที)', 'wake', PREF.wake)}
       ${tgl('🔋', 'ประหยัดแบต', 'GPS ทุก 1 นาที · จอดับเร็วขึ้น', 'eco', PREF.eco)}
     </div>
-    <div class="grid2"><div><label class="lb">หน่วยระยะ</label><div class="seg"><button data-act="unit" data-v="y" class="${PREF.unit === 'y' ? 'on' : ''}">หลา</button><button data-act="unit" data-v="m" class="${PREF.unit === 'm' ? 'on' : ''}">เมตร</button></div></div>
-      <div data-notr><label class="lb">🌐 ภาษา / Language</label><div class="seg"><button data-act="lang" data-v="th" class="${(PREF.lang || 'th') === 'th' ? 'on' : ''}">ไทย</button><button data-act="lang" data-v="en" class="${PREF.lang === 'en' ? 'on' : ''}">EN</button></div></div></div>
+    <label class="lb">หน่วยระยะ</label><div class="seg"><button data-act="unit" data-v="y" class="${PREF.unit === 'y' ? 'on' : ''}">หลา</button><button data-act="unit" data-v="m" class="${PREF.unit === 'm' ? 'on' : ''}">เมตร</button></div>
     <button class="btn sec full" data-act="home">🏠 กลับหน้าแรก</button>
     <button class="btn red full" data-act="leave">ออกจากก๊วนในเครื่องนี้</button>
     ${host ? '<button class="btn red full" data-act="delgang">🗑 ลบก๊วนนี้ทิ้ง (ข้อมูลทุกคน)</button>' : ''}</div>
@@ -1269,6 +1267,7 @@ document.addEventListener('click', async e => {
     case 'docreate': t.disabled = true; try { await doCreate(); } catch (er) { toast('สร้างไม่สำเร็จ: ' + er.message); } finally { if (t.isConnected) t.disabled = false; } return;
     case 'scanqr': scanQR(); return;
     case 'lang': if ((PREF.lang || 'th') === v) return; setPref('lang', v); location.reload(); return;
+    case 'langtoggle': setPref('lang', PREF.lang === 'en' ? 'th' : 'en'); location.reload(); return;
     case 'joincode': { const c = document.getElementById('jcode').value.trim().toUpperCase(); if (c.length === 6) go(c); else toast('รหัสก๊วนมี 6 ตัว'); return; }
     case 'open': go(v); return;
     case 'hist': UI.view = 'hist'; render(); return;
