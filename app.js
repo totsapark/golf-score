@@ -7,7 +7,7 @@ import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
 import { createMap, createReplay, satLayer, nativeZoom, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.21.0';
+const APPVER = '2.22.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -421,7 +421,8 @@ function rNoCfg() {
 function rHome() {
   const mg = myGames();
   $app.innerHTML = `
-  <div class="card center"><div style="font-size:52px">⛳</div><h2 style="font-size:20px">Golf Live</h2>
+  <div class="card hero center"><div class="logo">⛳</div><h2>Golf Live</h2><p>จดสกอร์ก๊วน · ดูกันสด · คิดเงินจบในแอปเดียว</p>
+    <div class="feat"><span>📡 สกอร์สด</span><span>🗺️ แผนที่สนาม</span><span>🎲 เกมเงิน</span><span>🧠 วิเคราะห์ฟอร์ม</span></div>
     <button class="btn full big-btn" data-act="create">🏌️ สร้างแก๊งใหม่</button></div>
   <div class="card"><h2>🔑 เข้าร่วมแก๊ง</h2>
     <button class="btn full big-btn" data-act="scanqr" style="margin:0 0 10px">📷 สแกน QR</button>
@@ -979,6 +980,7 @@ function sideCard(host, dis, inp) {
       ${host ? '<button class="btn sec full" data-act="badd">＋ เพิ่มคู่แข่ง</button>' : ''}` : ''}
     <div style="border-top:1px solid #e3e9e3;margin-top:14px;padding-top:4px">    <label class="lb">🍛 ค่ากับข้าว (บาท)</label>${inp('lunch', m.lunch, 'ใส่ยอดบิลตอนจบ', 'number', 'numeric')}</div></div>`;
 }
+const tgl = (ic, t, sub, act, on) => `<button class="tgl" data-act="${act}"><span class="ic">${ic}</span><span class="tx"><b>${t}</b><small>${sub}</small></span><span class="sw ${on ? 'on' : ''}"></span></button>`;
 function rGang() {
   const host = isHost(), m = G.meta, PL = K.players(G), pin = jget(DEV, 'golf2_pin_' + CODE, null), am = K.amounts(G), dis = host ? '' : 'disabled';
   const inp = (k, v, ph, type = 'text', im = '') => `<input ${dis} type="${type}" ${im ? `inputmode="${im}"` : ''} data-meta="${k}" value="${esc(v)}" placeholder="${ph}">`;
@@ -1017,13 +1019,15 @@ function rGang() {
     <label class="lb">จำนวนหลุม</label><div class="seg">${[9, 18].map(v => `<button ${dis} data-act="setmeta" data-k="holes" data-v="${v}" class="${+m.holes === v ? 'on' : ''}">${v} หลุม</button>`).join('')}</div>
     </div>
   ${sideCard(host, dis, inp)}
-  <div class="card"><h2>📱 เครื่องนี้</h2>
-    <label class="lb">หน่วยระยะ</label><div class="seg"><button data-act="unit" data-v="y" class="${PREF.unit === 'y' ? 'on' : ''}">หลา</button><button data-act="unit" data-v="m" class="${PREF.unit === 'm' ? 'on' : ''}">เมตร</button></div>
-    <div class="trow"><span>โหมดกลางแดด</span><button class="sw ${PREF.sun ? 'on' : ''}" data-act="sun"></button></div>
-    <label class="lb" data-notr>🌐 ภาษา / Language</label><div data-notr><div class="seg"><button data-act="lang" data-v="th" class="${(PREF.lang || 'th') === 'th' ? 'on' : ''}">ไทย</button><button data-act="lang" data-v="en" class="${PREF.lang === 'en' ? 'on' : ''}">English</button></div></div>
-    <div class="trow"><span>บันทึกช็อต (ไม้ + ตำแหน่ง)</span><button class="sw ${PREF.shots ? 'on' : ''}" data-act="shotspref"></button></div>
-    <div class="trow"><span>กันจอดับ</span><button class="sw ${PREF.wake ? 'on' : ''}" data-act="wake"></button></div>
-    <div class="trow"><span>🔋 ประหยัดแบต</span><button class="sw ${PREF.eco ? 'on' : ''}" data-act="eco"></button></div>
+  <div class="card"><h2>📱 ตั้งค่าเครื่องนี้</h2><p class="muted" style="margin:-8px 0 10px">ตั้งแยกแต่ละคน ไม่กระทบเครื่องอื่น</p>
+    <div class="tglist">
+      ${tgl('🏌️', 'บันทึกช็อต', 'เลือกไม้ + ตำแหน่งทุกช็อต · จบรอบดูแผนที่ย้อนหลังได้ว่าตีไปตรงไหน ระยะเท่าไหร่', 'shotspref', PREF.shots)}
+      ${tgl('🌞', 'โหมดกลางแดด', 'ตัวใหญ่ สีเข้ม อ่านง่ายกลางแดด', 'sun', PREF.sun)}
+      ${tgl('💡', 'กันจอดับ', 'จอไม่ดับระหว่างเล่น (ปล่อยเองเมื่อไม่แตะ 3 นาที)', 'wake', PREF.wake)}
+      ${tgl('🔋', 'ประหยัดแบต', 'GPS ทุก 20 วิ · จอดับเร็วขึ้น', 'eco', PREF.eco)}
+    </div>
+    <div class="grid2"><div><label class="lb">หน่วยระยะ</label><div class="seg"><button data-act="unit" data-v="y" class="${PREF.unit === 'y' ? 'on' : ''}">หลา</button><button data-act="unit" data-v="m" class="${PREF.unit === 'm' ? 'on' : ''}">เมตร</button></div></div>
+      <div data-notr><label class="lb">🌐 ภาษา / Language</label><div class="seg"><button data-act="lang" data-v="th" class="${(PREF.lang || 'th') === 'th' ? 'on' : ''}">ไทย</button><button data-act="lang" data-v="en" class="${PREF.lang === 'en' ? 'on' : ''}">EN</button></div></div></div>
     <button class="btn sec full" data-act="home">🏠 กลับหน้าแรก</button>
     <button class="btn red full" data-act="leave">ออกจากแก๊งในเครื่องนี้</button>
     ${host ? '<button class="btn red full" data-act="delgang">🗑 ลบแก๊งนี้ทิ้ง (ข้อมูลทุกคน)</button>' : ''}</div>
