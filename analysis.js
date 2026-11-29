@@ -65,7 +65,7 @@ export function race(G) {
   });
 }
 
-// ความยากของแต่ละหลุม จากค่าเฉลี่ยของทั้งแก๊ง (เทียบ Par)
+// ความยากของแต่ละหลุม จากค่าเฉลี่ยของทั้งก๊วน (เทียบ Par)
 export function holeDifficulty(G) {
   const out = [];
   for (let i = 0; i < nHoles(G); i++) {

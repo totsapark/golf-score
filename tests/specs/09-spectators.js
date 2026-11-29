@@ -18,7 +18,7 @@ module.exports = async t => {
   t.ok('live tab lists the spectator as watching', (await W.$eval('#app', e => e.innerText)).includes('กำลังลุ้นอยู่'));
   t.ok('spectator sends no hole position', !g.pos?.[wid]);
   await W.tap('[data-tab=hole]'); await W.waitForTimeout(300);
-  t.ok('spectator hole tab: no score steppers, spectator note', !(await W.$('[data-act=inc]')) && (await W.$eval('#app', e => e.innerText)).includes('คุณเข้าแก๊งแบบผู้ชม'));
+  t.ok('spectator hole tab: no score steppers, spectator note', !(await W.$('[data-act=inc]')) && (await W.$eval('#app', e => e.innerText)).includes('คุณเข้าก๊วนแบบผู้ชม'));
   const X = await P.page(); await X.goto(`${t.base}?g=${code}&mock=1&fast=1`); await X.fill('#j_pin', '1234'); await X.tap('[data-act=checkpin]'); await X.waitForSelector('#j_name');
   await X.fill('#j_name', 'หมูกี้'); await X.tap('[data-act=joinwatch]'); await X.waitForSelector('.dlg [data-v="0"]'); await X.tap('.dlg [data-v="0"]'); await X.waitForSelector('nav [data-tab=live]'); await X.waitForTimeout(300);
   g = (await mockdb(H)).games[code]; const xid = Object.keys(g.players).find(k => g.players[k].name === 'หมูกี้');

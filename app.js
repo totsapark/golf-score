@@ -7,7 +7,7 @@ import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
 import { createMap, createReplay, satLayer, nativeZoom, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.25.0';
+const APPVER = '2.26.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -20,7 +20,7 @@ const jget = (s, k, d) => { try { return JSON.parse(s.getItem(k)) ?? d; } catch 
 const jset = (s, k, v) => { try { s.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const ids = () => jget(DEV, 'golf2_ids', {}), setId = (c, v) => { const o = ids(); if (v) o[c] = v; else delete o[c]; jset(DEV, 'golf2_ids', o); };
 const myGames = () => jget(DEV, 'golf2_games', []);
-// ลบแก๊งออกจากเครื่องนี้ (รายการล่าสุด + ข้อมูลที่เก็บไว้)
+// ลบก๊วนออกจากเครื่องนี้ (รายการล่าสุด + ข้อมูลที่เก็บไว้)
 function forgetGame(code) {
   jset(DEV, 'golf2_games', myGames().filter(x => x.code !== code)); setId(code, null);
   ['golf2_cache_', 'golf2_outbox_', 'golf2_geo_', 'golf2_geop_', 'golf2_cur_', 'golf2_pin_', 'golf2_seen_'].forEach(k => DEV.removeItem(k + code));
@@ -60,16 +60,16 @@ function chooseClub(title = 'ตีด้วยไม้อะไร?') { return
 }); }
 function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 
-/* ---------- กันหลุด: แคชแก๊งไว้ในเครื่อง + คิวรอส่ง (ส่งซ้ำจนเซิร์ฟเวอร์ยืนยัน) ---------- */
+/* ---------- กันหลุด: แคชก๊วนไว้ในเครื่อง + คิวรอส่ง (ส่งซ้ำจนเซิร์ฟเวอร์ยืนยัน) ---------- */
 let OUT = {}, cacheTimer = null;
 const ckey = () => 'golf2_cache_' + CODE, okey = () => 'golf2_outbox_' + CODE;
 function loadOutbox() { OUT = jget(DEV, okey(), {}); }
 function saveOutbox() { jset(DEV, okey(), OUT); hdr(); }
 function saveCache() { clearTimeout(cacheTimer); const code = CODE, g = G; cacheTimer = setTimeout(() => { if (g && code) jset(DEV, 'golf2_cache_' + code, g); }, 300); }
 function setIn(o, rel, v) { const ks = rel.split('/'); let x = o; ks.slice(0, -1).forEach(k => { if (typeof x[k] !== 'object' || x[k] === null) x[k] = {}; x = x[k]; }); const l = ks[ks.length - 1]; if (v === null || v === undefined) delete x[l]; else x[l] = JSON.parse(JSON.stringify(v)); }
-// เขียนข้อมูลแก๊ง: แสดงผลทันที → เก็บในคิวในเครื่อง → ส่งขึ้นเซิร์ฟเวอร์ (ปิดแอป/เน็ตหลุด ก็ส่งต่อเองเมื่อกลับมา)
+// เขียนข้อมูลก๊วน: แสดงผลทันที → เก็บในคิวในเครื่อง → ส่งขึ้นเซิร์ฟเวอร์ (ปิดแอป/เน็ตหลุด ก็ส่งต่อเองเมื่อกลับมา)
 function gw(rel, v) {
-  if (rel.startsWith('meta/') && G && !isHost()) return; // ข้อมูลแก๊ง แก้ได้เฉพาะคนสร้าง
+  if (rel.startsWith('meta/') && G && !isHost()) return; // ข้อมูลก๊วน แก้ได้เฉพาะคนสร้าง
   OUT[rel] = { v: v ?? null, seq: Date.now() + Math.random() }; saveOutbox();
   if (G) { setIn(G, rel, v); saveCache(); refresh(); }
   push(rel);
@@ -112,11 +112,11 @@ function parseGangCode(t) {
 }
 async function scanQR() {
   let stream = null;
-  const d = dlg(`<p><b>📷 สแกน QR แก๊ง</b></p><div class="qrscan"><video playsinline muted autoplay></video><div class="qrframe"></div></div><p class="muted" id="qrmsg"></p><button class="btn red full" data-x="1">ปิด</button>`);
+  const d = dlg(`<p><b>📷 สแกน QR ก๊วน</b></p><div class="qrscan"><video playsinline muted autoplay></video><div class="qrframe"></div></div><p class="muted" id="qrmsg"></p><button class="btn red full" data-x="1">ปิด</button>`);
   const stop = () => { if (stream) stream.getTracks().forEach(t => t.stop()); d.remove(); };
   d.addEventListener('click', e => { if (e.target.closest('[data-x]')) stop(); });
   try { await loadScript('vendor/jsQR.js'); stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); }
-  catch (e) { const m = d.querySelector('#qrmsg'); if (m) m.textContent = 'เปิดกล้องไม่ได้ · กดอนุญาตให้ใช้กล้อง หรือพิมพ์รหัสแก๊งแทน'; return; }
+  catch (e) { const m = d.querySelector('#qrmsg'); if (m) m.textContent = 'เปิดกล้องไม่ได้ · กดอนุญาตให้ใช้กล้อง หรือพิมพ์รหัสก๊วนแทน'; return; }
   if (!d.isConnected) { stream.getTracks().forEach(t => t.stop()); return; }
   const v = d.querySelector('video'); v.srcObject = stream; try { await v.play(); } catch (e) {}
   const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
@@ -126,7 +126,7 @@ async function scanQR() {
       const k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight)); c.width = v.videoWidth * k; c.height = v.videoHeight * k;
       x.drawImage(v, 0, 0, c.width, c.height);
       const r = window.jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'attemptBoth' });
-      if (r && r.data) { const code = parseGangCode(r.data); if (code) { stop(); toast('เจอแก๊ง ' + code + ' ✓'); go(code); return; } }
+      if (r && r.data) { const code = parseGangCode(r.data); if (code) { stop(); toast('เจอก๊วน ' + code + ' ✓'); go(code); return; } }
     }
     requestAnimationFrame(tick);
   };
@@ -149,7 +149,7 @@ async function boot() {
     UI.view = 'err'; render(); return; }
   ST.online(v => { const was = online; online = v; hdr(); if (v && !was) onResume(); });
   CODE = (Q.get('g') || '').toUpperCase() || null;
-  if (!CODE) { // เปิดแอปใหม่ (เช่น iPhone ปิดแอปไปเอง) → กลับเข้าแก๊งที่เล่นอยู่ทันที
+  if (!CODE) { // เปิดแอปใหม่ (เช่น iPhone ปิดแอปไปเอง) → กลับเข้าก๊วนที่เล่นอยู่ทันที
     const a = jget(DEV, 'golf2_active', null);
     if (a && Date.now() - a.t < ACTIVE_MS && ids()[a.code]) { CODE = a.code; const u = new URL(location.href); u.searchParams.set('g', CODE); history.replaceState({}, '', u); }
   }
@@ -158,7 +158,7 @@ async function boot() {
 }
 function setUrl(code) { const u = new URL(location.href); if (code) u.searchParams.set('g', code); else u.searchParams.delete('g'); history.pushState({}, '', u); }
 function go(code) { if (!code) setActive(null); setUrl(code); CODE = code; route(); }
-// ปุ่มย้อนกลับ (Android): ปิดหน้าต่าง → กลับแท็บจดสกอร์ → ไม่หลุดออกจากแก๊ง
+// ปุ่มย้อนกลับ (Android): ปิดหน้าต่าง → กลับแท็บจดสกอร์ → ไม่หลุดออกจากก๊วน
 addEventListener('popstate', () => {
   const nc = (new URLSearchParams(location.search).get('g') || '').toUpperCase() || null;
   const keep = () => { const u = new URL(location.href); u.searchParams.set('g', CODE); history.pushState({}, '', u); };
@@ -166,7 +166,7 @@ addEventListener('popstate', () => {
   if (window.__hvClose) { window.__hvClose(); if (UI.view === 'game' && CODE) keep(); return; } // ปิดมุมมองหลุมเต็มจอ
   const d = document.querySelector('.dlg');
   if (d && UI.view === 'game') { d.remove(); keep(); return; }
-  if (UI.view === 'game' && CODE) { keep(); if (UI.tab !== 'hole') { UI.tab = 'hole'; jset(DEV, 'golf2_tab', 'hole'); render(); scrollTo(0, 0); } else toast('ยังอยู่ในแก๊ง · กลับหน้าแรกได้ที่แท็บ 👥 แก๊ง'); return; }
+  if (UI.view === 'game' && CODE) { keep(); if (UI.tab !== 'hole') { UI.tab = 'hole'; jset(DEV, 'golf2_tab', 'hole'); render(); scrollTo(0, 0); } else toast('ยังอยู่ในก๊วน · กลับหน้าแรกได้ที่แท็บ 👥 ก๊วน'); return; }
   CODE = nc; route();
 });
 async function route() {
@@ -201,7 +201,7 @@ function onGame(g) {
   if (!g || !g.meta) { if (!Object.keys(OUT).length) forgetGame(CODE); UI.view = 'notfound'; render(); return; }
   for (const r in OUT) setIn(g, r, OUT[r].v); // ของที่ยังส่งไม่สำเร็จ ให้แสดงค่าล่าสุดของเครื่องนี้
   g.meta.code = CODE; G = g; saveCache(); setActive(CODE);
-  if (!G.players?.[ME]) { setId(CODE, null); toast('คุณไม่ได้อยู่ในแก๊งนี้แล้ว'); route(); return; }
+  if (!G.players?.[ME]) { setId(CODE, null); toast('คุณไม่ได้อยู่ในก๊วนนี้แล้ว'); route(); return; }
   if (firstSnap && !amWatch()) { const p = G.pos?.[ME]; if (p && p.hole == null) sendHole(UI.cur); else if (!p) sendHole(UI.cur); UI.cur = Math.min(UI.cur, K.nHoles(G) - 1); }
   addMyGame({ code: CODE, name: G.meta.course || 'รอบกอล์ฟ', date: G.meta.date });
   autoDraw(); drawPopups();
@@ -274,7 +274,7 @@ function sendLoc(force) {
 }
 setInterval(() => sendLoc(), 10000);
 function stopGps() { if (gpsWatch != null) { navigator.geolocation.clearWatch(gpsWatch); gpsWatch = null; } if (gpsPoll != null) { clearInterval(gpsPoll); gpsPoll = null; } }
-let geoCache = null, geoUnsub = null; // แผนที่สนามของแก๊ง (เก็บในเครื่องด้วย ใช้ได้ตอนไม่มีเน็ต)
+let geoCache = null, geoUnsub = null; // แผนที่สนามของก๊วน (เก็บในเครื่องด้วย ใช้ได้ตอนไม่มีเน็ต)
 window.__wiz = () => { UI.tab = 'map'; jset(DEV, 'golf2_tab', 'map'); render(); setTimeout(() => mapObj && mapObj.wizard(), 300); };
 function geoChanged() { const el = document.getElementById('gpsd'); if (el) el.innerHTML = gpsLine(); if (mapObj) mapObj.setGeo(geoCache); updateLiveMap(); if (UI.view === 'game' && UI.tab === 'gang') refresh(); }
 function saveGeo(g) {
@@ -336,11 +336,11 @@ function courseReport(d) {
   const nh = Object.values(d.holes).filter(h => h.green).length, nf = d.features.filter(f => !f.line && f.k !== 'course').length, P = parsOf(d);
   const tp = Object.values(P.pars).reduce((a, b) => a + b, 0);
   if (!nh && !nf && !P.n && !d.outline) return { ok: false, html: 'ไม่พบข้อมูลสนามนี้ใน OpenStreetMap<br>ตั้งค่าหลุมเองได้ที่แท็บ 🗺️ แผนที่ → ⚙️ → 🛠 ตั้งค่าหลุมเอง' };
-  return { ok: true, nh, html: `${d.name ? '<b>' + esc(d.name) + '</b><br>' : ''}${P.n >= 18 ? `✅ Par ครบ 18 หลุม (Par ${tp})` : P.n ? `⚠️ Par ${P.n} หลุม` : '⚠️ ยังไม่มี Par (ตั้งได้ในแท็บแก๊ง)'}<br>
+  return { ok: true, nh, html: `${d.name ? '<b>' + esc(d.name) + '</b><br>' : ''}${P.n >= 18 ? `✅ Par ครบ 18 หลุม (Par ${tp})` : P.n ? `⚠️ Par ${P.n} หลุม` : '⚠️ ยังไม่มี Par (ตั้งได้ในแท็บก๊วน)'}<br>
     ${nh >= 18 ? '✅' : '⚠️'} ตำแหน่งหลุม <b>${nh}</b>/18 หลุม · รูปทรงกรีน/บังเกอร์/น้ำ <b>${nf}</b> ชิ้น` };
 }
 function geoFrom(d) { return { holes: d.holes, features: d.features, center: d.center, outline: d.outline || null }; }
-// ดาวน์โหลดเข้าแก๊งปัจจุบัน + เก็บเป็นแผนที่สนามไว้ใช้รอบหน้า
+// ดาวน์โหลดเข้าก๊วนปัจจุบัน + เก็บเป็นแผนที่สนามไว้ใช้รอบหน้า
 async function downloadIntoGame(at) {
   const d = await fetchCourse(at); if (!d) return;
   const rep = courseReport(d); if (!rep.ok) { info('ไม่พบข้อมูลสนาม', rep.html); return; }
@@ -400,9 +400,9 @@ function render() {
   else if (v === 'err') $app.innerHTML = `<div class="card"><h2>เชื่อมต่อไม่ได้</h2><p>${esc(UI.err)}</p><button class="btn full" onclick="location.reload()">ลองใหม่</button></div>`;
   else if (v === 'home') rHome();
   else if (v === 'create') rCreate();
-  else if (v === 'notfound') $app.innerHTML = `<div class="card center"><h2>ไม่พบแก๊ง ${esc(CODE)}</h2><p class="muted">รหัสอาจผิด หรือแก๊งถูกลบไปแล้ว</p><button class="btn full" data-act="home">กลับหน้าแรก</button></div>`;
+  else if (v === 'notfound') $app.innerHTML = `<div class="card center"><h2>ไม่พบก๊วน ${esc(CODE)}</h2><p class="muted">รหัสอาจผิด หรือก๊วนถูกลบไปแล้ว</p><button class="btn full" data-act="home">กลับหน้าแรก</button></div>`;
   else if (v === 'join') rJoin();
-  else if (v === 'nonet') $app.innerHTML = `<div class="card center"><h2>📶 ยังเชื่อมต่อไม่ได้</h2><p class="muted">เข้าแก๊งครั้งแรกต้องใช้อินเทอร์เน็ต หลังจากนั้นเปิดได้แม้สัญญาณหาย</p><button class="btn full" data-act="retry">ลองใหม่</button><button class="btn sec full" data-act="home">กลับหน้าแรก</button></div>`;
+  else if (v === 'nonet') $app.innerHTML = `<div class="card center"><h2>📶 ยังเชื่อมต่อไม่ได้</h2><p class="muted">เข้าก๊วนครั้งแรกต้องใช้อินเทอร์เน็ต หลังจากนั้นเปิดได้แม้สัญญาณหาย</p><button class="btn full" data-act="retry">ลองใหม่</button><button class="btn sec full" data-act="home">กลับหน้าแรก</button></div>`;
   else if (v === 'hist') rHist();
   else if (v === 'histrp') { const r = HIST.find(x => x.rid === UI.histRid);
     $app.innerHTML = r ? `<div class="card"><h2>🗺️ ${esc(r.course || 'รอบกอล์ฟ')}</h2><p class="muted" style="margin-top:-6px">${thDate(r.date)}</p><div id="replay" class="replay"></div></div><button class="btn sec full" data-act="hist">‹ กลับไปประวัติ</button>` : '';
@@ -423,11 +423,11 @@ function rHome() {
   $app.innerHTML = `
   <div class="card hero center"><div class="logo">⛳</div><h2>Golf Live</h2><p>จดสกอร์ก๊วน · ดูกันสด · คิดเงินจบในแอปเดียว</p>
     <div class="feat"><span>📡 สกอร์สด</span><span>🗺️ แผนที่สนาม</span><span>🎲 เกมเงิน</span><span>🧠 วิเคราะห์ฟอร์ม</span></div>
-    <button class="btn full big-btn" data-act="create">🏌️ สร้างแก๊งใหม่</button></div>
-  <div class="card"><h2>🔑 เข้าร่วมแก๊ง</h2>
+    <button class="btn full big-btn" data-act="create">🏌️ สร้างก๊วนใหม่</button></div>
+  <div class="card"><h2>🔑 เข้าร่วมก๊วน</h2>
     <button class="btn full big-btn" data-act="scanqr" style="margin:0 0 10px">📷 สแกน QR</button>
-    <div style="display:flex;gap:8px"><input id="jcode" maxlength="6" placeholder="รหัสแก๊ง" style="text-transform:uppercase;font-weight:700;letter-spacing:3px"><button class="btn" data-act="joincode" style="flex:none">เข้า</button></div></div>
-  ${mg.length ? `<div class="card"><h2>🕘 แก๊งล่าสุดของฉัน</h2>${mg.map(g => `<div class="trow"><span><b>${esc(g.name)}</b><br><span class="muted">${thDate(g.date)} · ${g.code}</span></span><span style="display:flex;gap:6px"><button class="btn sec" data-act="open" data-v="${g.code}">เปิด</button><button class="x" data-act="forget" data-v="${g.code}">🗑</button></span></div>`).join('')}
+    <div style="display:flex;gap:8px"><input id="jcode" maxlength="6" placeholder="รหัสก๊วน" style="text-transform:uppercase;font-weight:700;letter-spacing:3px"><button class="btn" data-act="joincode" style="flex:none">เข้า</button></div></div>
+  ${mg.length ? `<div class="card"><h2>🕘 ก๊วนล่าสุดของฉัน</h2>${mg.map(g => `<div class="trow"><span><b>${esc(g.name)}</b><br><span class="muted">${thDate(g.date)} · ${g.code}</span></span><span style="display:flex;gap:6px"><button class="btn sec" data-act="open" data-v="${g.code}">เปิด</button><button class="x" data-act="forget" data-v="${g.code}">🗑</button></span></div>`).join('')}
     <button class="btn red full" data-act="forgetall">ลบรายการทั้งหมด</button></div>` : ''}
   <button class="btn sec full" data-act="hist">📚 ประวัติ & Handicap Index</button>
   <a class="btn sec full" href="golf-live-tutorial.mp4" target="_blank">▶️ วิดีโอแนะนำการใช้งาน</a>
@@ -437,7 +437,7 @@ function rHome() {
 function rCreate() {
   const cs = Object.values(UI.courses || {});
   $app.innerHTML = `
-  <div class="card"><h2>🏌️ สร้างแก๊งใหม่</h2>
+  <div class="card"><h2>🏌️ สร้างก๊วนใหม่</h2>
     <label class="lb">สนาม</label><input id="c_course" list="clist" placeholder="ชื่อสนาม" value="${esc(UI.pendGeo?.name || '')}"><datalist id="clist">${cs.map(c => `<option value="${esc(c.name)}">`).join('')}</datalist>
     <button class="btn sec full" data-act="csearch">🔎 ค้นหาสนาม & ดาวน์โหลดแผนที่</button>
     <div id="c_geo">${UI.pendGeo ? `<div class="note ok">🗺️ ${courseReport(UI.pendGeo.d).html}</div>` : ''}</div>
@@ -447,8 +447,8 @@ function rCreate() {
     <div class="grid2"><div><label class="lb">ชื่อของคุณ</label><input id="c_name" placeholder="ชื่อ"></div><div><label class="lb">แต้มต่อของคุณ</label><input id="c_hc" type="number" inputmode="numeric" placeholder="ไม่ต่อเว้นว่าง"></div></div>
     <label class="lb">คุณตีด้วยไหม</label><div class="seg" id="c_role"><button data-v="" class="on">⛳ ตีด้วย</button><button data-v="watch">👀 ไม่ได้ตี (จัดการ/ลุ้น)</button></div>
     <div id="c_lunchw" style="display:none"><label class="lb">ร่วมหารค่าข้าวด้วยไหม</label><div class="seg" id="c_lunch"><button data-v="1" class="on">🍛 ร่วม</button><button data-v="0">🙅 ไม่ร่วม</button></div></div>
-    <label class="lb">PIN แก๊ง 4 หลัก</label><input id="c_pin" class="pin" type="tel" inputmode="numeric" maxlength="4" placeholder="••••"></div>
-  <div class="card"><h2>💰 เกมเงิน</h2><p class="muted" style="margin:-8px 0 6px">เลือกได้หลายเกม · ปรับทีหลังได้ในแท็บแก๊ง</p>
+    <label class="lb">PIN ก๊วน 4 หลัก</label><input id="c_pin" class="pin" type="tel" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+  <div class="card"><h2>💰 เกมเงิน</h2><p class="muted" style="margin:-8px 0 6px">เลือกได้หลายเกม · ปรับทีหลังได้ในแท็บก๊วน</p>
     <div class="trow"><span style="flex:1"><b>🎲 สุ่มซวย</b><br><span class="muted" style="font-size:12px">เกมเงินรายหลุม</span></span><button class="sw on" id="c_money" type="button"></button></div>
     <div id="c_moneyopts">
     
@@ -463,9 +463,9 @@ function rCreate() {
     <div id="c_bestopts" style="display:none"><div class="grid2"><div><label class="lb">Best one (บาท/หลุม/คน)</label><input id="c_b1" type="number" inputmode="numeric" value="20"></div><div><label class="lb">Best two (บาท/หลุม/คน)</label><input id="c_b2" type="number" inputmode="numeric" value="20"></div></div>
       <label class="lb">นับสกอร์</label><div class="seg" id="c_bby"><button data-v="gross" class="on">Gross</button><button data-v="net">Net</button></div>
       <label class="lb">เงิน Best</label><div class="seg" id="c_bset">${SETTLE.map(([v, t], k) => `<button data-v="${v}" class="${k ? '' : 'on'}">${t}</button>`).join('')}</div>
-      <p class="muted" style="font-size:12px;margin:6px 0 0">👥 แบ่งทีมได้ในแท็บแก๊ง หลังเพื่อนเข้าแก๊งแล้ว</p></div>
+      <p class="muted" style="font-size:12px;margin:6px 0 0">👥 แบ่งทีมได้ในแท็บก๊วน หลังเพื่อนเข้าก๊วนแล้ว</p></div>
     </div>
-  <button class="btn full big-btn" data-act="docreate">✅ สร้างแก๊ง</button>
+  <button class="btn full big-btn" data-act="docreate">✅ สร้างก๊วน</button>
   <button class="btn sec full" data-act="home">ยกเลิก</button>`;
   document.getElementById('c_tee').addEventListener('click', e => { const b = e.target.closest('[data-tee]'); if (!b) return; document.querySelectorAll('#c_tee [data-tee]').forEach(x => x.classList.toggle('on', x === b)); });
   document.getElementById('c_role').addEventListener('click', e => { const b = e.target.closest('button'); if (b) document.getElementById('c_lunchw').style.display = b.dataset.v === 'watch' ? '' : 'none'; });
@@ -508,18 +508,18 @@ async function doCreate() {
 function rJoin() {
   const m = UI.joinMeta;
   if (!UI.pinOk) {
-    $app.innerHTML = `<div class="card center"><div style="font-size:44px">🔑</div><h2>เข้าร่วมแก๊ง ${esc(CODE)}</h2>
+    $app.innerHTML = `<div class="card center"><div style="font-size:44px">🔑</div><h2>เข้าร่วมก๊วน ${esc(CODE)}</h2>
       <p><b>${esc(m.course || 'รอบกอล์ฟ')}</b><br><span class="muted">${thDate(m.date)}${m.tee ? ' · Tee ' + esc(m.tee) : ''} · ${m.holes} หลุม</span></p>
-      <label class="lb">PIN แก๊ง</label><input id="j_pin" class="pin" type="tel" inputmode="numeric" maxlength="4" placeholder="••••" autofocus>
+      <label class="lb">PIN ก๊วน</label><input id="j_pin" class="pin" type="tel" inputmode="numeric" maxlength="4" placeholder="••••" autofocus>
       <button class="btn full big-btn" data-act="checkpin">ยืนยัน</button><button class="btn sec full" data-act="home">กลับหน้าแรก</button></div>`;
     return;
   }
   ST.get('games/' + CODE + '/players').then(ps => {
     const list = Object.entries(ps || {}).map(([id, p]) => ({ id, ...p })).sort((a, b) => a.joinedAt - b.joinedAt), nP = list.filter(p => p.role !== 'watch').length;
     $app.innerHTML = `<div class="card"><h2>👋 คุณคือใคร?</h2>
-      ${list.map(p => `<button class="btn sec full" data-act="claim" data-v="${p.id}" style="text-align:left">${p.role === 'watch' ? '👀 ' : '⛳ '}${esc(p.name)}${p.role === 'watch' ? ' <span class="muted">(ผู้ชม)</span>' : ''}${p.uid && p.uid !== UID ? ' <span class="muted">(ใช้อยู่ในเครื่องอื่น)</span>' : ''}</button>`).join('') || '<p class="muted">ยังไม่มีใครในแก๊ง</p>'}
+      ${list.map(p => `<button class="btn sec full" data-act="claim" data-v="${p.id}" style="text-align:left">${p.role === 'watch' ? '👀 ' : '⛳ '}${esc(p.name)}${p.role === 'watch' ? ' <span class="muted">(ผู้ชม)</span>' : ''}${p.uid && p.uid !== UID ? ' <span class="muted">(ใช้อยู่ในเครื่องอื่น)</span>' : ''}</button>`).join('') || '<p class="muted">ยังไม่มีใครในก๊วน</p>'}
       </div>
-      <div class="card"><h2>＋ เข้าแก๊งใหม่</h2><div class="grid2"><div><label class="lb">ชื่อ</label><input id="j_name" placeholder="ชื่อเล่น"></div><div><label class="lb">แต้มต่อ (ถ้าตี)</label><input id="j_hc" type="number" inputmode="numeric" placeholder="ไม่ต่อเว้นว่าง"></div></div>
+      <div class="card"><h2>＋ เข้าก๊วนใหม่</h2><div class="grid2"><div><label class="lb">ชื่อ</label><input id="j_name" placeholder="ชื่อเล่น"></div><div><label class="lb">แต้มต่อ (ถ้าตี)</label><input id="j_hc" type="number" inputmode="numeric" placeholder="ไม่ต่อเว้นว่าง"></div></div>
         ${nP < 10 ? '<button class="btn full big-btn" data-act="joinnew">⛳ ตีด้วย · จดสกอร์ตัวเอง</button>' : '<div class="note">ผู้เล่นเต็ม 10 คนแล้ว</div>'}
         <button class="btn sec full big-btn" data-act="joinwatch">👀 ไม่ได้ตี · ดูและลุ้นอย่างเดียว</button>
         <p class="muted" style="font-size:12px;margin:6px 0 0">ผู้ชมเห็นคะแนนสดทุกแท็บ แต่ไม่ถูกนับอันดับและไม่โดนกินตัง</p></div>`;
@@ -544,7 +544,7 @@ async function claim(pid, isNew, watch, lunch = true) {
     const p = await ST.get(`games/${CODE}/players/${pid}`);
     if (p.uid && p.uid !== UID && !(await ask(`"${p.name}" ใช้อยู่ในเครื่องอื่น ย้ายมาใช้เครื่องนี้แทน?`))) return;
     await ST.update(`games/${CODE}/players/${pid}`, { uid: UID });
-    if (p.host) await ST.set(`games/${CODE}/meta/host`, UID).catch(() => {}); // คนสร้างแก๊งย้ายเครื่อง → สิทธิ์ตามมาด้วย
+    if (p.host) await ST.set(`games/${CODE}/meta/host`, UID).catch(() => {}); // คนสร้างก๊วนย้ายเครื่อง → สิทธิ์ตามมาด้วย
   }
   const w = watch || (!isNew && (await ST.get(`games/${CODE}/players/${pid}/role`)) === 'watch');
   UI.tab = w ? 'live' : 'hole'; setId(CODE, { pid }); jset(DEV, 'golf2_tab', UI.tab); route();
@@ -568,7 +568,7 @@ function bestHoleNote(i) {
 /* ---------- game: hole (จดสกอร์ตัวเอง) ---------- */
 const isHost = () => !!G.players?.[ME]?.host || G.meta.host === UID;
 const amWatch = () => !!G && K.isWatcher(G, ME);
-// คนที่กำลังจดให้: ผู้เล่นจดของตัวเอง · คนสร้างแก๊งเลือกจดแทนได้ · ผู้ชมไม่มี (ยกเว้นคนสร้างแก๊งที่เป็นผู้ชม)
+// คนที่กำลังจดให้: ผู้เล่นจดของตัวเอง · คนสร้างก๊วนเลือกจดแทนได้ · ผู้ชมไม่มี (ยกเว้นคนสร้างก๊วนที่เป็นผู้ชม)
 function editPid() { const PL = K.players(G); if (UI.editPid && PL.some(q => q.id === UI.editPid)) return UI.editPid; return amWatch() ? (isHost() ? PL[0]?.id || null : null) : ME; }
 function stepper(f, v) { return `<div class="step"><button data-act="dec" data-f="${f}">−</button><span>${v == null ? '–' : v}</span><button data-act="inc" data-f="${f}">＋</button></div>`; }
 function rHole() {
@@ -586,7 +586,7 @@ function rHole() {
     <button data-act="next" ${i >= N - 1 ? 'disabled' : ''}>▶</button></div><div class="chips">${chips}</div>
 
     <div class="center" id="gpsd" style="margin-top:8px">${gpsLine()}</div></div>
-  ${isHost() && (PL.length > 1 || (W && PL.length)) ? `<div class="card" style="padding:8px 12px"><label class="lb" style="margin-top:0">จดให้ (เฉพาะคนสร้างแก๊ง)</label><div class="chips" style="padding:0">${PL.map(q => `<button style="width:auto;padding:0 12px;border-radius:16px" class="${q.id === pid ? 'cur' : ''}" data-act="editfor" data-v="${q.id}">${esc(q.name)}</button>`).join('')}</div></div>` : ''}
+  ${isHost() && (PL.length > 1 || (W && PL.length)) ? `<div class="card" style="padding:8px 12px"><label class="lb" style="margin-top:0">จดให้ (เฉพาะคนสร้างก๊วน)</label><div class="chips" style="padding:0">${PL.map(q => `<button style="width:auto;padding:0 12px;border-radius:16px" class="${q.id === pid ? 'cur' : ''}" data-act="editfor" data-v="${q.id}">${esc(q.name)}</button>`).join('')}</div></div>` : ''}
   ${p ? `  <div class="pcard ${sc != null ? 'ok' : ''}"><div class="ptop"><span class="n">${esc(p.name)}${pid === ME ? '' : ' <span class="muted">(จดแทน)</span>'}${st ? ` <span class="muted">+${st} แต้ม</span>` : ''}</span>
       <span>${sc != null ? `<span class="badge ${cl}">${sc} · ${lb}</span>` : ''}${K.gir(G, pid, i) ? '<span class="badge b-gir">GIR</span>' : ''}</span></div>
     <div class="frow"><span class="t">ตีถึงออน${K.penIn(G) ? '<small>รวมลูกโทษแล้ว</small>' : ''}</span>${stepper('on', e.on)}</div>
@@ -599,9 +599,9 @@ function rHole() {
   ${!PREF.shots ? '' : `<div class="card"><div class="ptop"><h2 style="margin:0">🏌️ ช็อตหลุมนี้</h2><span class="muted">${pid === ME ? '' : 'ของ ' + esc(p.name)}</span></div>
     ${shotList(pid, i)}
     <button class="btn full big-btn" data-act="shot">📍 ตีแล้ว · บันทึกช็อต</button>
-    </div>`}` : W ? `<div class="card center"><div style="font-size:34px">👀</div><b>คุณเข้าแก๊งแบบผู้ชม</b><p class="muted" style="margin:4px 0 0">${PL.length ? 'ดูคะแนนสดได้ทุกแท็บ · ไม่ถูกนับอันดับและไม่โดนกินตัง' : 'ยังไม่มีผู้เล่น · เพิ่มชื่อเพื่อนได้ในแท็บแก๊ง'}</p>
+    </div>`}` : W ? `<div class="card center"><div style="font-size:34px">👀</div><b>คุณเข้าก๊วนแบบผู้ชม</b><p class="muted" style="margin:4px 0 0">${PL.length ? 'ดูคะแนนสดได้ทุกแท็บ · ไม่ถูกนับอันดับและไม่โดนกินตัง' : 'ยังไม่มีผู้เล่น · เพิ่มชื่อเพื่อนได้ในแท็บก๊วน'}</p>
     <button class="chip-l ${G.players[ME].lunch !== false ? 'on' : ''}" style="margin-top:10px;padding:9px 14px;font-size:14px" data-act="lunchw" data-v="${ME}">${G.players[ME].lunch !== false ? '🍛 ร่วมหารค่าข้าว · แตะเพื่อยกเลิก' : '🙅 ไม่ร่วมค่าข้าว · แตะเพื่อร่วม'}</button></div>` : ''}
-  <div class="card"><h2>👥 หลุมนี้ของแก๊ง ${MON && K.hasHC(G) ? `<span class="muted">(เงินคิดด้วย ${G.meta.moneyBy === 'net' ? 'Net' : 'Gross'})</span>` : ''}</h2>
+  <div class="card"><h2>👥 หลุมนี้ของก๊วน ${MON && K.hasHC(G) ? `<span class="muted">(เงินคิดด้วย ${G.meta.moneyBy === 'net' ? 'Net' : 'Gross'})</span>` : ''}</h2>
     <table><tr><th>#</th><th class="l">ผู้เล่น</th><th>Gross</th>${K.hasHC(G) ? '<th>Net</th>' : ''}${MON ? '<th>เสีย</th>' : ''}</tr>${rows}</table>
     ${!MON ? '' : mo.picks ? `<div class="note">${mo.hits.map((h, k) => `${hitLabel(h, k, mo.mode)} → <b>${h.who.map(id => esc(G.players[id]?.name)).join(', ')}</b> ${h.amount} <span>บาท</span>`).join('<br>')}</div>` : ''}
     ${OLY.on ? olyHoleNote(i) : ''}${BST.on ? bestHoleNote(i) : ''}</div>
@@ -786,7 +786,7 @@ function diffCard() {
   const col = v => v >= 1 ? '#ef9a9a' : v >= .5 ? '#ffcdd2' : v <= -0.01 ? '#a5d6a7' : v <= .2 ? '#e8f5e9' : '#eceff1';
   const cells = D.map(h => `<div class="hd" style="background:${col(h.avg)}"><small>H${h.i + 1}</small><b>${K.fd(Math.round(h.avg * 10) / 10)}</b></div>`).join('');
   const srt = [...D].sort((a, b) => b.avg - a.avg), f = h => `H${h.i + 1} <span class="muted">(Par ${h.par}, ${K.fd(Math.round(h.avg * 10) / 10)})</span>`;
-  return `<div class="card"><h2>🔥 หลุมยาก / ง่าย</h2><div class="muted" style="font-size:12px;margin-bottom:6px">ค่าเฉลี่ยทั้งแก๊ง เทียบ Par</div><div class="hdgrid">${cells}</div>
+  return `<div class="card"><h2>🔥 หลุมยาก / ง่าย</h2><div class="muted" style="font-size:12px;margin-bottom:6px">ค่าเฉลี่ยทั้งก๊วน เทียบ Par</div><div class="hdgrid">${cells}</div>
     <div class="bkrow"><span>😰 ยากสุด</span><span>${srt.slice(0, 3).map(f).join(' · ')}</span></div><div class="bkrow"><span>😎 ง่ายสุด</span><span>${srt.slice(-3).reverse().map(f).join(' · ')}</span></div></div>`;
 }
 function shotCard(list) {
@@ -841,7 +841,7 @@ function olyCard(T) {
 }
 function bestCard(T) {
   const B = T.best; if (!B.cfg.on) return '';
-  if (!B.matches.length) return '<div class="card"><h2>🤝 Best one / Best two</h2><p class="muted">ยังไม่ได้แบ่งทีม · ตั้งได้ในแท็บแก๊ง</p></div>';
+  if (!B.matches.length) return '<div class="card"><h2>🤝 Best one / Best two</h2><p class="muted">ยังไม่ได้แบ่งทีม · ตั้งได้ในแท็บก๊วน</p></div>';
   const nmz = ids => ids.map(PN).join(', ');
   const blocks = B.matches.map((m, k) => {
     const line = (lab, r) => !r.on ? '' : `<div class="bkrow"><span><b>${lab}</b> <span class="muted">${r.a}–${r.b}${r.t ? ' · <span>เสมอ</span> ' + r.t : ''}</span></span><span>${!r.diff ? '<span class="muted">เสมอ</span>' : `${TEAM[r.diff > 0 ? 'a' : 'b']} <span>ชนะ</span> ${Math.abs(r.diff)} <span>หลุม</span> × ${r.amt}`}</span></div>`;
@@ -997,10 +997,10 @@ function rGang() {
   const host = isHost(), m = G.meta, PL = K.players(G), pin = jget(DEV, 'golf2_pin_' + CODE, null), am = K.amounts(G), dis = host ? '' : 'disabled';
   const inp = (k, v, ph, type = 'text', im = '') => `<input ${dis} type="${type}" ${im ? `inputmode="${im}"` : ''} data-meta="${k}" value="${esc(v)}" placeholder="${ph}">`;
   $app.innerHTML = `
-  <div class="card center"><h2>📲 ชวนเพื่อนเข้าแก๊ง</h2><div class="qr">${qrSvg(joinUrl())}</div>
-    <div class="code">${CODE}</div>${pin ? `<p>PIN แก๊ง: <b style="font-size:22px;letter-spacing:4px">${esc(pin)}</b></p>` : ''}
+  <div class="card center"><h2>📲 ชวนเพื่อนเข้าก๊วน</h2><div class="qr">${qrSvg(joinUrl())}</div>
+    <div class="code">${CODE}</div>${pin ? `<p>PIN ก๊วน: <b style="font-size:22px;letter-spacing:4px">${esc(pin)}</b></p>` : ''}
     
-    <button class="btn sec full" data-act="sharelink">🔗 แชร์ลิงก์เข้าแก๊ง</button></div>
+    <button class="btn sec full" data-act="sharelink">🔗 แชร์ลิงก์เข้าก๊วน</button></div>
   <div class="card"><h2>👥 ผู้เล่น (${PL.length}/10)</h2>
     ${PL.map(p => `<div class="trow"><span class="av" style="background:${p.color || '#2e7d32'}">${esc(p.name.slice(0, 1))}</span><span style="flex:1"><b>${esc(p.name)}</b>${p.host ? ' 👑' : ''}${p.id === ME ? ' <span class="muted">(ฉัน)</span>' : ''}<br><span class="muted">${p.uid ? 'มีเครื่องจดแล้ว' : 'ยังไม่มีเครื่อง'}</span></span>
       <input ${host || p.id === ME ? '' : 'disabled'} type="number" inputmode="numeric" data-phc="${p.id}" value="${esc(p.hc)}" placeholder="แต้ม" style="width:64px;text-align:center">
@@ -1042,8 +1042,8 @@ function rGang() {
     <div class="grid2"><div><label class="lb">หน่วยระยะ</label><div class="seg"><button data-act="unit" data-v="y" class="${PREF.unit === 'y' ? 'on' : ''}">หลา</button><button data-act="unit" data-v="m" class="${PREF.unit === 'm' ? 'on' : ''}">เมตร</button></div></div>
       <div data-notr><label class="lb">🌐 ภาษา / Language</label><div class="seg"><button data-act="lang" data-v="th" class="${(PREF.lang || 'th') === 'th' ? 'on' : ''}">ไทย</button><button data-act="lang" data-v="en" class="${PREF.lang === 'en' ? 'on' : ''}">EN</button></div></div></div>
     <button class="btn sec full" data-act="home">🏠 กลับหน้าแรก</button>
-    <button class="btn red full" data-act="leave">ออกจากแก๊งในเครื่องนี้</button>
-    ${host ? '<button class="btn red full" data-act="delgang">🗑 ลบแก๊งนี้ทิ้ง (ข้อมูลทุกคน)</button>' : ''}</div>
+    <button class="btn red full" data-act="leave">ออกจากก๊วนในเครื่องนี้</button>
+    ${host ? '<button class="btn red full" data-act="delgang">🗑 ลบก๊วนนี้ทิ้ง (ข้อมูลทุกคน)</button>' : ''}</div>
   <p class="muted center">Golf Live ${APPVER}${MOCK ? ' · โหมดทดสอบ' : ''}</p>`;
 }
 
@@ -1058,7 +1058,7 @@ function saveRound() {
   HIST.sort((a, b) => a.date < b.date ? -1 : 1); jset(localStorage, 'golf2_hist', HIST); toast('บันทึกลงประวัติแล้ว ✓'); render();
 }
 async function saveCourse() {
-  const m = G.meta; if (!m.course) return toast('ใส่ชื่อสนามในแท็บแก๊งก่อน');
+  const m = G.meta; if (!m.course) return toast('ใส่ชื่อสนามในแท็บก๊วนก่อน');
   const cid = m.cid || slug(m.course), pars = {}, sis = {};
   for (let i = 0; i < 18; i++) { pars[hk(i)] = K.par(G, i); sis[hk(i)] = G.holes?.[hk(i)]?.si || ''; }
   await ST.set('courses/' + cid, { name: m.course, holes: K.nHoles(G), tee: m.tee || '', cr: m.cr || '', slope: m.slope || '', pars, si: sis, t: Date.now() });
@@ -1133,18 +1133,18 @@ document.addEventListener('click', async e => {
     case 'docreate': t.disabled = true; try { await doCreate(); } catch (er) { toast('สร้างไม่สำเร็จ: ' + er.message); } finally { if (t.isConnected) t.disabled = false; } return;
     case 'scanqr': scanQR(); return;
     case 'lang': if ((PREF.lang || 'th') === v) return; setPref('lang', v); location.reload(); return;
-    case 'joincode': { const c = document.getElementById('jcode').value.trim().toUpperCase(); if (c.length === 6) go(c); else toast('รหัสแก๊งมี 6 ตัว'); return; }
+    case 'joincode': { const c = document.getElementById('jcode').value.trim().toUpperCase(); if (c.length === 6) go(c); else toast('รหัสก๊วนมี 6 ตัว'); return; }
     case 'open': go(v); return;
     case 'hist': UI.view = 'hist'; render(); return;
     case 'histrp': UI.histRid = v; UI.view = 'histrp'; render(); scrollTo(0, 0); return;
     case 'forget': { const pend = Object.keys(jget(DEV, 'golf2_outbox_' + v, {})).length;
-      if (!(await ask(pend ? `แก๊ง ${v} ยังมีข้อมูลรอส่ง ${pend} รายการ ลบออกจากเครื่องนี้เลยไหม?` : `ลบแก๊ง ${v} ออกจากรายการ?`))) return;
+      if (!(await ask(pend ? `ก๊วน ${v} ยังมีข้อมูลรอส่ง ${pend} รายการ ลบออกจากเครื่องนี้เลยไหม?` : `ลบก๊วน ${v} ออกจากรายการ?`))) return;
       forgetGame(v); render(); return; }
-    case 'forgetall': if (!(await ask('ลบรายการแก๊งทั้งหมดในเครื่องนี้?'))) return; myGames().forEach(g => forgetGame(g.code)); render(); return;
+    case 'forgetall': if (!(await ask('ลบรายการก๊วนทั้งหมดในเครื่องนี้?'))) return; myGames().forEach(g => forgetGame(g.code)); render(); return;
     case 'clearhist': if (!(await ask('ลบประวัติทั้งหมด? (Handicap Index จะเริ่มนับใหม่)'))) return; HIST = []; jset(localStorage, 'golf2_hist', HIST); render(); return;
-    case 'delgang': { if (!(await ask('ลบแก๊งนี้ทิ้ง? คะแนน แผนที่ และข้อมูลของทุกคนในแก๊งจะหายถาวร'))) return;
+    case 'delgang': { if (!(await ask('ลบก๊วนนี้ทิ้ง? คะแนน แผนที่ และข้อมูลของทุกคนในก๊วนจะหายถาวร'))) return;
       const c = CODE; await Promise.all([ST.set('games/' + c, null), ST.set('geos/' + c, null), ST.set(`locs/${c}/${ME}`, null)]).catch(() => {});
-      forgetGame(c); toast('ลบแก๊งแล้ว'); go(null); return; }
+      forgetGame(c); toast('ลบก๊วนแล้ว'); go(null); return; }
     case 'delround': if (await ask('ลบรอบนี้ออกจากประวัติ?')) { HIST = HIST.filter(r => r.rid !== v); jset(localStorage, 'golf2_hist', HIST); render(); } return;
     case 'checkpin': checkPin(); return;
     case 'claim': claim(v, false); return;
@@ -1201,19 +1201,19 @@ document.addEventListener('click', async e => {
     case 'delshot': { const sh = shotsOf(pid, i).find(x => x.k === v); if (sh && await ask(`ลบช็อต ${sh.club}?`)) gw(`shots/${pid}/${hk(i)}/${v}`, null); return; }
     case 'fitlive': updateLiveMap(true); return;
     case 'tip': toast(v); return;
-    case 'sharelink': { const url = joinUrl(); if (navigator.share) { try { await navigator.share({ text: `เข้าแก๊งกอล์ฟ ${G.meta.course || ''} (รหัส ${CODE})`, url }); return; } catch (er) { if (er?.name === 'AbortError') return; } }
-      try { await navigator.clipboard.writeText(url); toast('คัดลอกลิงก์แล้ว'); } catch (er) { info('ลิงก์เข้าแก๊ง', esc(url)); } return; }
+    case 'sharelink': { const url = joinUrl(); if (navigator.share) { try { await navigator.share({ text: `เข้าก๊วนกอล์ฟ ${G.meta.course || ''} (รหัส ${CODE})`, url }); return; } catch (er) { if (er?.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(url); toast('คัดลอกลิงก์แล้ว'); } catch (er) { info('ลิงก์เข้าก๊วน', esc(url)); } return; }
     case 'addp': { const n = document.getElementById('addname').value.trim(); if (!n) return; if (K.players(G).length >= 10) return toast('ครบ 10 คนแล้ว');
       if (K.players(G).some(p => p.name.trim() === n)) return toast('ชื่อซ้ำ');
       gw(`players/p${Date.now().toString(36)}`, { name: n, hc: '', uid: '', color: COLORS[K.players(G).length % COLORS.length], joinedAt: Date.now() }); return; }
-    case 'kick': { const p = G.players[v]; if (await ask(`เอา "${p.name}" ออกจากแก๊ง? (คะแนนของคนนี้จะหายด้วย)`)) ['players/', 'scores/', 'pos/', 'shots/'].forEach(k => gw(k + v, null)); return; }
+    case 'kick': { const p = G.players[v]; if (await ask(`เอา "${p.name}" ออกจากก๊วน? (คะแนนของคนนี้จะหายด้วย)`)) ['players/', 'scores/', 'pos/', 'shots/'].forEach(k => gw(k + v, null)); return; }
     case 'moneytoggle': { const on = !K.moneyOn(G); if (!on && !(await ask('ปิดสุ่มซวย? (ไม่สุ่มเงินหลุมต่อไป ยอดที่คิดไปแล้วจะไม่แสดง)'))) return; gw('meta/money', on); toast(on ? '🎲 เปิดสุ่มซวยแล้ว' : 'ปิดสุ่มซวยแล้ว'); render(); return; }
     case 'setmeta': gw(`meta/${t.dataset.k}`, t.dataset.k === 'holes' ? +v : v); if (t.dataset.k === 'moneyMode') toast('ใช้กับหลุมที่ยังไม่ได้สุ่ม · หลุมที่จ่ายไปแล้วไม่เปลี่ยน'); return;
     case 'unit': setPref('unit', v); render(); return;
     case 'eco': setPref('eco', !PREF.eco); toast(PREF.eco ? '🔋 ประหยัดแบต: เปิด (GPS ทุก 20 วิ · จอดับเองถ้าไม่แตะ 1 นาที)' : 'ประหยัดแบต: ปิด'); if (G) { stopGps(); startGps(); } keepAwake(); render(); return;
     case 'shotspref': setPref('shots', !PREF.shots); toast(PREF.shots ? '📍 เปิดบันทึกช็อต' : 'ปิดบันทึกช็อตแล้ว'); render(); return;
     case 'leave': if (Object.keys(OUT).length && !(await ask(`ยังมีข้อมูลรอส่ง ${Object.keys(OUT).length} รายการ (รอเน็ต) ถ้าออกตอนนี้จะหาย ออกเลยไหม?`))) return;
-      if (await ask('ออกจากแก๊งในเครื่องนี้? (คะแนนที่ส่งแล้วยังอยู่ เข้าใหม่ได้ด้วย PIN)')) { DEV.removeItem(okey()); DEV.removeItem(ckey()); setId(CODE, null); go(null); } return;
+      if (await ask('ออกจากก๊วนในเครื่องนี้? (คะแนนที่ส่งแล้วยังอยู่ เข้าใหม่ได้ด้วย PIN)')) { DEV.removeItem(okey()); DEV.removeItem(ckey()); setId(CODE, null); go(null); } return;
     case 'img': scoreImage(); return;
     case 'copytxt': { const s = sumText(); try { await navigator.clipboard.writeText(s); toast('คัดลอกแล้ว ✓'); } catch (er) { info('สรุป', `<textarea style="height:200px">${esc(s)}</textarea>`); } return; }
     case 'saveround': saveRound(); return;

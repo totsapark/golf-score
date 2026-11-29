@@ -141,7 +141,7 @@ export function createMap(el, ctx) {
   setTimeout(() => { drawFeatures(); drawHole(true); }, 0);
 
   function hg(i) { return geo?.holes?.[hk(i)] || {}; }
-  // แท่นทีตามสี Tee ที่เลือกในแก๊ง (Black/Gold/Blue/White/Red) ถ้าไม่ระบุใช้ Blue
+  // แท่นทีตามสี Tee ที่เลือกในก๊วน (Black/Gold/Blue/White/Red) ถ้าไม่ระบุใช้ Blue
   function teeOf(h) { const t = h.tees; if (!t) return h.tee; const want = (ctx.G().meta?.tee || '').trim().toLowerCase(), alias = { yellow: 'gold', gold: 'yellow' }; const ks = Object.keys(t); const k = ks.find(x => x.toLowerCase() === want) || ks.find(x => x.toLowerCase() === alias[want]) || (t.Blue ? 'Blue' : ks[0]); return t[k] || h.tee; }
   function greenPoly(i) {
     const g = hg(i).green; if (!g || !geo?.features) return null;
@@ -296,7 +296,7 @@ export function createMap(el, ctx) {
     if (geo.outline) map.fitBounds(L.latLngBounds(geo.outline), { padding: [20, 20] });
     const first = [...Array(ctx.N()).keys()].find(i => !(hg(i).tee && hg(i).green)) ?? 0;
     wizGo(first);
-    ctx.info('🛠 ตั้งค่าหลุมเอง', 'ทำครั้งเดียว ใช้ได้ทั้งแก๊งและรอบหน้า (ประมาณ 5 นาที)<br><br>1. ซูมภาพดาวเทียมหาหลุมนั้น<br>2. แตะที่<b>แท่นที</b><br>3. แตะที่<b>กลางกรีน</b><br>4. แอปไปหลุมถัดไปให้เอง<br><br><span class="muted">ดูลำดับหลุมได้จากป้ายในสนาม หรือแผนผังสนามใน Garmin</span>');
+    ctx.info('🛠 ตั้งค่าหลุมเอง', 'ทำครั้งเดียว ใช้ได้ทั้งก๊วนและรอบหน้า (ประมาณ 5 นาที)<br><br>1. ซูมภาพดาวเทียมหาหลุมนั้น<br>2. แตะที่<b>แท่นที</b><br>3. แตะที่<b>กลางกรีน</b><br>4. แอปไปหลุมถัดไปให้เอง<br><br><span class="muted">ดูลำดับหลุมได้จากป้ายในสนาม หรือแผนผังสนามใน Garmin</span>');
   }
   function wizEnd(all) {
     wiz = null; wizShow();
@@ -347,9 +347,9 @@ export function createMap(el, ctx) {
   async function menu() {
     const r = await ctx.choose('แผนที่สนาม', [
       ['search', '🔎 ค้นหาสนามจากชื่อ แล้วดาวน์โหลด'], ['wiz', '🛠 ตั้งค่าหลุมเอง (แตะแท่นที → กรีน ทีละหลุม)'], ['osm', '📍 ดาวน์โหลดสนามตรงที่แผนที่อยู่ / ตำแหน่งฉัน'],
-      ['tee', `🅃 ปักแท่นทีหลุม ${ctx.hole() + 1}`], ['green', `⛳ ปักกรีนหลุม ${ctx.hole() + 1}`], ['clear', '🗑 ล้างแผนที่สนามของแก๊งนี้']]);
+      ['tee', `🅃 ปักแท่นทีหลุม ${ctx.hole() + 1}`], ['green', `⛳ ปักกรีนหลุม ${ctx.hole() + 1}`], ['clear', '🗑 ล้างแผนที่สนามของก๊วนนี้']]);
     if (r === 'tee' || r === 'green') { setMode = r; ctx.toast(r === 'tee' ? 'แตะบนแผนที่ตรงแท่นที' : 'แตะบนแผนที่ตรงกลางกรีน'); }
-    if (r === 'clear' && await ctx.ask('ล้างข้อมูลแผนที่สนามของแก๊งนี้?')) ctx.saveGeo(null);
+    if (r === 'clear' && await ctx.ask('ล้างข้อมูลแผนที่สนามของก๊วนนี้?')) ctx.saveGeo(null);
     if (r === 'search') ctx.searchDownload();
     if (r === 'wiz') wizStart();
     if (r === 'osm') {

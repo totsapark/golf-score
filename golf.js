@@ -1,4 +1,4 @@
-// คำนวณสกอร์ / เงิน / สถิติ จากข้อมูลแก๊ง (G) — ไม่มีการแตะ UI หรือฐานข้อมูล
+// คำนวณสกอร์ / เงิน / สถิติ จากข้อมูลก๊วน (G) — ไม่มีการแตะ UI หรือฐานข้อมูล
 export const PEN = [['lost', '🌳', 'ป่า/หาย', 1], ['water', '💧', 'ตกน้ำ', 1], ['ob', '🚫', 'OB', 1], ['bunker', '🏖️', 'บังเกอร์', 0]];
 export const DIST = [['Eagle+', '#b71c1c', '#fff'], ['Birdie', '#e57373', '#1c2b1c'], ['Par', '#cfd8dc', '#1c2b1c'], ['Bogey', '#90caf9', '#1c2b1c'], ['Double', '#42a5f5', '#1c2b1c'], ['Triple+', '#1565c0', '#fff']];
 export const hk = i => 'h' + i;
@@ -16,8 +16,8 @@ export function si(G, i) { return +(G.holes?.[hk(i)]?.si) || 0; }
 export function totalPar(G) { let t = 0; for (let i = 0; i < nHoles(G); i++) t += par(G, i); return t; }
 export function ent(G, pid, i) { return G.scores?.[pid]?.[hk(i)] || null; }
 export function penOf(e) { return e ? (e.lost || 0) + (e.water || 0) + (e.ob || 0) : 0; }
-// ลูกโทษ: แบบนาฬิกากอล์ฟ = "ตีถึงออน" นับรวมลูกโทษไว้แล้ว (แก๊งตั้งแต่ 29 พ.ย. 2569 เป็นต้นไป)
-// แก๊งเก่า: ลูกโทษบวกเพิ่มแยกจากออน · คนสร้างแก๊งสลับได้ (meta.penIn)
+// ลูกโทษ: แบบนาฬิกากอล์ฟ = "ตีถึงออน" นับรวมลูกโทษไว้แล้ว (ก๊วนตั้งแต่ 29 พ.ย. 2569 เป็นต้นไป)
+// ก๊วนเก่า: ลูกโทษบวกเพิ่มแยกจากออน · คนสร้างก๊วนสลับได้ (meta.penIn)
 const PEN_IN_FROM = Date.UTC(2026, 10, 28, 17, 0); // 29 พ.ย. 2569 00:00 เวลาไทย
 export function penIn(G) { const v = G.meta?.penIn; return v != null ? !!v : (+G.meta?.createdAt || 0) >= PEN_IN_FROM; }
 export function onTotal(G, e) { return e.on + (penIn(G) ? 0 : penOf(e)); }      // ตีถึงออน รวมลูกโทษ
@@ -55,7 +55,7 @@ export function holeOrder(G, i) {
   }).filter(x => x.sc != null).sort((a, b) => a.sc - b.sc || a.t - b.t);
 }
 // รูปแบบกินตัง: last2 = 2 อันดับสุดท้ายเสียทุกหลุม + สุ่มอีก 1 อันดับจากทุกคน (รวม 2 อันดับท้ายด้วย)
-//               rand3 = สุ่ม 3 อันดับ (แก๊งเก่าที่ไม่ได้ระบุ ใช้แบบนี้)
+//               rand3 = สุ่ม 3 อันดับ (ก๊วนเก่าที่ไม่ได้ระบุ ใช้แบบนี้)
 export function moneyMode(G) { return G.meta?.moneyMode === 'last2' ? 'last2' : 'rand3'; }
 // สุ่มอันดับ (ไม่ซ้ำ) จาก 1..n
 export function makePicks(n, k = 3) {
