@@ -7,7 +7,7 @@ import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
 import { createMap, createReplay, satLayer, nativeZoom, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.30.0';
+const APPVER = '2.31.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -596,7 +596,7 @@ function rHole() {
     return `<tr class="${x.q.id === ME ? 'me' : ''}"><td>${r}</td><td class="l">${esc(x.q.name)}</td><td>${x.s ?? `<span class="muted">${ph != null && ph !== i ? 'H' + (ph + 1) : 'รอ'}</span>`}</td>${K.hasHC(G) ? `<td>${K.net(G, x.q.id, i) ?? ''}</td>` : ''}${MON ? `<td class="pay">${mo.pay[x.q.id] ? mo.pay[x.q.id] + '฿' : ''}</td>` : ''}</tr>`;
   }).join('');
   $app.innerHTML = `
-  <div class="card"><div class="holebar"><button data-act="prev" ${i === 0 ? 'disabled' : ''}>◀</button>
+  <div class="card holecard"><div class="holebar"><button data-act="prev" ${i === 0 ? 'disabled' : ''}>◀</button>
     <div class="nm"><div class="muted">หลุมที่</div><b>${i + 1}</b> <span class="muted">/ ${N}</span><div class="parbig">Par ${K.par(G, i)}${G.holes?.[hk(i)]?.si ? ` <span class="muted">· HCP ${esc(G.holes[hk(i)].si)}</span>` : ''}</div></div>
     <button data-act="next" ${i >= N - 1 ? 'disabled' : ''}>▶</button></div><div class="chips">${chips}</div>
 
@@ -757,13 +757,22 @@ function updateLiveMap(refit) {
   const out = pts.length && liveMap.fitted && Date.now() - liveMap.touched > 90000 && !pts.every(q => liveMap.m.getBounds().contains(q));
   if ((refit || !liveMap.fitted || out) && pts.length) { liveMap.auto = true; liveMap.m.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 18, animate: false }); liveMap.auto = false; liveMap.fitted = true; }
 }
+// โพเดียม 3 อันดับแรก + เหรียญในตาราง
+const MEDAL = ['🥇', '🥈', '🥉'];
+const rk = k => k < 3 ? `<span class="medal">${MEDAL[k]}</span>` : k + 1;
+function podium(L) {
+  const P = L.filter(x => x.s.n).slice(0, 3); if (P.length < 2) return '';
+  const net = UI.sortBy === 'net' && K.hasHC(G), v = x => K.fd((net ? x.s.net : x.s.gross) - x.s.par);
+  const order = P.length === 3 ? [1, 0, 2] : [1, 0].filter(k => P[k]);
+  return `<div class="podium">${order.map(k => { const x = P[k]; return `<div class="pd p${k + 1}"><div class="pm">${MEDAL[k]}</div><div class="pn">${esc(x.p.name)}</div><div class="pv">${v(x)}</div><div class="pb">${k + 1}</div></div>`; }).join('')}</div>`;
+}
 function rLive() {
   const MON = K.moneyOn(G), hc = K.hasHC(G), L = board(), N = K.nHoles(G), now = Date.now();
   const who = L.map(x => { const pos = G.pos?.[x.p.id], h = pos?.hole, fresh = pos && now - (pos.t || 0) < 10 * 60e3;
-    return `<div class="wcard" style="border-color:${x.p.color || '#dfe8df'}"><div class="h">${h != null ? 'H' + (h + 1) : '–'}</div><div class="nm">${fresh ? '<span class="live"></span>' : ''}${esc(x.p.name)}</div><div class="muted">${x.th}/${N} หลุม</div></div>`; }).join('');
+    return `<div class="wcard" style="--pc:${x.p.color || '#43a047'}"><div class="h">${h != null ? 'H' + (h + 1) : '–'}</div><div class="nm">${fresh ? '<span class="live"></span>' : ''}${esc(x.p.name)}</div><div class="muted">${x.th}/${N} หลุม</div></div>`; }).join('');
   let pot = 0; L.forEach(x => pot += x.s.money);
   const rows = L.map((x, k) => { const d = x.s.gross - x.s.par, dn = x.s.net - x.s.par, h = G.pos?.[x.p.id]?.hole;
-    return `<tr class="${x.p.id === ME ? 'me' : ''}"><td>${k + 1}</td><td class="l"><b>${esc(x.p.name)}</b></td><td><b class="${d < 0 ? 'sc-u' : 'sc-o'}">${x.s.n ? K.fd(d) : '-'}</b></td>${hc ? `<td class="${dn < 0 ? 'sc-u' : 'sc-o'}">${x.s.n ? K.fd(dn) : '-'}</td>` : ''}<td>${x.th === N ? 'F' : x.th}</td><td>${h != null ? 'H' + (h + 1) : '-'}</td><td>${x.s.n ? x.s.gross : '-'}</td>${MON ? `<td class="pay">${x.s.money || ''}</td>` : ''}</tr>`; }).join('');
+    return `<tr class="${x.p.id === ME ? 'me' : ''}"><td>${x.s.n ? rk(k) : k + 1}</td><td class="l"><b>${esc(x.p.name)}</b></td><td><b class="${d < 0 ? 'sc-u' : 'sc-o'}">${x.s.n ? K.fd(d) : '-'}</b></td>${hc ? `<td class="${dn < 0 ? 'sc-u' : 'sc-o'}">${x.s.n ? K.fd(dn) : '-'}</td>` : ''}<td>${x.th === N ? 'F' : x.th}</td><td>${h != null ? 'H' + (h + 1) : '-'}</td><td>${x.s.n ? x.s.gross : '-'}</td>${MON ? `<td class="pay">${x.s.money || ''}</td>` : ''}</tr>`; }).join('');
   const feed = [];
   Object.entries(G.scores || {}).forEach(([pid, hs]) => Object.entries(hs || {}).forEach(([h, e]) => { const i = +h.slice(1), sc = K.score(G, pid, i); if (sc != null && e.t) feed.push({ t: e.t, pid, i, sc }); }));
   Object.entries(G.draws || {}).forEach(([h, d]) => feed.push({ t: d.t, draw: +h.slice(1) }));
@@ -776,6 +785,7 @@ function rLive() {
   <div class="card livecard ${UI.liveFull ? 'full' : ''}" style="padding:0;overflow:hidden"><div class="lhead"><h2 style="margin:0">🗺️ ทุกคนอยู่ตรงไหน</h2><span style="display:flex;gap:6px"><button class="btn sec" style="padding:6px 10px;font-size:14px" data-act="fitlive">ดูทุกคน</button>${UI.liveFull ? '<button class="btn sec" style="padding:6px 12px;font-size:16px" data-act="lfull">✕</button>' : ''}</span></div>
     <div id="livemap"><div class="lzoom"><button data-act="lzoom" data-v="1" aria-label="zoom in">＋</button><button data-act="lzoom" data-v="-1" aria-label="zoom out">－</button><button data-act="lfull" aria-label="full screen">${UI.liveFull ? '🗗' : '⛶'}</button></div></div><p class="muted" id="livecnt" style="padding:6px 12px;margin:0"></p></div>
   <div class="card"><h2>🏆 Leaderboard สด</h2>
+    ${podium(L)}
     ${hc ? `<div class="seg" style="margin-bottom:8px"><button data-act="sortBy" data-v="gross" class="${UI.sortBy !== 'net' ? 'on' : ''}">Gross</button><button data-act="sortBy" data-v="net" class="${UI.sortBy === 'net' ? 'on' : ''}">Net</button></div>` : ''}
     <div class="scroll"><table><tr><th>#</th><th class="l">ผู้เล่น</th><th>To Par</th>${hc ? '<th>Net</th>' : ''}<th>Thru</th><th>อยู่</th><th>สกอร์</th>${MON ? '<th>เสีย</th>' : ''}</tr>${rows}</table></div>
     </div>
@@ -966,7 +976,7 @@ function rSum() {
   const hc = K.hasHC(G), list = board().map(x => ({ ...x, m: K.more(G, x.p.id) })), played = list.filter(x => x.s.n), N = K.nHoles(G), two = N == 18;
   let pot = 0; list.forEach(x => pot += x.s.money);
   const nm = x => `<td class="l"><b>${esc(x.p.name)}</b></td>`;
-  const top = list.map((x, k) => { const s = x.s, d = s.gross - s.par, dn = s.net - s.par; return `<tr class="${x.p.id === ME ? 'me' : ''}"><td>${k + 1}</td><td class="l"><b>${esc(x.p.name)}</b><br><span class="muted">${s.n}/${N}${+x.p.hc ? ' · ต่อ ' + esc(x.p.hc) : ''}</span></td>
+  const top = list.map((x, k) => { const s = x.s, d = s.gross - s.par, dn = s.net - s.par; return `<tr class="${x.p.id === ME ? 'me' : ''}"><td>${s.n ? rk(k) : k + 1}</td><td class="l"><b>${esc(x.p.name)}</b><br><span class="muted">${s.n}/${N}${+x.p.hc ? ' · ต่อ ' + esc(x.p.hc) : ''}</span></td>
     <td><b>${s.n ? s.gross : '-'}</b><br><span class="${d < 0 ? 'sc-u' : 'sc-o'}">${s.n ? K.fd(d) : ''}</span></td>${hc ? `<td><b>${s.n ? s.net : '-'}</b><br><span class="${dn < 0 ? 'sc-u' : 'sc-o'}">${s.n ? K.fd(dn) : ''}</span></td>` : ''}
     <td>${s.putts}<br><span class="muted">${s.n ? K.av(s.putts, s.n) + '/หลุม' : ''}</span></td><td>${s.g}/${s.n}<br><span class="muted">${K.pc(s.g, s.n)}</span></td><td class="hcp">${s.hcp ?? '-'}</td><td><b>${s.ch ?? '-'}</b></td></tr>`; }).join('');
   const aw = K.awards(G, list).map(a => `<div class="aw"><span class="ai">${a.icon}</span><div><div class="at">${a.title}</div><b>${a.names.map(esc).join(', ')}</b> <span class="muted">· ${a.v}</span></div></div>`).join('');
@@ -985,6 +995,7 @@ function rSum() {
   cl.sort((a, b) => CLUB_ORDER.indexOf(a.c) - CLUB_ORDER.indexOf(b.c));
   $app.innerHTML = `
   <div class="card"><h2>🏁 สรุปผล · ${esc(G.meta.course || '')}</h2><p class="muted" style="margin-top:-6px">${thDate(G.meta.date)}${G.meta.tee ? ' · Tee ' + esc(G.meta.tee) : ''}</p>
+    ${podium(list)}
     ${hc ? `<div class="seg" style="margin-bottom:8px"><button data-act="sortBy" data-v="gross" class="${UI.sortBy !== 'net' ? 'on' : ''}">เรียง Gross</button><button data-act="sortBy" data-v="net" class="${UI.sortBy === 'net' ? 'on' : ''}">เรียง Net</button></div>` : ''}
     <div class="scroll"><table><tr><th>#</th><th class="l">ผู้เล่น</th><th>Gross</th>${hc ? '<th>Net</th>' : ''}<th>พัตต์</th><th>GIR</th><th>HCP</th><th>Course<br>HCP</th></tr>${top}</table></div>
     </div>

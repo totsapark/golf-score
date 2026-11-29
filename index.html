@@ -261,6 +261,18 @@ th{background:#f3f7f2;color:#4a5a4d;font-weight:700}tr.me td{background:#eff8eb}
 .tgl .tx{flex:1;min-width:0}.tgl .tx b{display:block;font-size:15px}.tgl .tx small{display:block;color:var(--mut);font-size:12px;line-height:1.35;margin-top:1px}
 body.sun .tgl{border-bottom:2px solid #222}body.sun .tglist{border:2px solid #222}body.sun .tgl .tx small{color:#000}
 body.sun .seg{background:none;padding:0;gap:6px}body.sun .hero{border:0}
+/* โพเดียม / การ์ดหลุม / ฟีด (v2.31) */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:4px 0 12px}
+.pd{flex:1;max-width:120px;text-align:center}.pd .pm{font-size:30px;line-height:1}.pd .pn{font-weight:800;font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pd .pv{font-size:13px;color:var(--mut);font-weight:700}
+.pd .pb{margin-top:6px;border-radius:12px 12px 4px 4px;color:#fff;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -6px 0 rgba(0,0,0,.08)}
+.pd.p1 .pb{height:74px;background:linear-gradient(180deg,#f9c74f,#e0a800)}.pd.p2 .pb{height:54px;background:linear-gradient(180deg,#cfd8dc,#90a4ae)}.pd.p3 .pb{height:40px;background:linear-gradient(180deg,#e0a77a,#b87333)}
+.medal{font-size:18px}
+.holecard{background:linear-gradient(165deg,#ffffff 0%,#f0f8ee 100%)}
+.holecard .holebar .nm b{font-size:42px;line-height:1}.holecard .parbig{font-size:22px}
+.holecard .holebar button{width:58px;height:58px;border-radius:18px;background:#fff;box-shadow:0 2px 8px rgba(27,94,32,.15)}
+.wcard{position:relative;overflow:hidden;border:1px solid var(--line)!important;background:#fff}.wcard::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:var(--pc)}
+.feed div{position:relative;padding:8px 0 8px 18px!important}.feed div::before{content:'';position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:50%;background:#a5d6a7}.feed div::after{content:'';position:absolute;left:7px;top:25px;bottom:-9px;width:2px;background:#e3efe2}.feed div:last-child::after{display:none}
+body.sun .pd .pb{border:2px solid #000}body.sun .holecard{background:#fff}
 /* sun */
 body.sun{background:#fff;color:#000;font-size:18px}
 body.sun .card,body.sun .pcard{box-shadow:none;border:2px solid #222}body.sun .pcard{border-left-width:8px}
