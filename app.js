@@ -7,7 +7,7 @@ import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
 import { createMap, createReplay, satLayer, nativeZoom, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.28.0';
+const APPVER = '2.29.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -1127,7 +1127,6 @@ function rGang() {
     <label class="lb">Tee (สีแท่นที)</label>${teePick(m.tee, v => `${dis} data-act="setmeta" data-k="tee" data-v="${v}"`)}
     <div class="grid2"><div><label class="lb">Course Rating</label>${inp('cr', m.cr, 'เช่น 72.3', 'number', 'decimal')}</div><div><label class="lb">Slope</label>${inp('slope', m.slope, 'เช่น 128', 'number', 'numeric')}</div></div>
     <label class="lb">จำนวนหลุม</label><div class="seg">${[9, 18].map(v => `<button ${dis} data-act="setmeta" data-k="holes" data-v="${v}" class="${+m.holes === v ? 'on' : ''}">${v} หลุม</button>`).join('')}</div>
-    <div class="trow" style="margin-top:8px"><span style="flex:1"><b>ลูกโทษนับรวมใน "ตีถึงออน"</b><br><span class="muted" style="font-size:12px">แบบนาฬิกากอล์ฟ: สกอร์ = ออน + พัตต์</span></span><button ${dis} class="sw ${K.penIn(G) ? 'on' : ''}" data-act="penin"></button></div>
     </div>
   ${sideCard(host, dis, inp)}
   <div class="card"><h2>📱 ตั้งค่าเครื่องนี้</h2><p class="muted" style="margin:-8px 0 10px">ตั้งแยกแต่ละคน ไม่กระทบเครื่องอื่น</p>
@@ -1250,7 +1249,6 @@ document.addEventListener('click', async e => {
     case 'tiles': cacheTiles(); return;
     case 'hend': holeEndPrompt(i); return;
     case 'orank': { if (!pid) return; const cur = +K.ent(G, pid, i)?.or; gw(`scores/${pid}/${hk(i)}/or`, cur === +v ? null : +v); return; }
-    case 'penin': { const on = !K.penIn(G); gw('meta/penIn', on); toast(on ? 'ลูกโทษนับรวมใน "ตีถึงออน" แล้ว · หลุมที่มีลูกโทษจะคิดสกอร์ใหม่' : 'ลูกโทษบวกแยกจาก "ตีถึงออน"'); render(); return; }
     case 'lzoom': if (liveMap) { liveMap.touched = Date.now(); liveMap.m.setZoom(liveMap.m.getZoom() + +v); } return;
     case 'lfull': UI.liveFull = !UI.liveFull; document.body.classList.toggle('noscroll', UI.liveFull); render(); if (UI.liveFull) scrollTo(0, 0); return;
     case 'olyon': { const o = { ...(G.meta.oly || {}) }; o.on = !o.on; if (o.on && !o.rate) o.rate = 10; if (o.on && !o.mul) o.mul = 2; gw('meta/oly', o); render(); return; }

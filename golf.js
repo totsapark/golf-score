@@ -19,7 +19,7 @@ export function totalPar(G) { let t = 0; for (let i = 0; i < nHoles(G); i++) t +
 export function ent(G, pid, i) { return G.scores?.[pid]?.[hk(i)] || null; }
 export function penOf(e) { return e ? (e.lost || 0) + (e.water || 0) + (e.ob || 0) : 0; }
 // ลูกโทษ: แบบนาฬิกากอล์ฟ = "ตีถึงออน" นับรวมลูกโทษไว้แล้ว (ก๊วนตั้งแต่ 29 พ.ย. 2569 เป็นต้นไป)
-// ก๊วนเก่า: ลูกโทษบวกเพิ่มแยกจากออน · คนสร้างก๊วนสลับได้ (meta.penIn)
+// ก๊วนที่สร้างก่อนวันนั้น: ลูกโทษบวกเพิ่มแยกจากออน เพื่อไม่ให้สกอร์รอบที่เล่นไปแล้วเปลี่ยน
 const PEN_IN_FROM = Date.UTC(2026, 10, 28, 17, 0); // 29 พ.ย. 2569 00:00 เวลาไทย
 export function penIn(G) { const v = G.meta?.penIn; return v != null ? !!v : (+G.meta?.createdAt || 0) >= PEN_IN_FROM; }
 export function onTotal(G, e) { return e.on + (penIn(G) ? 0 : penOf(e)); }      // ตีถึงออน รวมลูกโทษ
