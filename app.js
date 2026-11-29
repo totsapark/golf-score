@@ -5,9 +5,9 @@ import * as A from './analysis.js';
 import * as S from './sidegames.js';
 import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
-import { createMap, createReplay, satLayer, nativeZoom, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
+import { createMap, createReplay, satLayer, nativeZoom, srcTpl, chosenSource, sourceNz, findSources, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.31.0';
+const APPVER = '2.32.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -286,7 +286,7 @@ setInterval(() => sendLoc(), 10000);
 function stopGps() { if (gpsWatch != null) { navigator.geolocation.clearWatch(gpsWatch); gpsWatch = null; } if (gpsPoll != null) { clearInterval(gpsPoll); gpsPoll = null; } }
 let geoCache = null, geoUnsub = null; // แผนที่สนามของก๊วน (เก็บในเครื่องด้วย ใช้ได้ตอนไม่มีเน็ต)
 window.__wiz = () => { UI.tab = 'map'; jset(DEV, 'golf2_tab', 'map'); render(); setTimeout(() => mapObj && mapObj.wizard(), 300); };
-function geoChanged() { const el = document.getElementById('gpsd'); if (el) el.innerHTML = gpsLine(); if (mapObj) mapObj.setGeo(geoCache); updateLiveMap(); if (UI.view === 'game' && UI.tab === 'gang') refresh(); }
+function geoChanged() { autoTiles(); const el = document.getElementById('gpsd'); if (el) el.innerHTML = gpsLine(); if (mapObj) mapObj.setGeo(geoCache); updateLiveMap(); if (UI.view === 'game' && UI.tab === 'gang') refresh(); }
 function saveGeo(g) {
   if (g) g.t = Date.now();
   geoCache = g; jset(DEV, 'golf2_geo_' + CODE, g); jset(DEV, 'golf2_geop_' + CODE, 1); geoChanged();
@@ -1045,35 +1045,63 @@ function qrSvg(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); retu
 /* ---------- โหลดภาพดาวเทียมของสนามเก็บไว้ในเครื่อง (ใช้ตอนเน็ตที่สนามไม่ดี) ---------- */
 const lon2x = (lng, z) => Math.floor((lng + 180) / 360 * 2 ** z);
 const lat2y = (lat, z) => { const r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z); };
-function courseTiles(geo) {
+function courseTiles(geo, tpl = SAT) {
   const pts = [...(geo?.outline || []), ...Object.values(geo?.holes || {}).flatMap(h => [h.tee, h.green, h.front, h.back, ...Object.values(h.tees || {}), ...(h.line || [])])].filter(p => Array.isArray(p) && p.length === 2 && isFinite(p[0]));
   if (!pts.length) return [];
   const m = 0.0012, la = pts.map(p => p[0]), ln = pts.map(p => p[1]), S = Math.min(...la) - m, N = Math.max(...la) + m, W = Math.min(...ln) - m, E = Math.max(...ln) + m, out = [];
-  for (let z = 15; z <= 19; z++) for (let x = lon2x(W, z); x <= lon2x(E, z); x++) for (let y = lat2y(N, z); y <= lat2y(S, z); y++) out.push(SAT.replace('{z}', z).replace('{y}', y).replace('{x}', x));
+  for (let z = 15; z <= 19; z++) for (let x = lon2x(W, z); x <= lon2x(E, z); x++) for (let y = lat2y(N, z); y <= lat2y(S, z); y++) out.push(tpl.replace('{z}', z).replace('{y}', y).replace('{x}', x));
   return out;
 }
-const tileKey = () => G?.meta?.cid || CODE;
-async function cacheTiles() {
+const tileKey = () => { const c = geoCache?.center || Object.values(geoCache?.holes || {}).map(h => h.green).find(Boolean); return (G?.meta?.cid || CODE) + ':' + (c ? chosenSource(c[0], c[1]) : 'esri'); };
+// โหลดสนามแล้ว → เก็บภาพแผนที่ไว้ในเครื่องให้เองเบื้องหลัง (ครั้งเดียวต่อสนาม/ชุดภาพ, ไม่ทำถ้าเปิดโหมดประหยัดเน็ต)
+let autoT = null;
+function autoTiles() {
+  clearTimeout(autoT);
+  autoT = setTimeout(() => {
+    if (!G || !geoCache || !geoStat(geoCache).nh || !navigator.onLine || navigator.connection?.saveData || !('caches' in window)) return;
+    if (jget(localStorage, 'golf2_tiles', {})[tileKey()]) return;
+    cacheTiles(true).catch(() => { tileJob = null; });
+  }, MOCK && !Q.has('autotiles') ? 864e5 : 4000);
+}
+// ความพร้อมของสนาม: Par/HCP, ตำแหน่งที/กรีน, ภาพแผนที่
+function readiness() {
+  const N = K.nHoles(G), hs = geoCache?.holes || {}, ks = [...Array(N).keys()].map(hk);
+  const pars = G.meta.parSrc === 'course' || G.meta.parSrc === 'manual' ? N : 0, si = ks.filter(h => G.holes?.[h]?.si).length;
+  const greens = ks.filter(h => hs[h]?.green).length, tees = ks.filter(h => hs[h] && (teeFor(hs[h]))).length;
+  const c = geoCache?.center || Object.values(hs).map(h => h.green).find(Boolean), src = c ? areaSourcesSafe(c) : null;
+  const tc = jget(localStorage, 'golf2_tiles', {})[tileKey()];
+  const row = (ok, t, d) => `<div class="rdy ${ok === true ? 'y' : ok === 'w' ? 'w' : 'n'}"><span>${ok === true ? '✅' : ok === 'w' ? '⏳' : '⚠️'}</span><span><b>${t}</b>${d ? `<br><small>${d}</small>` : ''}</span></div>`;
+  return `<div class="rdylist">${row(pars ? true : false, `Par ${pars ? 'ครบ' : 'ยังไม่ครบ'} · HCP ${si}/${N}`, pars ? '' : 'แก้ได้ในตาราง Par & HCP ด้านล่าง')}
+    ${row(greens >= N ? true : false, `ตำแหน่งกรีน ${greens}/${N} หลุม`, greens >= N ? '' : 'ค้นหาสนามใหม่ หรือกด 🛠 ตั้งค่าหลุมเอง')}
+    ${row(tees >= N ? true : false, `แท่นที${G.meta.tee ? ' ' + esc(G.meta.tee) : ''} ${tees}/${N} หลุม`, '')}
+    ${row(src ? true : false, `ภาพดาวเทียม ${src ? src.list.length + ' ชุด' : '(กำลังหา)'}`, src ? 'กด 🛰️ ในแท็บแผนที่เพื่อสลับชุดภาพ' : '')}
+    ${row(tc ? true : tileJob ? 'w' : false, tc ? 'ภาพแผนที่อยู่ในเครื่องแล้ว · ใช้ได้แม้ไม่มีเน็ต' : tileJob ? 'กำลังโหลดภาพแผนที่เก็บในเครื่อง' : 'ภาพแผนที่ยังไม่อยู่ในเครื่อง', tileJob ? `<span id="tileprog">${Math.round(tileJob.done / tileJob.total * 100)}%</span>` : '')}</div>`;
+}
+function areaSourcesSafe(c) { try { return JSON.parse(localStorage.getItem('golf2_srcs') || '{}')[c[0].toFixed(2) + ',' + c[1].toFixed(2)] || null; } catch (e) { return null; } }
+let tileJob = null; // โหลดภาพเบื้องหลังอยู่ไหม {done, total}
+async function cacheTiles(silent) {
+  if (tileJob) return silent ? null : toast('กำลังโหลดภาพแผนที่อยู่ ' + Math.round(tileJob.done / tileJob.total * 100) + '%');
   const c0 = geoCache?.center || Object.values(geoCache?.holes || {}).map(h => h.green).find(Boolean);
-  const nz = c0 && navigator.onLine ? await nativeZoom(c0[0], c0[1]) : 19;
-  const urls = courseTiles(geoCache).filter(u => +u.split('/tile/')[1].split('/')[0] <= nz); if (!urls.length) return toast('ยังไม่มีแผนที่สนาม · ดาวน์โหลดสนามก่อน');
+  if (c0 && navigator.onLine) await findSources(c0[0], c0[1]).catch(() => null);
+  const sid = c0 ? chosenSource(c0[0], c0[1]) : 'esri', nz = (c0 && (sourceNz(c0[0], c0[1], sid) || (navigator.onLine ? await nativeZoom(c0[0], c0[1]) : 19))) || 19;
+  const urls = courseTiles(geoCache, srcTpl(sid)).filter(u => +u.split('/tile/')[1].split('/')[0] <= nz); if (!urls.length) return toast('ยังไม่มีแผนที่สนาม · ดาวน์โหลดสนามก่อน');
   if (!('caches' in window)) return toast('เครื่องนี้เก็บภาพแผนที่ไม่ได้');
   const c = await caches.open('golflive-tiles'), need = [];
   for (const u of urls) if (!(await c.match(u))) need.push(u);
   const mark = () => { const m = jget(localStorage, 'golf2_tiles', {}); m[tileKey()] = { n: urls.length, t: Date.now() }; jset(localStorage, 'golf2_tiles', m); };
-  if (!need.length) { mark(); render(); return toast('✅ ภาพแผนที่สนามนี้อยู่ในเครื่องครบแล้ว'); }
-  if (!navigator.onLine) return toast('ต้องต่อเน็ตก่อน');
-  if (!(await ask(`โหลดภาพดาวเทียมสนามนี้ ${need.length} ชิ้น (ประมาณ ${Math.max(1, Math.round(need.length * 0.025))} MB) เก็บไว้ในเครื่อง? แนะนำให้ต่อ Wi-Fi`))) return;
-  let done = 0, fail = 0, stop = false;
-  const d = dlg('<p><b>📥 กำลังโหลดภาพแผนที่</b></p><p id="tp" style="font-size:22px;font-weight:800">0%</p><button class="btn sec full" data-r>หยุด</button>', d => d.addEventListener('click', e => { if (e.target.closest('[data-r]')) stop = true; }));
+  if (!need.length) { mark(); if (silent) return; render(); return toast('✅ ภาพแผนที่สนามนี้อยู่ในเครื่องครบแล้ว'); }
+  if (!navigator.onLine) return silent ? null : toast('ต้องต่อเน็ตก่อน');
+  if (!silent && !(await ask(`โหลดภาพดาวเทียมสนามนี้ ${need.length} ชิ้น (ประมาณ ${Math.max(1, Math.round(need.length * 0.025))} MB) เก็บไว้ในเครื่อง? แนะนำให้ต่อ Wi-Fi`))) return;
+  let done = 0, fail = 0, stop = false; tileJob = { done: 0, total: need.length };
+  const d = silent ? document.createElement('div') : dlg('<p><b>📥 กำลังโหลดภาพแผนที่</b></p><p id="tp" style="font-size:22px;font-weight:800">0%</p><button class="btn sec full" data-r>หยุด</button>', d => d.addEventListener('click', e => { if (e.target.closest('[data-r]')) stop = true; }));
   const q = [...need], work = async () => { while (q.length && !stop) { const u = q.shift();
     try { const r = await fetch(u, { mode: 'cors', credentials: 'omit' }); if (r.ok) await c.put(u, r); else fail++; } catch (e) { fail++; }
-    done++; const el = d.querySelector('#tp'); if (el) el.textContent = Math.round(done / need.length * 100) + '%'; } };
-  await Promise.all(Array.from({ length: 6 }, work));
-  d.remove();
-  if (!stop && fail < need.length * 0.05) { mark(); toast(`✅ เก็บภาพแผนที่ไว้ในเครื่องแล้ว (${urls.length} ชิ้น)`); }
-  else toast(stop ? `หยุดแล้ว · เก็บไปแล้ว ${done - fail} ชิ้น` : `โหลดไม่ครบ ${fail} ชิ้น · ลองกดอีกครั้ง`);
-  render();
+    done++; tileJob.done = done; const pc = Math.round(done / need.length * 100) + '%', el = d.querySelector('#tp'); if (el) el.textContent = pc; const g = document.getElementById('tileprog'); if (g) g.textContent = pc; } };
+  await Promise.all(Array.from({ length: silent ? 3 : 6 }, work));
+  d.remove(); tileJob = null;
+  if (!stop && fail < need.length * 0.05) { mark(); if (!silent) toast(`✅ เก็บภาพแผนที่ไว้ในเครื่องแล้ว (${urls.length} ชิ้น)`); }
+  else if (!silent) toast(stop ? `หยุดแล้ว · เก็บไปแล้ว ${done - fail} ชิ้น` : `โหลดไม่ครบ ${fail} ชิ้น · ลองกดอีกครั้ง`);
+  if (UI.view === 'game' && UI.tab === 'gang') refresh();
 }
 function sideCard(host, dis, inp) {
   const O = S.olyCfg(G), B = S.bestCfg(G), PL = K.players(G), n = PL.length, m = G.meta, am = K.amounts(G);
@@ -1122,7 +1150,7 @@ function rGang() {
       ${(host || w.id === ME) && K.players(G).length < 10 ? `<button class="x" title="เปลี่ยนเป็นผู้เล่น" data-act="setrole" data-v="${w.id}" data-r="" style="background:#e8f5e9">⛳</button>` : ''}
       ${host && w.id !== ME ? `<button class="x" data-act="kick" data-v="${w.id}">✕</button>` : ''}</div>`).join('')}</div>` : ''; })()}
   <div class="card"><h2>🗺️ แผนที่สนาม</h2>
-    ${(() => { const st = geoStat(geoCache); return st.ok ? `<div class="note ok">✅ มีแผนที่แล้ว: ข้อมูลกรีน <b>${st.nh}</b> หลุม · รูปทรง <b>${st.nf}</b> ชิ้น</div>` : ''; })()}
+    ${geoStat(geoCache).nh ? readiness() : ''}
     <button class="btn full" data-act="gsearch">🔎 ค้นหาสนามจากชื่อ & ดาวน์โหลด</button>
     ${geoStat(geoCache).nh ? (() => { const tc = jget(localStorage, 'golf2_tiles', {})[tileKey()]; return `<button class="btn ${tc ? 'sec' : ''} full" data-act="tiles">${tc ? `✅ ภาพแผนที่อยู่ในเครื่องแล้ว · ${shortDate(new Date(tc.t).toISOString().slice(0, 10))} (แตะเพื่อเช็ก)` : '📥 โหลดภาพแผนที่เก็บไว้ในเครื่อง (ใช้ตอนเน็ตไม่ดี)'}</button>`; })() : ''}
     ${geoStat(geoCache).nh < K.nHoles(G) ? `<button class="btn sec full" data-act="gwiz">🛠 ตั้งค่าหลุมเอง (แตะแท่นที/กรีนบนภาพดาวเทียม)</button>` : ''}

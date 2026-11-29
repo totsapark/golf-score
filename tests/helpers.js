@@ -2,6 +2,8 @@
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 };
 async function phone(t, init) {
   const ctx = await t.browser.newContext(PHONE); if (init) await ctx.addInitScript(init);
+  // ไม่ให้เทสต์ไปดึงภาพ Wayback/คอนฟิกจริง (สเปกที่ทดสอบเรื่องนี้จะ route เอง)
+  await ctx.route(/wayback\.maptiles\.arcgis\.com|config\.maptiles\.arcgis\.com|s3-us-west-2\.amazonaws\.com/, r => r.abort());
   const errs = []; ctx.on('page', p => p.on('pageerror', e => errs.push(e.message)));
   return { ctx, errs, page: async () => ctx.newPage() };
 }

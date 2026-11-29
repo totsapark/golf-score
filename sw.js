@@ -1,7 +1,7 @@
 // Golf Live service worker
 // - ตัวแอป: ดึงจากเน็ตก่อน (ได้เวอร์ชันล่าสุดทันที) ถ้าไม่มีเน็ตหรือช้าเกิน 3 วินาที ใช้สำเนาในเครื่อง
 // - ภาพดาวเทียม: ใช้ที่เก็บไว้ในเครื่องก่อน (เก็บเฉพาะส่วนที่เคยเปิดดู)
-const C = 'golflive-v39', TILES = 'golflive-tiles';
+const C = 'golflive-v40', TILES = 'golflive-tiles';
 const SHELL = ['./', './index.html', './app.js', './store.js', './golf.js', './analysis.js', './sidegames.js', './map.js', './config.js', './i18n.js', './vendor/fb.js', './vendor/leaflet.js', './vendor/leaflet.css', './vendor/qrcode.mjs', './vendor/jsQR.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('golflive') && x !== C && x !== TILES).map(x => caches.delete(x))))); self.clients.claim(); });
@@ -10,7 +10,7 @@ async function trim(c) { if (++puts % 200) return; const k = await c.keys(); for
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
-  if (u.hostname === 'server.arcgisonline.com') {
+  if (u.hostname === 'server.arcgisonline.com' || u.hostname === 'wayback.maptiles.arcgis.com') {
     // แผนที่โหลดภาพแบบ no-cors (แคชไม่ได้) → ดึงใหม่แบบ CORS แล้วเก็บไว้ ใช้ได้ตอนไม่มีเน็ต
     e.respondWith(caches.open(TILES).then(async c => {
       const hit = await c.match(u.href); if (hit) return hit;

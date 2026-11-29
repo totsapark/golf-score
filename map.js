@@ -3,30 +3,77 @@ import { hk, dist, par } from './golf.js';
 import { LANG } from './i18n.js';
 const L = window.L;
 export const SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-// ภาพดาวเทียมแต่ละพื้นที่ชัดสุดไม่เท่ากัน (เช่น เขาใหญ่ถึงระดับ 18) ถ้าขอลึกกว่านั้น Esri ส่งภาพ "Map data not yet available"
-// → เช็กครั้งเดียวต่อพื้นที่ แล้วใช้ภาพระดับที่มีจริงขยายแทน (จำไว้ในเครื่อง ใช้ได้ตอนไม่มีเน็ต)
+/* ---------- ภาพดาวเทียมฟรีหลายชุด ----------
+ * Esri World Imagery (ล่าสุด) + Esri Wayback (คลังภาพถ่ายย้อนหลังหลายปี ถ่ายคนละครั้ง บางชุดคม/เขียวกว่า)
+ * แอปหาชุดภาพที่มีจริงของแต่ละสนามเอง → เลือกชุดที่ซูมได้ลึกสุด (เท่ากันเอาใหม่สุด) และกด 🛰️ สลับเองได้
+ * แต่ละพื้นที่ชัดสุดไม่เท่ากัน ถ้าขอลึกเกิน Esri ส่งภาพ "Map data not yet available" → ใช้ภาพระดับที่มีจริงขยายแทน
+ */
+const WB = 'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/';
+const WB_CFG = 'https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json';
 const NA_BYTES = 2521; // ขนาดภาพ "not available" ของ Esri
-export function satUrl(lat, lng, z) { const n = 2 ** z, x = Math.floor((lng + 180) / 360 * n), r = lat * Math.PI / 180, y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n); return SAT.replace('{z}', z).replace('{y}', y).replace('{x}', x); }
+export const srcTpl = id => id && String(id).startsWith('wb:') ? WB + String(id).slice(3) + '/{z}/{y}/{x}' : SAT;
+const tileXY = (lat, lng, z) => { const n = 2 ** z, r = lat * Math.PI / 180; return [Math.floor((lng + 180) / 360 * n), Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)]; };
+export function satUrl(lat, lng, z, id) { const [x, y] = tileXY(lat, lng, z); return srcTpl(id).replace('{z}', z).replace('{y}', y).replace('{x}', x); }
+const LSget = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
+const LSset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const nzKey = (lat, lng) => lat.toFixed(2) + ',' + lng.toFixed(2);
-export function knownNativeZoom(lat, lng) { try { return JSON.parse(localStorage.getItem('golf2_nz') || '{}')[nzKey(lat, lng)] || null; } catch (e) { return null; } }
+export function knownNativeZoom(lat, lng) { return LSget('golf2_nz', {})[nzKey(lat, lng)] || null; }
+async function probe(url) {
+  const r = await fetch(url, { mode: 'cors', credentials: 'omit' }); if (!r.ok) return null;
+  const b = new Uint8Array(await r.arrayBuffer()); let h = 2166136261; for (let i = 0; i < b.length; i += 5) h = Math.imul(h ^ b[i], 16777619);
+  return { url: r.url, n: b.length, h: h >>> 0 };
+}
+async function nzOf(lat, lng, id) {
+  for (const z of [20, 19, 18, 17]) { const p = await probe(satUrl(lat, lng, z, id)).catch(() => null); if (p && p.n !== NA_BYTES && p.n > 1200) return z; }
+  return 16;
+}
 const nzBusy = {};
 export function nativeZoom(lat, lng) {
   const k = nzKey(lat, lng), known = knownNativeZoom(lat, lng); if (known) return Promise.resolve(known);
-  return nzBusy[k] = nzBusy[k] || (async () => {
-    for (const z of [19, 18, 17, 16]) {
-      try { const r = await fetch(satUrl(lat, lng, z), { mode: 'cors', credentials: 'omit' }); if (!r.ok) continue; const b = await r.arrayBuffer();
-        if (b.byteLength !== NA_BYTES) { try { const m = JSON.parse(localStorage.getItem('golf2_nz') || '{}'); m[k] = z; localStorage.setItem('golf2_nz', JSON.stringify(m)); } catch (e) {} return z; }
-      } catch (e) { return 19; }
-    }
-    return 16;
-  })();
+  return nzBusy[k] = nzBusy[k] || nzOf(lat, lng, 'esri').then(z => { const m = LSget('golf2_nz', {}); m[k] = z; LSset('golf2_nz', m); return z; }).catch(() => 19);
 }
-// ชั้นภาพดาวเทียม + ปรับระดับความชัดตามพื้นที่ (layer.tune(lat, lng))
+export function areaSources(lat, lng) { return LSget('golf2_srcs', {})[nzKey(lat, lng)] || null; }
+export function chosenSource(lat, lng) { const sel = LSget('golf2_srcsel', {})[nzKey(lat, lng)]; return sel || areaSources(lat, lng)?.best || 'esri'; }
+export function chooseSource(lat, lng, id) { const m = LSget('golf2_srcsel', {}); m[nzKey(lat, lng)] = id; LSset('golf2_srcsel', m); window.dispatchEvent(new Event('golf-src')); }
+export function sourceNz(lat, lng, id) { return areaSources(lat, lng)?.list?.find(x => x.id === id)?.nz || (id === 'esri' ? knownNativeZoom(lat, lng) : null); }
+const srcBusy = {};
+export function findSources(lat, lng, force) {
+  const k = nzKey(lat, lng), have = areaSources(lat, lng);
+  if (have && !force && Date.now() - have.t < 30 * 864e5) return Promise.resolve(have);
+  return srcBusy[k] = srcBusy[k] || (async () => {
+    const list = [{ id: 'esri', date: '', nz: await nativeZoom(lat, lng) }];
+    let cfg = LSget('golf2_wbcfg', null);
+    if (!cfg || Date.now() - cfg.t > 7 * 864e5) {
+      const j = await (await fetch(WB_CFG)).json();
+      cfg = { t: Date.now(), r: Object.entries(j).map(([id, v]) => [id, ((v.itemTitle || '').match(/\d{4}-\d{2}-\d{2}/) || [''])[0]]).sort((a, b) => a[1] < b[1] ? 1 : -1) };
+      LSset('golf2_wbcfg', cfg);
+    }
+    const date = Object.fromEntries(cfg.r), eff = new Map(), cand = cfg.r.filter((_, i) => i % 3 === 0).slice(0, 60);
+    for (let i = 0; i < cand.length; i += 6) await Promise.all(cand.slice(i, i + 6).map(async ([id]) => {
+      const p = await probe(satUrl(lat, lng, 18, 'wb:' + id)).catch(() => null); if (!p || p.n === NA_BYTES) return;
+      const e = (p.url.match(/\/tile\/(\d+)\//) || [])[1] || id; if (!eff.has(e)) eff.set(e, p);
+    }));
+    const cur = await probe(satUrl(lat, lng, 18, 'esri')).catch(() => null), seen = new Set(cur ? [cur.h] : []);
+    for (const [e, p] of [...eff.entries()].sort((a, b) => (date[a[0]] || '') < (date[b[0]] || '') ? 1 : -1)) {
+      if (seen.has(p.h)) continue; seen.add(p.h);
+      list.push({ id: 'wb:' + e, date: date[e] || '', nz: await nzOf(lat, lng, 'wb:' + e) });
+      if (list.length >= 6) break;
+    }
+    const best = [...list].sort((a, b) => b.nz - a.nz || ((b.date || '9') > (a.date || '9') ? 1 : -1))[0].id;
+    const res = { t: Date.now(), list, best }, m = LSget('golf2_srcs', {}); m[k] = res; LSset('golf2_srcs', m);
+    window.dispatchEvent(new Event('golf-src'));
+    return res;
+  })().finally(() => { delete srcBusy[k]; });
+}
+// ชั้นภาพดาวเทียม: ใช้ชุดภาพที่เลือกของพื้นที่นั้น + ระดับซูมที่มีจริง (layer.tune(lat, lng))
 export function satLayer(opts = {}) {
-  const layer = L.tileLayer(SAT, { maxNativeZoom: 19, maxZoom: 21, ...opts });
-  layer.tune = (lat, lng) => { if (lat == null || !isFinite(lat)) return;
-    const apply = z => { if (z && layer.options.maxNativeZoom !== z) { layer.options.maxNativeZoom = z; if (layer._map) layer.redraw(); } };
-    apply(knownNativeZoom(lat, lng)); nativeZoom(lat, lng).then(apply); };
+  const layer = L.tileLayer(SAT, { maxNativeZoom: 19, maxZoom: 21, ...opts }); let at = null;
+  const apply = () => { if (!at) return; const id = chosenSource(at[0], at[1]), tpl = srcTpl(id), z = sourceNz(at[0], at[1], id) || 19;
+    if (layer._url === tpl && layer.options.maxNativeZoom === z) return;
+    layer.options.maxNativeZoom = z; if (layer._url !== tpl) layer.setUrl(tpl, true); if (layer._map) layer.redraw(); };
+  layer.tune = (lat, lng) => { if (lat == null || !isFinite(lat)) return; const fresh = !at || nzKey(...at) !== nzKey(lat, lng); at = [lat, lng]; if (!fresh) return;
+    apply(); nativeZoom(lat, lng).then(apply); if (navigator.onLine) findSources(lat, lng).then(apply).catch(() => {}); };
+  window.addEventListener('golf-src', apply);
   return layer;
 }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -146,6 +193,20 @@ export function createMap(el, ctx) {
     const g = hg(i).green; if (!g || !geo?.features) return null;
     const greens = geo.features.filter(f => f.k === 'green');
     return greens.find(f => pip(g, f.c)) || greens.map(f => ({ f, d: dist(g, centroid(f.c)) })).filter(x => x.d < 60).sort((a, b) => a.d - b.d)[0]?.f || null;
+  }
+  // 🛰️ เลือกชุดภาพแผนที่ (หลายชุดจาก Esri / Wayback) หรือแผนที่กราฟิก
+  async function pickSource() {
+    const c = geo?.center || hg(ctx.hole()).green || Object.values(geo?.holes || {}).map(h => h.green).find(Boolean);
+    if (!c) { satOn = !satOn; ctx.setPref('sat', satOn); if (satOn) sat.addTo(map); else map.removeLayer(sat); drawFeatures(); return; }
+    let a = areaSources(c[0], c[1]);
+    if (!a && navigator.onLine) { ctx.toast('🔎 กำลังหาภาพดาวเทียมทุกชุดของสนามนี้...'); a = await findSources(c[0], c[1]).catch(() => null); }
+    const cur = satOn ? chosenSource(c[0], c[1]) : 'graphic', list = a?.list || [{ id: 'esri', date: '', nz: knownNativeZoom(c[0], c[1]) }];
+    const lab = x => `${x.id === cur ? '✅ ' : ''}🛰️ ${x.date ? 'ภาพ ' + x.date.slice(0, 7) : 'ภาพล่าสุด'}${x.nz ? ' · ซูม ' + x.nz : ''}${x.id === a?.best ? ' ⭐' : ''}`;
+    const v = await ctx.choose('เลือกภาพแผนที่', [...list.map(x => [x.id, lab(x)]), ['graphic', `${cur === 'graphic' ? '✅ ' : ''}🎨 แผนที่กราฟิก (ไม่ใช้เน็ต)`]]);
+    if (!v) return;
+    if (v === 'graphic') { satOn = false; ctx.setPref('sat', false); map.removeLayer(sat); }
+    else { satOn = true; ctx.setPref('sat', true); chooseSource(c[0], c[1], v); if (!map.hasLayer(sat)) sat.addTo(map); }
+    drawFeatures();
   }
   function drawFeatures() {
     featL.clearLayers();
@@ -327,7 +388,7 @@ export function createMap(el, ctx) {
     if (m === 'wskip' && wiz) wizGo(wiz.i + 1);
     if (m === 'wdone' && wiz) wizEnd(false);
     if (m === 'loc') { const g = ctx.gps(); if (g) map.setView([g.lat, g.lng], 18); else ctx.toast('ยังไม่ได้ตำแหน่ง GPS (อนุญาตตำแหน่งให้ Safari ด้วย)'); }
-    if (m === 'mode') { satOn = !satOn; ctx.setPref('sat', satOn); if (satOn) sat.addTo(map); else map.removeLayer(sat); drawFeatures(); ctx.toast(satOn ? '🛰️ ภาพดาวเทียม' : '🎨 แบบกราฟิก'); }
+    if (m === 'mode') { pickSource(); return; }
     if (m === 'shot') {
       const g = ctx.gps(); if (!g) { ctx.toast('ยังไม่ได้ตำแหน่ง GPS'); return; }
       if (g.acc > 30) ctx.toast(`GPS คลาดเคลื่อน ~${Math.round(g.acc)} ม.`);
