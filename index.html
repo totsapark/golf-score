@@ -138,6 +138,13 @@ tr.me td{background:#f1f8e9}
 .chips.teams{flex-wrap:wrap;overflow:visible}.chips.teams .tm{width:auto;height:auto;border-radius:16px;padding:7px 12px;font-size:14px}
 .chips.teams .tm.a{background:#1565c0;color:#fff;border-color:#1565c0}.chips.teams .tm.b{background:#c62828;color:#fff;border-color:#c62828}
 .pchip{flex:none;background:#f3f6f3;border-radius:14px;padding:4px 10px;font-size:13px;white-space:nowrap}
+.lhead{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;gap:8px}
+#livemap{position:relative;height:340px;background:#333}
+.lzoom{position:absolute;right:8px;top:8px;z-index:600;display:flex;flex-direction:column;gap:6px}
+.lzoom button{width:42px;height:42px;border:0;border-radius:10px;background:#fffffff0;font-size:22px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #0004;color:#1b5e20;padding:0}
+.livecard.full{position:fixed;inset:0;z-index:2500;margin:0;border-radius:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)!important}
+.livecard.full #livemap{flex:1;height:auto}.livecard.full #livecnt{padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}
+body.noscroll{overflow:hidden}
 .tg{color:#2e7d32;font-weight:700}.tb{color:#c62828;font-weight:700}
 .chart{width:100%;height:auto;display:block;margin:4px 0}
 .hdgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:6px}.hd{border-radius:6px;padding:3px 0;text-align:center;line-height:1.1}.hd small{display:block;font-size:10px;color:#556}.hd b{font-size:13px}

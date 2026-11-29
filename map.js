@@ -3,6 +3,32 @@ import { hk, dist, par } from './golf.js';
 import { LANG } from './i18n.js';
 const L = window.L;
 export const SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+// ภาพดาวเทียมแต่ละพื้นที่ชัดสุดไม่เท่ากัน (เช่น เขาใหญ่ถึงระดับ 18) ถ้าขอลึกกว่านั้น Esri ส่งภาพ "Map data not yet available"
+// → เช็กครั้งเดียวต่อพื้นที่ แล้วใช้ภาพระดับที่มีจริงขยายแทน (จำไว้ในเครื่อง ใช้ได้ตอนไม่มีเน็ต)
+const NA_BYTES = 2521; // ขนาดภาพ "not available" ของ Esri
+export function satUrl(lat, lng, z) { const n = 2 ** z, x = Math.floor((lng + 180) / 360 * n), r = lat * Math.PI / 180, y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n); return SAT.replace('{z}', z).replace('{y}', y).replace('{x}', x); }
+const nzKey = (lat, lng) => lat.toFixed(2) + ',' + lng.toFixed(2);
+export function knownNativeZoom(lat, lng) { try { return JSON.parse(localStorage.getItem('golf2_nz') || '{}')[nzKey(lat, lng)] || null; } catch (e) { return null; } }
+const nzBusy = {};
+export function nativeZoom(lat, lng) {
+  const k = nzKey(lat, lng), known = knownNativeZoom(lat, lng); if (known) return Promise.resolve(known);
+  return nzBusy[k] = nzBusy[k] || (async () => {
+    for (const z of [19, 18, 17, 16]) {
+      try { const r = await fetch(satUrl(lat, lng, z), { mode: 'cors', credentials: 'omit' }); if (!r.ok) continue; const b = await r.arrayBuffer();
+        if (b.byteLength !== NA_BYTES) { try { const m = JSON.parse(localStorage.getItem('golf2_nz') || '{}'); m[k] = z; localStorage.setItem('golf2_nz', JSON.stringify(m)); } catch (e) {} return z; }
+      } catch (e) { return 19; }
+    }
+    return 16;
+  })();
+}
+// ชั้นภาพดาวเทียม + ปรับระดับความชัดตามพื้นที่ (layer.tune(lat, lng))
+export function satLayer(opts = {}) {
+  const layer = L.tileLayer(SAT, { maxNativeZoom: 19, maxZoom: 21, ...opts });
+  layer.tune = (lat, lng) => { if (lat == null || !isFinite(lat)) return;
+    const apply = z => { if (z && layer.options.maxNativeZoom !== z) { layer.options.maxNativeZoom = z; if (layer._map) layer.redraw(); } };
+    apply(knownNativeZoom(lat, lng)); nativeZoom(lat, lng).then(apply); };
+  return layer;
+}
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const STY = {
   course: { color: '#2e6b2b', weight: 1, fillColor: '#4f8f4c', fillOpacity: .9 },
@@ -103,7 +129,7 @@ export function createMap(el, ctx) {
     <div class="mbot" ${ctx.shotsOn && !ctx.shotsOn() ? 'hidden' : ''}><button class="btn" data-m="shot">📍 บันทึกช็อต</button><button class="btn sec" data-m="shots" id="mshots">ช็อต</button></div>`;
   const map = L.map(el.querySelector('#map'), { zoomControl: false, maxZoom: 21, attributionControl: true, tap: true });
   map.attributionControl.setPrefix(false);
-  const sat = L.tileLayer(SAT, { maxNativeZoom: 19, maxZoom: 21, attribution: 'Imagery © Esri, Maxar · Course © OpenStreetMap' });
+  const sat = satLayer({ attribution: 'Imagery © Esri, Maxar · Course © OpenStreetMap' });
   const featL = L.layerGroup().addTo(map), holeL = L.layerGroup().addTo(map), shotL = L.layerGroup().addTo(map),
     peopleL = L.layerGroup().addTo(map), meL = L.layerGroup().addTo(map), tgtL = L.layerGroup().addTo(map), hzL = L.layerGroup().addTo(map);
   // ไม่มีเน็ต → ใช้แผนที่กราฟิก (ภาพดาวเทียมโหลดไม่ได้)
@@ -194,6 +220,7 @@ export function createMap(el, ctx) {
   }
   function drawHole(refit) {
     const i = ctx.hole(), G = ctx.G(), h = hg(i);
+    { const c = h.green || geo?.center; if (c) sat.tune(c[0], c[1]); }
     el.querySelector('#mh').textContent = 'H' + (i + 1);
     el.querySelector('#mp').textContent = 'Par ' + par(G, i);
     holeL.clearLayers();
@@ -353,7 +380,7 @@ export function createReplay(el, D, st, onState) {
   if (!D.players.some(p => p.id === st.pid)) st.pid = (D.players.find(p => Object.keys(D.shots?.[p.id] || {}).length) || D.players[0])?.id;
   el.innerHTML = `<div class="chips rp-p"></div><div class="chips rp-h"></div><div class="rp-mw"><div class="rp-map"></div><button class="rp-full" data-rp="full">⛶ ดูเต็มจอ</button></div><div class="rp-list"></div>`;
   const map = L.map(el.querySelector('.rp-map'), { zoomControl: false, maxZoom: 21 }); map.attributionControl.setPrefix(false);
-  L.tileLayer(SAT, { maxNativeZoom: 19, maxZoom: 21, attribution: 'Imagery © Esri' }).addTo(map);
+  const satR = satLayer({ attribution: 'Imagery © Esri' }).addTo(map); { const c = D.center || Object.values(D.holes || {}).map(h => h.green).find(Boolean); if (c) satR.tune(c[0], c[1]); }
   const layer = L.layerGroup().addTo(map); map.setView(D.center || [13.75, 100.5], D.center ? 15 : 6);
   const label = (t, cls = 'y') => L.divIcon({ html: `<span class="mlbl ${cls}">${t}</span>`, className: '', iconAnchor: [-6, 10] });
   function draw() {
@@ -409,7 +436,7 @@ export function createHoleView(D, st) {
   document.body.appendChild(ov);
   const wrap = ov.querySelector('.hv-wrap'), mel = ov.querySelector('.hv-map');
   const map = L.map(mel, { zoomControl: false, attributionControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, zoomSnap: 0, maxZoom: 21 });
-  L.tileLayer(SAT, { maxNativeZoom: 19, maxZoom: 21 }).addTo(map);
+  const satH = satLayer().addTo(map); { const c = D.center || Object.values(D.holes || {}).map(h => h.green).find(Boolean); if (c) satH.tune(c[0], c[1]); }
   const layer = L.layerGroup().addTo(map); map.setView(D.center || [13.75, 100.5], 16);
   let b = 0, size = 0;
   function resize() {

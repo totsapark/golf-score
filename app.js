@@ -5,9 +5,9 @@ import * as A from './analysis.js';
 import * as S from './sidegames.js';
 import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
-import { createMap, createReplay, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
+import { createMap, createReplay, satLayer, nativeZoom, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.20.0';
+const APPVER = '2.21.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -162,6 +162,7 @@ function go(code) { if (!code) setActive(null); setUrl(code); CODE = code; route
 addEventListener('popstate', () => {
   const nc = (new URLSearchParams(location.search).get('g') || '').toUpperCase() || null;
   const keep = () => { const u = new URL(location.href); u.searchParams.set('g', CODE); history.pushState({}, '', u); };
+  if (UI.liveFull) { UI.liveFull = false; document.body.classList.remove('noscroll'); if (UI.view === 'game' && CODE) keep(); render(); return; }
   if (window.__hvClose) { window.__hvClose(); if (UI.view === 'game' && CODE) keep(); return; } // ปิดมุมมองหลุมเต็มจอ
   const d = document.querySelector('.dlg');
   if (d && UI.view === 'game') { d.remove(); keep(); return; }
@@ -446,7 +447,7 @@ function rCreate() {
     <label class="lb">คุณตีด้วยไหม</label><div class="seg" id="c_role"><button data-v="" class="on">⛳ ตีด้วย</button><button data-v="watch">👀 ไม่ได้ตี (จัดการ/ลุ้น)</button></div>
     <div id="c_lunchw" style="display:none"><label class="lb">ร่วมหารค่าข้าวด้วยไหม</label><div class="seg" id="c_lunch"><button data-v="1" class="on">🍛 ร่วม</button><button data-v="0">🙅 ไม่ร่วม</button></div></div>
     <label class="lb">PIN แก๊ง 4 หลัก</label><input id="c_pin" class="pin" type="tel" inputmode="numeric" maxlength="4" placeholder="••••"></div>
-  <div class="card"><div class="trow"><h2 style="margin:0">💰 กินตัง</h2><button class="sw on" id="c_money" type="button"></button></div>
+  <div class="card"><div class="trow"><span style="flex:1"><h2 style="margin:0">🎲 สุ่มซวย</h2><span class="muted" style="font-size:12px">เกมเงินรายหลุม · Olympic / Best one-two เปิดเพิ่มได้ในแท็บแก๊ง</span></span><button class="sw on" id="c_money" type="button"></button></div>
     <div id="c_moneyopts">
     
     <label class="lb">รูปแบบ</label><div class="seg" id="c_mode">${MMODES.map(([v, t], k) => `<button data-v="${v}" class="${k ? '' : 'on'}">${t}</button>`).join('')}</div>
@@ -641,16 +642,18 @@ function mountLiveMap() {
   if (!liveMap) {
     const el = document.createElement('div'); el.style.cssText = 'position:absolute;inset:0'; ph.appendChild(el);
     const m = L.map(el, { zoomControl: false, maxZoom: 20 }); m.attributionControl.setPrefix(false);
-    L.tileLayer(SAT, { maxNativeZoom: 19, maxZoom: 20, attribution: 'Imagery © Esri' }).addTo(m); m.setView([13.75, 100.5], 6);
-    liveMap = { el, m, geoL: L.layerGroup().addTo(m), ppl: L.layerGroup().addTo(m), fitted: false, touched: 0 };
-    m.on('dragstart', () => { liveMap.touched = Date.now(); });
+    const sat = satLayer({ maxZoom: 20, attribution: 'Imagery © Esri' }).addTo(m); m.setView([13.75, 100.5], 6);
+    liveMap = { el, m, sat, geoL: L.layerGroup().addTo(m), ppl: L.layerGroup().addTo(m), fitted: false, touched: 0 };
+    if (MOCK) window.__lm = liveMap;
+    m.on('dragstart zoomstart', e => { if (!liveMap.auto) liveMap.touched = Date.now(); });
   } else ph.appendChild(liveMap.el);
-  setTimeout(() => { if (liveMap) { liveMap.m.invalidateSize(); updateLiveMap(true); } }, 60); // เปิดแท็บทุกครั้ง ซูมให้เห็นทุกคนในสนาม
+  setTimeout(() => { if (liveMap) { liveMap.m.invalidateSize(); updateLiveMap(false); } }, 60); // ซูมให้เห็นทุกคนเฉพาะตอนเปิดแท็บ (fitted=false) · อัปเดตคะแนนไม่ไปยุ่งกับที่ซูมไว้
 }
 function updateLiveMap(refit) {
   if (!liveMap || !G || !document.body.contains(liveMap.el) || !liveMap.el.clientWidth) return;
   const now = Date.now(), pts = [];
   liveMap.geoL.clearLayers();
+  { const c = geoCache?.center || Object.values(geoCache?.holes || {}).map(h => h.green).find(Boolean); if (c) liveMap.sat.tune(c[0], c[1]); }
   Object.entries(geoCache?.holes || {}).forEach(([h, x]) => { if (!x.green || +h.slice(1) >= K.nHoles(G)) return; pts.push(x.green);
     L.marker(x.green, { interactive: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<span class="mlbl w" style="transform:translate(-50%,-50%);display:inline-block">⛳${+h.slice(1) + 1}</span>` }) }).addTo(liveMap.geoL); });
   liveMap.ppl.clearLayers(); let n = 0;
@@ -660,8 +663,8 @@ function updateLiveMap(refit) {
       .bindPopup(`<b>${esc(p.name)}</b><br>หลุม ${(G.pos?.[p.id]?.hole ?? 0) + 1} · ${ago(l.gt)}`); });
   const cnt = document.getElementById('livecnt'); if (cnt) cnt.textContent = n ? `เห็นตำแหน่ง ${n}/${K.players(G).length} คน` : 'ยังไม่มีใครเปิด GPS';
   // ถ้ามีคนเดินออกนอกจอ และไม่ได้เลื่อนแผนที่เองใน 30 วิ → ซูมให้เห็นทุกคน
-  const out = pts.length && liveMap.fitted && Date.now() - liveMap.touched > 30000 && !pts.every(q => liveMap.m.getBounds().contains(q));
-  if ((refit || !liveMap.fitted || out) && pts.length) { liveMap.m.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 18 }); liveMap.fitted = true; }
+  const out = pts.length && liveMap.fitted && Date.now() - liveMap.touched > 90000 && !pts.every(q => liveMap.m.getBounds().contains(q));
+  if ((refit || !liveMap.fitted || out) && pts.length) { liveMap.auto = true; liveMap.m.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 18, animate: false }); liveMap.auto = false; liveMap.fitted = true; }
 }
 function rLive() {
   const MON = K.moneyOn(G), hc = K.hasHC(G), L = board(), N = K.nHoles(G), now = Date.now();
@@ -679,8 +682,8 @@ function rLive() {
     : `<div><b>${esc(P[f.pid]?.name)}</b> หลุม ${f.i + 1}: <span class="badge ${K.label(f.sc, K.par(G, f.i))[1]}">${f.sc} · ${K.label(f.sc, K.par(G, f.i))[0]}</span> <span class="muted">· ${ago(f.t)}</span></div>`).join('');
   $app.innerHTML = `
   <div class="card"><h2><span class="live"></span>ใครอยู่หลุมไหน</h2><div class="who">${who}</div>${K.watchers(G).length ? `<div class="muted" style="font-size:13px;margin-top:6px">👀 <span>กำลังลุ้นอยู่</span> ${K.watchers(G).length} <span>คน</span>: ${K.watchers(G).map(w => esc(w.name)).join(', ')}</div>` : ''}</div>
-  <div class="card" style="padding:0;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px"><h2 style="margin:0">🗺️ ทุกคนอยู่ตรงไหน</h2><button class="btn sec" style="padding:6px 10px;font-size:14px" data-act="fitlive">ดูทุกคน</button></div>
-    <div id="livemap" style="position:relative;height:340px;background:#333"></div><p class="muted" id="livecnt" style="padding:6px 12px;margin:0"></p></div>
+  <div class="card livecard ${UI.liveFull ? 'full' : ''}" style="padding:0;overflow:hidden"><div class="lhead"><h2 style="margin:0">🗺️ ทุกคนอยู่ตรงไหน</h2><span style="display:flex;gap:6px"><button class="btn sec" style="padding:6px 10px;font-size:14px" data-act="fitlive">ดูทุกคน</button>${UI.liveFull ? '<button class="btn sec" style="padding:6px 12px;font-size:16px" data-act="lfull">✕</button>' : ''}</span></div>
+    <div id="livemap"><div class="lzoom"><button data-act="lzoom" data-v="1" aria-label="zoom in">＋</button><button data-act="lzoom" data-v="-1" aria-label="zoom out">－</button><button data-act="lfull" aria-label="full screen">${UI.liveFull ? '🗗' : '⛶'}</button></div></div><p class="muted" id="livecnt" style="padding:6px 12px;margin:0"></p></div>
   <div class="card"><h2>🏆 Leaderboard สด</h2>
     ${hc ? `<div class="seg" style="margin-bottom:8px"><button data-act="sortBy" data-v="gross" class="${UI.sortBy !== 'net' ? 'on' : ''}">Gross</button><button data-act="sortBy" data-v="net" class="${UI.sortBy === 'net' ? 'on' : ''}">Net</button></div>` : ''}
     <div class="scroll"><table><tr><th>#</th><th class="l">ผู้เล่น</th><th>To Par</th>${hc ? '<th>Net</th>' : ''}<th>Thru</th><th>อยู่</th><th>สกอร์</th>${MON ? '<th>เสีย</th>' : ''}</tr>${rows}</table></div>
@@ -845,7 +848,7 @@ function netCard(T) {
   return `<div class="card"><h2>💵 สรุปจ่ายสุทธิ</h2>
     <div class="big"><span>กองกลาง</span> ${T.pot} <span>บาท</span></div>
     ${T.bill ? `<div class="note">ค่ากับข้าว ${T.bill} บาท → ${T.extra ? `กองกลางไม่พอ หาร ${T.heads} คน เพิ่มคนละ <b>${T.extra} บาท</b>` : T.left ? `กองกลางเหลือ <b>${T.left} บาท</b>` : 'พอดี 👍'}</div>` : ''}
-    <div class="scroll"><table><tr><th class="l">ชื่อ</th>${MON ? '<th>กินตัง</th>' : ''}${O.on ? '<th>Olympic</th>' : ''}${B.on ? '<th>Best</th>' : ''}${T.extra ? '<th>ค่าข้าว</th>' : ''}<th>สุทธิ</th></tr>${rows}</table></div>
+    <div class="scroll"><table><tr><th class="l">ชื่อ</th>${MON ? '<th>สุ่มซวย</th>' : ''}${O.on ? '<th>Olympic</th>' : ''}${B.on ? '<th>Best</th>' : ''}${T.extra ? '<th>ค่าข้าว</th>' : ''}<th>สุทธิ</th></tr>${rows}</table></div>
     <p class="muted" style="font-size:12px;margin:6px 0 0">+ ได้ · − เสีย · ทุกคนจ่าย/รับกับคนถือเงินกองกลาง (คนจ่ายค่าข้าว) ยอดเดียวจบ</p></div>`;
 }
 function rSum() {
@@ -876,7 +879,7 @@ function rSum() {
     </div>
   ${coachCard(list)}${raceCard()}
   ${aw ? `<div class="card"><h2>🏅 รางวัลประจำรอบ</h2>${aw}</div>` : ''}
-  ${K.moneyOn(G) ? `<div class="card"><h2>💰 กินตัง</h2><div class="big"><span>เข้ากองกลาง</span> ${pot} <span>บาท</span></div>
+  ${K.moneyOn(G) ? `<div class="card"><h2>🎲 สุ่มซวย</h2><div class="big"><span>เข้ากองกลาง</span> ${pot} <span>บาท</span></div>
     <div class="scroll"><table><tr><th class="l">ผู้เล่น</th><th>เสียเงิน<br>(หลุม)</th><th>เข้ากอง</th></tr>${moneyT}</table></div></div>` : ''}
   ${olyCard(T)}${bestCard(T)}${netCard(T)}
   ${bars ? `<div class="card"><h2>📈 การกระจายสกอร์</h2><div class="legend">${legend}</div>${bars}</div>` : ''}
@@ -929,7 +932,9 @@ function courseTiles(geo) {
 }
 const tileKey = () => G?.meta?.cid || CODE;
 async function cacheTiles() {
-  const urls = courseTiles(geoCache); if (!urls.length) return toast('ยังไม่มีแผนที่สนาม · ดาวน์โหลดสนามก่อน');
+  const c0 = geoCache?.center || Object.values(geoCache?.holes || {}).map(h => h.green).find(Boolean);
+  const nz = c0 && navigator.onLine ? await nativeZoom(c0[0], c0[1]) : 19;
+  const urls = courseTiles(geoCache).filter(u => +u.split('/tile/')[1].split('/')[0] <= nz); if (!urls.length) return toast('ยังไม่มีแผนที่สนาม · ดาวน์โหลดสนามก่อน');
   if (!('caches' in window)) return toast('เครื่องนี้เก็บภาพแผนที่ไม่ได้');
   const c = await caches.open('golflive-tiles'), need = [];
   for (const u of urls) if (!(await c.match(u))) need.push(u);
@@ -948,15 +953,21 @@ async function cacheTiles() {
   else toast(stop ? `หยุดแล้ว · เก็บไปแล้ว ${done - fail} ชิ้น` : `โหลดไม่ครบ ${fail} ชิ้น · ลองกดอีกครั้ง`);
   render();
 }
-function sideCard(host, dis) {
-  const O = S.olyCfg(G), B = S.bestCfg(G), PL = K.players(G), n = PL.length;
+function sideCard(host, dis, inp) {
+  const O = S.olyCfg(G), B = S.bestCfg(G), PL = K.players(G), n = PL.length, m = G.meta, am = K.amounts(G);
   const seg = (g, cur) => `<div class="seg">${SETTLE.map(([v, t]) => `<button ${dis} data-act="sgset" data-g="${g}" data-v="${v}" class="${cur === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
   const num = (attr, k, v, ph) => `<input ${dis} type="number" inputmode="numeric" data-${attr}="${k}" value="${v || ''}" placeholder="${ph}">`;
   const matches = B.matches.map((m, k) => `<div class="match"><div class="ptop"><b>คู่ที่ ${k + 1}</b>${host ? `<button class="x" data-act="bdel" data-m="${k}">✕</button>` : ''}</div>
       <div class="chips teams">${PL.map(p => { const t = m.a.includes(p.id) ? 'a' : m.b.includes(p.id) ? 'b' : ''; return `<button ${dis} class="tm ${t}" data-act="bteam" data-m="${k}" data-v="${p.id}">${t ? TEAM[t] + ' ' : ''}${esc(p.name)}</button>`; }).join('')}</div>
       <div class="muted" style="font-size:13px">🔵 ${m.a.map(PN).join(', ') || '–'} <span>vs</span> 🔴 ${m.b.map(PN).join(', ') || '–'}</div></div>`).join('');
-  return `<div class="card"><h2>🎯 เกมเสริม</h2>
-    <div class="trow"><span style="flex:1"><b>🥇 Olympic</b><br><span class="muted" style="font-size:12px">1 พัตต์ได้แต้มตามความไกล · เบอร์ดี้คูณแต้ม</span></span><button ${dis} class="sw ${O.on ? 'on' : ''}" data-act="olyon"></button></div>
+  return `<div class="card"><h2>💰 เกมเงิน</h2>
+    <div class="trow"><span style="flex:1"><b>🎲 สุ่มซวย</b><br><span class="muted" style="font-size:12px">${K.moneyMode(G) === 'last2' ? '2 อันดับท้ายเสีย + สุ่มอีก 1 อันดับจากทุกคน' : 'สุ่ม 3 อันดับทุกหลุม'}</span></span><button ${dis} class="sw ${K.moneyOn(G) ? 'on' : ''}" data-act="moneytoggle"></button></div>
+    <div ${K.moneyOn(G) ? '' : 'hidden'}>
+    <label class="lb">รูปแบบ</label><div class="seg">${MMODES.map(([v, t]) => `<button ${dis} data-act="setmeta" data-k="moneyMode" data-v="${v}" class="${K.moneyMode(G) === v ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <label class="lb">💰 เงินต่อหลุม (บาท)</label><div class="grid3">${[0, 1, 2].map(k => `<div><label class="lb" style="margin-top:0">${MLAB[K.moneyMode(G)][k]}</label><input ${dis} type="number" inputmode="numeric" data-amt="${k}" value="${am[k]}"></div>`).join('')}</div>
+    <label class="lb">จัดอันดับเงินด้วย</label><div class="seg">${[['gross', 'Gross'], ['net', 'Net']].map(([v, t]) => `<button ${dis} data-act="setmeta" data-k="moneyBy" data-v="${v}" class="${(m.moneyBy || 'gross') === v ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <label class="lb">อันดับที่โดนมีคนเสมอกัน</label><div class="seg">${[['all', 'เสียทุกคน'], ['putt', 'ตัดด้วยพัตต์'], ['one', 'สุ่ม 1 คน']].map(([v, t]) => `<button ${dis} data-act="setmeta" data-k="tieRule" data-v="${v}" class="${(m.tieRule || 'all') === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+    <div class="trow" style="margin-top:12px"><span style="flex:1"><b>🥇 Olympic</b><br><span class="muted" style="font-size:12px">1 พัตต์ได้แต้มตามความไกล · เบอร์ดี้คูณแต้ม</span></span><button ${dis} class="sw ${O.on ? 'on' : ''}" data-act="olyon"></button></div>
     ${O.on ? `<div class="grid2"><div><label class="lb">บาท / แต้ม</label>${num('oly', 'rate', O.rate, 'เช่น 10')}</div><div><label class="lb">เบอร์ดี้ขึ้นไป คูณ</label>${num('oly', 'mul', O.mul, '2')}</div></div>
       <label class="lb">เงิน Olympic</label>${seg('oly', O.settle)}
       <p class="muted" style="font-size:12px;margin:6px 0 0">แต้มตามลำดับความไกล: ${n} คน → ${[...Array(Math.max(1, n)).keys()].map(k => n - k).join('-')} · ใส่ระยะพัตต์ (ฟุต) ในหน้าจดสกอร์เมื่อ 1 พัตต์</p>` : ''}
@@ -965,7 +976,8 @@ function sideCard(host, dis) {
       <label class="lb">นับสกอร์</label><div class="seg">${[['gross', 'Gross'], ['net', 'Net']].map(([v, t]) => `<button ${dis} data-act="sgby" data-v="${v}" class="${B.by === v ? 'on' : ''}">${t}</button>`).join('')}</div>
       <label class="lb">เงิน Best</label>${seg('best', B.settle)}
       <label class="lb">แบ่งทีม <span class="muted">(แตะชื่อ: 🔵 → 🔴 → ไม่อยู่ในคู่นี้)</span></label>${matches}
-      ${host ? '<button class="btn sec full" data-act="badd">＋ เพิ่มคู่แข่ง</button>' : ''}` : ''}</div>`;
+      ${host ? '<button class="btn sec full" data-act="badd">＋ เพิ่มคู่แข่ง</button>' : ''}` : ''}
+    <div style="border-top:1px solid #e3e9e3;margin-top:14px;padding-top:4px">    <label class="lb">🍛 ค่ากับข้าว (บาท)</label>${inp('lunch', m.lunch, 'ใส่ยอดบิลตอนจบ', 'number', 'numeric')}</div></div>`;
 }
 function rGang() {
   const host = isHost(), m = G.meta, PL = K.players(G), pin = jget(DEV, 'golf2_pin_' + CODE, null), am = K.amounts(G), dis = host ? '' : 'disabled';
@@ -1003,14 +1015,8 @@ function rGang() {
     <label class="lb">Tee (สีแท่นที)</label>${teePick(m.tee, v => `${dis} data-act="setmeta" data-k="tee" data-v="${v}"`)}
     <div class="grid2"><div><label class="lb">Course Rating</label>${inp('cr', m.cr, 'เช่น 72.3', 'number', 'decimal')}</div><div><label class="lb">Slope</label>${inp('slope', m.slope, 'เช่น 128', 'number', 'numeric')}</div></div>
     <label class="lb">จำนวนหลุม</label><div class="seg">${[9, 18].map(v => `<button ${dis} data-act="setmeta" data-k="holes" data-v="${v}" class="${+m.holes === v ? 'on' : ''}">${v} หลุม</button>`).join('')}</div>
-    <div class="trow" style="margin-top:10px"><span><b>💰 กินตัง</b></span><button ${dis} class="sw ${K.moneyOn(G) ? 'on' : ''}" data-act="moneytoggle"></button></div>
-    <div ${K.moneyOn(G) ? '' : 'hidden'}>
-    <label class="lb">รูปแบบ</label><div class="seg">${MMODES.map(([v, t]) => `<button ${dis} data-act="setmeta" data-k="moneyMode" data-v="${v}" class="${K.moneyMode(G) === v ? 'on' : ''}">${t}</button>`).join('')}</div>
-    <label class="lb">💰 เงินต่อหลุม (บาท)</label><div class="grid3">${[0, 1, 2].map(k => `<div><label class="lb" style="margin-top:0">${MLAB[K.moneyMode(G)][k]}</label><input ${dis} type="number" inputmode="numeric" data-amt="${k}" value="${am[k]}"></div>`).join('')}</div>
-    <label class="lb">จัดอันดับเงินด้วย</label><div class="seg">${[['gross', 'Gross'], ['net', 'Net']].map(([v, t]) => `<button ${dis} data-act="setmeta" data-k="moneyBy" data-v="${v}" class="${(m.moneyBy || 'gross') === v ? 'on' : ''}">${t}</button>`).join('')}</div>
-    <label class="lb">อันดับที่โดนมีคนเสมอกัน</label><div class="seg">${[['all', 'เสียทุกคน'], ['putt', 'ตัดด้วยพัตต์'], ['one', 'สุ่ม 1 คน']].map(([v, t]) => `<button ${dis} data-act="setmeta" data-k="tieRule" data-v="${v}" class="${(m.tieRule || 'all') === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>
-    <label class="lb">🍛 ค่ากับข้าว (บาท)</label>${inp('lunch', m.lunch, 'ใส่ยอดบิลตอนจบ', 'number', 'numeric')}</div>
-  ${sideCard(host, dis)}
+    </div>
+  ${sideCard(host, dis, inp)}
   <div class="card"><h2>📱 เครื่องนี้</h2>
     <label class="lb">หน่วยระยะ</label><div class="seg"><button data-act="unit" data-v="y" class="${PREF.unit === 'y' ? 'on' : ''}">หลา</button><button data-act="unit" data-v="m" class="${PREF.unit === 'm' ? 'on' : ''}">เมตร</button></div>
     <div class="trow"><span>โหมดกลางแดด</span><button class="sw ${PREF.sun ? 'on' : ''}" data-act="sun"></button></div>
@@ -1098,7 +1104,7 @@ document.addEventListener('click', async e => {
   if (e.target.closest('.dlg') || e.target.closest('#mapwrap')) return;
   const t = e.target.closest('[data-act],[data-tab]'); if (!t || t.disabled) return;
   setTimeout(keepAwake, 0);
-  if (t.dataset.tab) { UI.tab = t.dataset.tab; jset(DEV, 'golf2_tab', UI.tab); render(); scrollTo(0, 0); if (PREF.eco && G) { stopGps(); startGps(); } return; }
+  if (t.dataset.tab) { if (liveMap) liveMap.fitted = false; if (UI.liveFull) { UI.liveFull = false; document.body.classList.remove('noscroll'); } UI.tab = t.dataset.tab; jset(DEV, 'golf2_tab', UI.tab); render(); scrollTo(0, 0); if (PREF.eco && G) { stopGps(); startGps(); } return; }
   const a = t.dataset.act, v = t.dataset.v;
   const pid = G ? editPid() : ME, i = UI.cur;
   switch (a) {
@@ -1127,6 +1133,8 @@ document.addEventListener('click', async e => {
     case 'claim': claim(v, false); return;
     case 'joinnew': claim(null, true); return;
     case 'tiles': cacheTiles(); return;
+    case 'lzoom': if (liveMap) { liveMap.touched = Date.now(); liveMap.m.setZoom(liveMap.m.getZoom() + +v); } return;
+    case 'lfull': UI.liveFull = !UI.liveFull; document.body.classList.toggle('noscroll', UI.liveFull); render(); if (UI.liveFull) scrollTo(0, 0); return;
     case 'olyon': { const o = { ...(G.meta.oly || {}) }; o.on = !o.on; if (o.on && !o.rate) o.rate = 10; if (o.on && !o.mul) o.mul = 2; gw('meta/oly', o); render(); return; }
     case 'beston': { const b = { ...(G.meta.best || {}) }; b.on = !b.on; if (b.on && b.one == null) { b.one = 20; b.two = 20; } if (b.on && !S.bestCfg(G).matches.length) b.matches = [{ n: Date.now(), a: [], b: [] }]; gw('meta/best', b); render(); return; }
     case 'sgset': { const g = t.dataset.g, o = { ...(G.meta[g] || {}) }; o.settle = v; gw(`meta/${g}`, o); render(); return; }
@@ -1177,7 +1185,7 @@ document.addEventListener('click', async e => {
       if (K.players(G).some(p => p.name.trim() === n)) return toast('ชื่อซ้ำ');
       gw(`players/p${Date.now().toString(36)}`, { name: n, hc: '', uid: '', color: COLORS[K.players(G).length % COLORS.length], joinedAt: Date.now() }); return; }
     case 'kick': { const p = G.players[v]; if (await ask(`เอา "${p.name}" ออกจากแก๊ง? (คะแนนของคนนี้จะหายด้วย)`)) ['players/', 'scores/', 'pos/', 'shots/'].forEach(k => gw(k + v, null)); return; }
-    case 'moneytoggle': { const on = !K.moneyOn(G); if (!on && !(await ask('ปิดกินตัง? (ไม่สุ่มเงินหลุมต่อไป ยอดที่คิดไปแล้วจะไม่แสดง)'))) return; gw('meta/money', on); toast(on ? '💰 เปิดกินตังแล้ว' : 'ปิดกินตังแล้ว'); return; }
+    case 'moneytoggle': { const on = !K.moneyOn(G); if (!on && !(await ask('ปิดสุ่มซวย? (ไม่สุ่มเงินหลุมต่อไป ยอดที่คิดไปแล้วจะไม่แสดง)'))) return; gw('meta/money', on); toast(on ? '🎲 เปิดสุ่มซวยแล้ว' : 'ปิดสุ่มซวยแล้ว'); render(); return; }
     case 'setmeta': gw(`meta/${t.dataset.k}`, t.dataset.k === 'holes' ? +v : v); if (t.dataset.k === 'moneyMode') toast('ใช้กับหลุมที่ยังไม่ได้สุ่ม · หลุมที่จ่ายไปแล้วไม่เปลี่ยน'); return;
     case 'unit': setPref('unit', v); render(); return;
     case 'eco': setPref('eco', !PREF.eco); toast(PREF.eco ? '🔋 ประหยัดแบต: เปิด (GPS ทุก 20 วิ · จอดับเองถ้าไม่แตะ 1 นาที)' : 'ประหยัดแบต: ปิด'); if (G) { stopGps(); startGps(); } keepAwake(); render(); return;
