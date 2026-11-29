@@ -125,8 +125,7 @@ export function createMap(el, ctx) {
       <div class="mbox mdist" id="md"></div></div>
     <div class="mside"><button data-m="loc" title="ตำแหน่งฉัน">🎯</button><button data-m="fit" title="ทั้งหลุม">⛳</button><button data-m="mode" title="ดาวเทียม/กราฟิก">🛰️</button><button data-m="menu" title="ข้อมูลสนาม">⚙️</button></div>
     <div class="mhz" id="mhz" hidden></div>
-    <div class="mwiz" id="mwiz" hidden></div>
-    <div class="mbot" ${ctx.shotsOn && !ctx.shotsOn() ? 'hidden' : ''}><button class="btn" data-m="shot">📍 บันทึกช็อต</button><button class="btn sec" data-m="shots" id="mshots">ช็อต</button></div>`;
+    <div class="mwiz" id="mwiz" hidden></div>`;
   const map = L.map(el.querySelector('#map'), { zoomControl: false, maxZoom: 21, attributionControl: true, tap: true });
   map.attributionControl.setPrefix(false);
   const sat = satLayer({ attribution: 'Imagery © Esri, Maxar · Course © OpenStreetMap' });
@@ -241,7 +240,6 @@ export function createMap(el, ctx) {
   function myShots(i) { const s = ctx.G().shots?.[ctx.me]?.[hk(i)] || {}; return Object.entries(s).map(([k, v]) => ({ k, ...v })).filter(x => x.lat != null).sort((a, b) => a.t - b.t); }
   function drawShots() {
     shotL.clearLayers(); const i = ctx.hole(), s = myShots(i), h = hg(i);
-    el.querySelector('#mshots').textContent = `ช็อต (${s.length})`;
     if (!s.length) return;
     const pts = s.map(x => [x.lat, x.lng]); if (h.green) pts.push(h.green);
     L.polyline(pts, { color: '#fdd835', weight: 3, opacity: .95, interactive: false }).addTo(shotL);

@@ -23,6 +23,8 @@ node run.js hazards    # only specs whose file name contains "hazards"
 | `09-spectators` | join as spectator: live view only, not ranked, not in the money draw, optional lunch share, non-playing organiser |
 | `13-sidegames` | Olympic (1-putt points by distance, birdie multiplier), Best one / Best two teams, net settlement incl. lunch and pot modes |
 | `14-livemap` | live map ＋/－ and full screen, zoom kept on re-render, imagery capped at the area's real max zoom (no 'not available' tiles) |
+| `00-syntax` | every app module parses as an ES module |
+| `15-shot-autoscore` | shot recorders: on/putts counted from shots, hole summary when walking off the green, GPS fusion, no shot buttons on the map |
 | `07-db-rules` | `database.rules.json` in the Firebase emulator: players can only edit their own scores/shots/location |
 | `08-analysis` | strokes-lost breakdown, HCP level per area, running score, drive dispersion from GPS, multi-round trend |
 | `10-practice` | practice app (`/practice/`, separate from Golf Live): round log → plan, range-log stats, club gaps, wedge matrix, practice plan from history, setup card, tempo trainer, swing camera with a fake device (record, tag tempo, draw, star, compare) |

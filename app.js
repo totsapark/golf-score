@@ -7,7 +7,7 @@ import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
 import { createMap, createReplay, satLayer, nativeZoom, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.26.0';
+const APPVER = '2.27.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -249,8 +249,18 @@ function showDraw(i) {
 /* ---------- GPS ---------- */
 // ปกติ: ติดตาม GPS ต่อเนื่อง · โหมดประหยัดแบต: ขอตำแหน่งทุก 20 วิ (ยกเว้นหน้าแผนที่ที่ต้องวัดระยะสด)
 let gpsPoll = null;
+// GPS ให้นิ่งและแม่นขึ้น: เก็บค่าที่อ่านได้ช่วง 5 วิล่าสุด ทิ้งค่าที่คลาดเคลื่อนมาก แล้วเฉลี่ยถ่วงน้ำหนักตามความแม่น (1/acc²)
+let fixes = [];
+function fuse(list) {
+  const best = Math.min(...list.map(f => f.acc)), use = list.filter(f => f.acc <= Math.max(12, best * 2.5));
+  let w = 0, la = 0, ln = 0; use.forEach(f => { const k = 1 / Math.max(3, f.acc) ** 2; w += k; la += f.lat * k; ln += f.lng * k; });
+  return { lat: la / w, lng: ln / w, acc: Math.max(2, Math.round(1 / Math.sqrt(w))), n: use.length };
+}
 function onFix(p) {
-  gps = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() };
+  const now = Date.now(), f = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy || 99, t: now };
+  fixes = fixes.filter(x => now - x.t < 5000 && K.dist([x.lat, x.lng], [f.lat, f.lng]) < Math.max(15, x.acc + f.acc)); fixes.push(f);
+  gps = { ...fuse(fixes), raw: f.acc, t: now };
+  checkLeftGreen();
   if (mapObj) mapObj.gps();
   if (UI.tab === 'hole') { const el = document.getElementById('gpsd'); if (el) el.innerHTML = gpsLine(); }
   sendLoc();
@@ -353,13 +363,18 @@ async function downloadIntoGame(at) {
   info('ดาวน์โหลดแผนที่แล้ว ✓', rep.html + (rep.nh < 18 ? '<button class="btn full" onclick="this.closest(\'.dlg\').remove();window.__wiz()">🛠 ตั้งค่าหลุมเลย</button>' : ''));
 }
 async function searchDownload() { const r = await courseSearchDialog(G?.meta?.course || ''); if (r) downloadIntoGame(r); }
+function gpsAcc() {
+  if (!gps) return '';
+  const a = gps.acc, c = a <= 8 ? 'g-ok' : a <= 20 ? 'g-mid' : 'g-bad';
+  return `<div class="gacc ${c}">📡 GPS ±${a} ม.${a > 100 ? ' · <b>เปิด "ตำแหน่งที่แม่นยำ" ให้เบราว์เซอร์</b> (ตั้งค่า › ความเป็นส่วนตัว › บริการหาตำแหน่ง)' : a > 20 ? ' · สัญญาณอ่อน ออกจากใต้ต้นไม้/หลังคา' : ''}</div>`;
+}
 function gpsLine() {
   const h = geoCache?.holes?.[hk(UI.cur)];
-  if (!h?.green || !gps) return '';
+  if (!h?.green || !gps) return gpsAcc();
   const me = [gps.lat, gps.lng], d = K.dist(me, h.green), u = x => Math.round(PREF.unit === 'y' ? x * 1.09361 : x), un = PREF.unit === 'y' ? 'หลา' : 'ม.';
   if (d > 1500) return '';
-  if (h.front && h.back) return `<div class="gpsrow"><div><b>${u(K.dist(me, h.front))}</b><small>หน้า</small></div><div><b class="c">${u(d)}</b><small>กลางกรีน (${un})</small></div><div><b>${u(K.dist(me, h.back))}</b><small>หลัง</small></div></div>`;
-  return `ถึงกลางกรีน <b style="font-size:24px;color:#1b5e20">${u(d)}</b> ${un}`;
+  if (h.front && h.back) return `<div class="gpsrow"><div><b>${u(K.dist(me, h.front))}</b><small>หน้า</small></div><div><b class="c">${u(d)}</b><small>กลางกรีน (${un})</small></div><div><b>${u(K.dist(me, h.back))}</b><small>หลัง</small></div></div>${gpsAcc()}`;
+  return `ถึงกลางกรีน <b style="font-size:24px;color:#1b5e20">${u(d)}</b> ${un}${gpsAcc()}`;
 }
 
 /* ---------- prefs / header ---------- */
@@ -599,6 +614,7 @@ function rHole() {
   ${!PREF.shots ? '' : `<div class="card"><div class="ptop"><h2 style="margin:0">🏌️ ช็อตหลุมนี้</h2><span class="muted">${pid === ME ? '' : 'ของ ' + esc(p.name)}</span></div>
     ${shotList(pid, i)}
     <button class="btn full big-btn" data-act="shot">📍 ตีแล้ว · บันทึกช็อต</button>
+    ${pid === ME && sc == null && shotCount(i) ? (() => { const c = shotCount(i); return `<button class="btn sec full" data-act="hend">⛳ จบหลุม · ยืนยันสกอร์ <span class="muted">(ออน ${c.on} · พัตต์ ${c.putt})</span></button>`; })() : ''}
     </div>`}` : W ? `<div class="card center"><div style="font-size:34px">👀</div><b>คุณเข้าก๊วนแบบผู้ชม</b><p class="muted" style="margin:4px 0 0">${PL.length ? 'ดูคะแนนสดได้ทุกแท็บ · ไม่ถูกนับอันดับและไม่โดนกินตัง' : 'ยังไม่มีผู้เล่น · เพิ่มชื่อเพื่อนได้ในแท็บก๊วน'}</p>
     <button class="chip-l ${G.players[ME].lunch !== false ? 'on' : ''}" style="margin-top:10px;padding:9px 14px;font-size:14px" data-act="lunchw" data-v="${ME}">${G.players[ME].lunch !== false ? '🍛 ร่วมหารค่าข้าว · แตะเพื่อยกเลิก' : '🙅 ไม่ร่วมค่าข้าว · แตะเพื่อร่วม'}</button></div>` : ''}
   <div class="card"><h2>👥 หลุมนี้ของก๊วน ${MON && K.hasHC(G) ? `<span class="muted">(เงินคิดด้วย ${G.meta.moneyBy === 'net' ? 'Net' : 'Gross'})</span>` : ''}</h2>
@@ -619,10 +635,72 @@ function shotList(pid, i) {
 async function addShot(pid, i) {
   const club = await chooseClub(); if (!club) return;
   const t = Date.now(), s = { club, t };
-  if (gps && pid === ME) { s.lat = +gps.lat.toFixed(6); s.lng = +gps.lng.toFixed(6); s.acc = Math.round(gps.acc || 0); }
+  if (pid === ME) { const p = await preciseFix(); if (p) { s.lat = +p.lat.toFixed(6); s.lng = +p.lng.toFixed(6); s.acc = Math.round(p.acc); } }
+  // ตีลูกแรกของหลุมใหม่ แต่หลุมก่อนยังไม่ได้ยืนยันสกอร์ → ถามหลุมก่อน
+  const prevOpen = pid === ME && i > 0 && !shotsOf(ME, i).length && shotsOf(ME, i - 1).length && K.score(G, ME, i - 1) == null;
   gw(`shots/${pid}/${hk(i)}/s${t}`, s);
   sendLoc(true);
-  toast(s.lat != null ? `บันทึก ${club} แล้ว ✓` : `บันทึก ${club} แล้ว (ไม่มีตำแหน่ง GPS)`);
+  toast(s.lat != null ? `บันทึก ${club} แล้ว ✓ · GPS ±${s.acc} ม.` : `บันทึก ${club} แล้ว (ไม่มีตำแหน่ง GPS)`);
+  if (prevOpen) setTimeout(() => holeEndPrompt(i - 1), 600);
+}
+/* ---------- จบหลุมอัตโนมัติจากช็อตที่บันทึก ----------
+ * คนที่บันทึกช็อต: นับ "ตีถึงออน" = ช็อตที่ไม่ใช่พัตเตอร์ (+ ลูกโทษถ้าแก๊งนับรวม) และ "พัตต์" = ช็อตพัตเตอร์
+ * พอพัตต์เสร็จแล้วเดินออกจากกรีน (หรือตีช็อตแรกของหลุมถัดไป) เด้งให้ยืนยัน/แก้ ก่อนบันทึกสกอร์
+ */
+function shotCount(i) {
+  const s = shotsOf(ME, i); if (!s.length) return null;
+  return { on: s.filter(x => x.club !== 'Putter').length, putt: s.filter(x => x.club === 'Putter').length, n: s.length };
+}
+const nearG = {};
+function checkLeftGreen() {
+  if (!G || !ME || !PREF.shots || amWatch() || UI.view !== 'game' || !gps || gps.acc > 25 || document.querySelector('.dlg')) return;
+  for (const i of [UI.cur, UI.cur - 1]) {
+    if (i < 0 || K.score(G, ME, i) != null) continue;
+    const green = geoCache?.holes?.[hk(i)]?.green, sc = shotCount(i); if (!green || !sc) continue;
+    const d = K.dist([gps.lat, gps.lng], green), key = CODE + ':' + i;
+    if (d < 25) nearG[key] = true;
+    const asked = jget(DEV, 'golf2_endask', {});
+    if (nearG[key] && d > 45 && !asked[key]) { asked[key] = 1; jset(DEV, 'golf2_endask', asked); holeEndPrompt(i); return; }
+  }
+}
+function holeEndPrompt(i) {
+  if (!G || K.score(G, ME, i) != null || document.querySelector('.dlg.hend')) return;
+  const sc = shotCount(i) || { on: Math.max(1, K.par(G, i) - 2), putt: 2, n: 0 }, PI = K.penIn(G), old = K.ent(G, ME, i) || {};
+  const st = { on: Math.max(1, sc.on), putt: sc.putt || 2, tee: old.tee || null, lost: 0, water: 0, ob: 0, bunker: 0 };
+  const noPutt = sc.n && !sc.putt;
+  const d = dlg(''); d.classList.add('hend'); const box = d.querySelector('.dlgbox');
+  const draw = () => {
+    const pen = st.lost + st.water + st.ob, total = st.on + st.putt + (PI ? 0 : pen), [lb, cl] = K.label(total, K.par(G, i));
+    box.innerHTML = `<p style="margin:0 0 4px"><b>⛳ จบหลุม ${i + 1}</b> <span class="muted">Par ${K.par(G, i)}</span></p>
+      <p class="muted" style="margin:0 0 10px;font-size:13px">${sc.n ? `นับจากช็อตที่บันทึก ${sc.n} ช็อต · แก้ได้ถ้าไม่ตรง` : 'ใส่สกอร์หลุมนี้'}</p>
+      <div class="frow"><span class="t">ตีถึงออน${PI ? '<small>รวมลูกโทษแล้ว</small>' : ''}</span><div class="step"><button data-h="on-">−</button><span>${st.on}</span><button data-h="on+">＋</button></div></div>
+      <div class="frow"><span class="t">พัตต์</span><div class="step"><button data-h="putt-">−</button><span>${st.putt}</span><button data-h="putt+">＋</button></div></div>
+      ${noPutt ? '<div class="formula" style="text-align:left;color:#e65100">ไม่ได้บันทึกพัตต์ เลยตั้งไว้ 2 · ชิพลงให้กด − จนเหลือ 0</div>' : ''}
+      <div class="grid4 pen" style="margin:8px 0">${K.PEN.map(([k, ic, nm]) => `<button class="${st[k] ? 'on' : ''} ${k === 'bunker' ? 'sand' : ''}" data-h="pen" data-v="${k}">${ic} ${nm}${st[k] ? `<b>×${st[k]}</b>` : ''}</button>`).join('')}</div>
+      <div class="seg" style="margin:4px 0 10px">${[['l', '⬅ ซ้าย'], ['s', '⬆ ตรง'], ['r', 'ขวา ➡']].map(([v, t]) => `<button class="${v} ${st.tee === v ? 'on' : ''}" data-h="tee" data-v="${v}">${t}</button>`).join('')}</div>
+      <div class="hend-sc"><span class="badge ${cl}">${total} · ${lb}</span></div>
+      <div class="grid2" style="margin-top:12px"><button class="btn sec" data-h="later">ยังไม่จบ</button><button class="btn" data-h="ok">✅ บันทึก</button></div>`;
+  };
+  draw();
+  d.addEventListener('click', e => {
+    const b = e.target.closest('[data-h]'); if (!b) return; const h = b.dataset.h;
+    if (h === 'on+') st.on = Math.min(20, st.on + 1); else if (h === 'on-') st.on = Math.max(1, st.on - 1);
+    else if (h === 'putt+') st.putt = Math.min(9, st.putt + 1); else if (h === 'putt-') st.putt = Math.max(0, st.putt - 1);
+    else if (h === 'tee') st.tee = st.tee === b.dataset.v ? null : b.dataset.v;
+    else if (h === 'pen') { const k = b.dataset.v, was = st[k]; st[k] = (was + 1) % 4; if (PI && K.PEN.find(x => x[0] === k)?.[3]) st.on = Math.max(1, st.on + st[k] - was); }
+    else if (h === 'later') { d.remove(); return; }
+    else if (h === 'ok') { d.remove(); writeEntry(ME, i, { ...old, ...st }); toast(`บันทึกหลุม ${i + 1} แล้ว ✓`); if (UI.cur === i && i < K.nHoles(G) - 1) { UI.cur = i + 1; sendHole(UI.cur); } refresh(); return; }
+    draw();
+  });
+}
+// ตำแหน่งตอนบันทึกช็อต: ขอค่าใหม่ล่าสุด (แม่นสุด) ภายใน ~4 วิ แล้วรวมกับค่าที่อ่านได้ก่อนหน้า
+function preciseFix() {
+  return new Promise(res => {
+    if (!navigator.geolocation) return res(gps);
+    let done = false; const fin = () => { if (done) return; done = true; const L = fixes.filter(f => Date.now() - f.t < 8000); res(L.length ? fuse(L) : gps); };
+    navigator.geolocation.getCurrentPosition(p => { onFix(p); if (p.coords.accuracy <= 10) fin(); else setTimeout(fin, 1500); }, fin, { enableHighAccuracy: true, maximumAge: 0, timeout: 4000 });
+    setTimeout(fin, 4500);
+  });
 }
 function writeEntry(pid, i, e) { e.t = Date.now(); gw(`scores/${pid}/${hk(i)}`, e); if (pid === ME) sendHole(i); }
 function sendHole(i) { jset(DEV, 'golf2_cur_' + CODE, i); if (amWatch()) return; gw(`pos/${ME}`, { hole: i, t: Date.now() }); }
@@ -1150,6 +1228,7 @@ document.addEventListener('click', async e => {
     case 'claim': claim(v, false); return;
     case 'joinnew': claim(null, true); return;
     case 'tiles': cacheTiles(); return;
+    case 'hend': holeEndPrompt(i); return;
     case 'orank': { if (!pid) return; const cur = +K.ent(G, pid, i)?.or; gw(`scores/${pid}/${hk(i)}/or`, cur === +v ? null : +v); return; }
     case 'penin': { const on = !K.penIn(G); gw('meta/penIn', on); toast(on ? 'ลูกโทษนับรวมใน "ตีถึงออน" แล้ว · หลุมที่มีลูกโทษจะคิดสกอร์ใหม่' : 'ลูกโทษบวกแยกจาก "ตีถึงออน"'); render(); return; }
     case 'lzoom': if (liveMap) { liveMap.touched = Date.now(); liveMap.m.setZoom(liveMap.m.getZoom() + +v); } return;
