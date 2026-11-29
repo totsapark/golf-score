@@ -6,6 +6,9 @@ module.exports = async t => {
   const G = { meta: { code: 'T', amounts: [30, 20, 10] }, holes,
     players: { a: { name: 'A', hc: '18', joinedAt: 1 }, b: { name: 'B', hc: '0', joinedAt: 2 }, c: { name: 'C', hc: '', joinedAt: 3 } },
     scores: { a: { h0: { on: 2, putt: 2 } }, b: { h0: { on: 3, putt: 2, water: 1 } }, c: { h0: { on: 2, putt: 1 } } } };
+  const GW = { meta: { penIn: true }, holes, players: { a: { name: 'A' } }, scores: { a: { h0: { on: 3, putt: 2, water: 1 }, h1: { on: 2, putt: 2, ob: 1 } } } };
+  t.ok('watch style: strokes to green already include penalties', K.score(GW, 'a', 0) === 5 && K.gir(GW, 'a', 1) && K.onPlay(GW, GW.scores.a.h1) === 1);
+  t.ok('new gangs default to watch style, old gangs keep the old rule', K.penIn({ meta: { createdAt: Date.now() } }) && !K.penIn({ meta: { createdAt: Date.UTC(2026, 10, 14) } }) && !K.penIn({ meta: {} }));
   t.ok('score = on + putt + penalties', K.score(G, 'a', 0) === 4 && K.score(G, 'b', 0) === 6);
   t.ok('GIR when on <= par-2', K.gir(G, 'a', 0) && !K.gir(G, 'b', 0));
   t.ok('handicap 18 → one stroke per hole', K.hStrokes(G, 'a', 0) === 1 && K.net(G, 'a', 0) === 3);

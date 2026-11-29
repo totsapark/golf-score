@@ -1,5 +1,5 @@
 // วิเคราะห์ฟอร์มหลังจบรอบ — คำนวณล้วน ไม่แตะหน้าจอหรือฐานข้อมูล
-import { nHoles, par, ent, score, gir, penOf, players, dist, hk } from './golf.js';
+import { nHoles, par, ent, score, gir, penOf, onPlay, players, dist, hk } from './golf.js';
 
 // ค่าเฉลี่ยโดยประมาณของนักกอล์ฟสมัครเล่นแต่ละระดับ HCP (ต่อ 18 หลุม) ใช้เทียบ "ระดับ" ของแต่ละด้าน
 export const BENCH = {
@@ -31,7 +31,7 @@ export function breakdown(G, pid) {
   const o = { n: 0, over: 0, pen: 0, t2g: 0, putt: 0, fw: { n: 0, t2g: 0 }, miss: { n: 0, t2g: 0 }, g: 0, putts: 0, three: 0, scrN: 0, scrO: 0, fwN: 0, fwHit: 0 };
   for (let i = 0; i < nHoles(G); i++) {
     const sc = score(G, pid, i); if (sc == null) continue;
-    const e = ent(G, pid, i), p = par(G, i), pen = penOf(e), t2g = e.on - (p - 2), pu = e.putt - 2;
+    const e = ent(G, pid, i), p = par(G, i), pen = penOf(e), t2g = onPlay(G, e) - (p - 2), pu = e.putt - 2;
     o.n++; o.over += sc - p; o.pen += pen; o.t2g += t2g; o.putt += pu; o.putts += e.putt; if (e.putt >= 3) o.three++;
     if (gir(G, pid, i)) o.g++; else { o.scrN++; if (sc <= p) o.scrO++; }
     if (p >= 4 && e.tee) { o.fwN++; const b = e.tee === 's' ? o.fw : o.miss; b.n++; b.t2g += t2g + pen; if (e.tee === 's') o.fwHit++; }

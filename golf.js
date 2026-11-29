@@ -16,8 +16,14 @@ export function si(G, i) { return +(G.holes?.[hk(i)]?.si) || 0; }
 export function totalPar(G) { let t = 0; for (let i = 0; i < nHoles(G); i++) t += par(G, i); return t; }
 export function ent(G, pid, i) { return G.scores?.[pid]?.[hk(i)] || null; }
 export function penOf(e) { return e ? (e.lost || 0) + (e.water || 0) + (e.ob || 0) : 0; }
-export function score(G, pid, i) { const e = ent(G, pid, i); return e && e.on != null && e.putt != null ? e.on + e.putt + penOf(e) : null; }
-export function gir(G, pid, i) { const e = ent(G, pid, i); return !!(e && e.on != null && e.on + penOf(e) <= par(G, i) - 2); }
+// ลูกโทษ: แบบนาฬิกากอล์ฟ = "ตีถึงออน" นับรวมลูกโทษไว้แล้ว (แก๊งตั้งแต่ 29 พ.ย. 2569 เป็นต้นไป)
+// แก๊งเก่า: ลูกโทษบวกเพิ่มแยกจากออน · คนสร้างแก๊งสลับได้ (meta.penIn)
+const PEN_IN_FROM = Date.UTC(2026, 10, 28, 17, 0); // 29 พ.ย. 2569 00:00 เวลาไทย
+export function penIn(G) { const v = G.meta?.penIn; return v != null ? !!v : (+G.meta?.createdAt || 0) >= PEN_IN_FROM; }
+export function onTotal(G, e) { return e.on + (penIn(G) ? 0 : penOf(e)); }      // ตีถึงออน รวมลูกโทษ
+export function onPlay(G, e) { return onTotal(G, e) - penOf(e); }                // ตีถึงออน ไม่รวมลูกโทษ
+export function score(G, pid, i) { const e = ent(G, pid, i); return e && e.on != null && e.putt != null ? onTotal(G, e) + e.putt : null; }
+export function gir(G, pid, i) { const e = ent(G, pid, i); return !!(e && e.on != null && onTotal(G, e) <= par(G, i) - 2); }
 export function hasHC(G) { return players(G).some(p => +p.hc); }
 function hcOrder(G) { const a = []; for (let i = 0; i < nHoles(G); i++) a.push(i); return a.sort((x, y) => (si(G, x) || 99) - (si(G, y) || 99) || x - y); }
 export function hStrokes(G, pid, i) {

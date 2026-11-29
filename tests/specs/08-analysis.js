@@ -41,7 +41,7 @@ module.exports = async t => {
   await open(t, H); const code = await createGang(H, { money: false });
   await H.evaluate(({ code, sc, PARS, gh, shots }) => {
     const db = JSON.parse(localStorage.getItem('golf_mockdb')), g = db.games[code], me = Object.keys(g.players)[0];
-    PARS.forEach((p, i) => { g.holes['h' + i] = { par: p, si: i + 1 }; });
+    PARS.forEach((p, i) => { g.holes['h' + i] = { par: p, si: i + 1 }; }); g.meta.penIn = false; // ข้อมูลชุดนี้: ลูกโทษแยกจากออน
     g.players.pB = { name: 'เบิร์ด', hc: '', uid: '', color: '#1565c0', joinedAt: Date.now() + 1 };
     g.scores = { [me]: sc, pB: sc }; g.shots = { [me]: shots };
     db.geos = { [code]: { holes: gh, features: [], t: Date.now() } };

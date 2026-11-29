@@ -12,6 +12,16 @@ module.exports = async t => {
   t.ok('meta.money is false', g.meta.money === false);
   t.ok('no draws', !g.draws, g.draws);
   t.ok('no money column', !(await H.$$eval('table th', ths => ths.some(x => x.textContent === 'เสีย'))));
+  // ลูกโทษแบบนาฬิกา: กด OB → ช่องตีถึงออน +1 เอง, กดจนหาย → ลบคืน
+  const onVal = () => H.$eval('[data-f=on]', b => +b.parentElement.querySelector('span').textContent);
+  const before = await onVal();
+  await H.tap('[data-act=pen][data-v=ob]'); await H.waitForTimeout(150);
+  t.ok('penalty adds a stroke to "strokes to green"', (await onVal()) === before + 1);
+  t.ok('formula shows score = on (incl. penalty) + putts', /รวมโทษ/.test(await H.$eval('.formula', e => e.innerText)));
+  for (let k = 0; k < 3; k++) { await H.tap('[data-act=pen][data-v=ob]'); await H.waitForTimeout(120); }
+  t.ok('clearing the penalty takes the stroke back', (await onVal()) === before);
+  await H.tap('[data-act=pen][data-v=bunker]'); await H.waitForTimeout(120);
+  t.ok('bunker adds no stroke', (await onVal()) === before);
   t.ok('no page errors', !P.errs.length, P.errs);
   await P.ctx.close();
 };

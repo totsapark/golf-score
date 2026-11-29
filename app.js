@@ -7,7 +7,7 @@ import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
 import { createMap, createReplay, satLayer, nativeZoom, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.22.0';
+const APPVER = '2.23.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -479,7 +479,7 @@ async function doCreate() {
   let code; for (let k = 0; k < 5; k++) { code = newCode(); if (!(await ST.get('games/' + code + '/meta'))) break; }
   const holes = +seg('c_holes'), cid = UI.pendGeo?.d?.cid || (course ? slug(course) : ''), lib = UI.pendGeo?.d?.lib || (cid ? UI.courses?.[cid] || UI.courses?.[slug(course)] : null);
   const meta = { code, course, cid, date: v('c_date') || today(), tee: document.querySelector('#c_tee .on')?.dataset.tee || lib?.tee || '', holes, cr: lib?.cr || '', slope: lib?.slope || '',
-    pinHash: await sha(code + ':' + pin), amounts: [+v('c_a1') || 0, +v('c_a2') || 0, +v('c_a3') || 0], moneyBy: seg('c_by'), tieRule: seg('c_tie'), moneyMode: seg('c_mode'), money: document.getElementById('c_money').classList.contains('on'), host: UID, lunch: '', createdAt: Date.now() };
+    pinHash: await sha(code + ':' + pin), amounts: [+v('c_a1') || 0, +v('c_a2') || 0, +v('c_a3') || 0], moneyBy: seg('c_by'), tieRule: seg('c_tie'), moneyMode: seg('c_mode'), money: document.getElementById('c_money').classList.contains('on'), host: UID, lunch: '', createdAt: Date.now(), penIn: true };
   const pid = 'p' + Date.now().toString(36); meta.hostPid = pid;
   const game = { meta, players: { [pid]: { name, hc: v('c_hc'), uid: UID, color: COLORS[0], joinedAt: Date.now(), host: true, ...(seg('c_role') === 'watch' ? { role: 'watch', lunch: seg('c_lunch') === '1', hc: '' } : {}) } }, holes: {} };
   const pg = UI.pendGeo?.d, P = pg ? parsOf(pg) : { pars: lib?.pars || {}, si: lib?.si || {}, n: Object.keys(lib?.pars || {}).length };
@@ -577,13 +577,13 @@ function rHole() {
   ${isHost() && (PL.length > 1 || (W && PL.length)) ? `<div class="card" style="padding:8px 12px"><label class="lb" style="margin-top:0">จดให้ (เฉพาะคนสร้างแก๊ง)</label><div class="chips" style="padding:0">${PL.map(q => `<button style="width:auto;padding:0 12px;border-radius:16px" class="${q.id === pid ? 'cur' : ''}" data-act="editfor" data-v="${q.id}">${esc(q.name)}</button>`).join('')}</div></div>` : ''}
   ${p ? `  <div class="pcard ${sc != null ? 'ok' : ''}"><div class="ptop"><span class="n">${esc(p.name)}${pid === ME ? '' : ' <span class="muted">(จดแทน)</span>'}${st ? ` <span class="muted">+${st} แต้ม</span>` : ''}</span>
       <span>${sc != null ? `<span class="badge ${cl}">${sc} · ${lb}</span>` : ''}${K.gir(G, pid, i) ? '<span class="badge b-gir">GIR</span>' : ''}</span></div>
-    <div class="frow"><span class="t">ตีถึงออน</span>${stepper('on', e.on)}</div>
+    <div class="frow"><span class="t">ตีถึงออน${K.penIn(G) ? '<small>รวมลูกโทษแล้ว</small>' : ''}</span>${stepper('on', e.on)}</div>
     <div class="frow"><span class="t">พัตต์</span>${stepper('putt', e.putt)}</div>
     ${OLY.on && e.putt === 1 ? `<div class="frow"><span class="t">🥇 ระยะพัตต์</span><div class="pdin"><input type="number" inputmode="numeric" min="1" data-pd="${pid}" value="${esc(e.pd ?? '')}" placeholder="?"><span class="muted">ฟุต</span></div></div>` : OLY.on && e.putt === 0 ? '<div class="formula">🥇 ชิพลง = ไกลสุดในหลุมนี้ (Olympic)</div>' : ''}
     <div class="frow"><span class="t">Tee-off</span><div class="seg">
       <button class="l ${e.tee === 'l' ? 'on' : ''}" data-act="tee" data-v="l">⬅ ซ้าย</button><button class="${e.tee === 's' ? 'on' : ''}" data-act="tee" data-v="s">⬆ ตรง</button><button class="r ${e.tee === 'r' ? 'on' : ''}" data-act="tee" data-v="r">ขวา ➡</button></div></div>
     <div class="grid4 pen">${K.PEN.map(([k, ic, nm, pt]) => `<button class="${e[k] ? 'on' : ''} ${pt ? '' : 'sand'}" data-act="pen" data-v="${k}">${ic} ${nm}${e[k] ? `<b>×${e[k]}</b>` : ''}</button>`).join('')}</div>
-    ${sc != null ? `<div class="formula">สกอร์ ${sc} = ออน ${e.on} + พัตต์ ${e.putt}${pn ? ` + โทษ ${pn}` : ''}${st ? ` · Net ${sc - st}` : ''}</div>` : ''}</div>
+    ${sc != null ? `<div class="formula">สกอร์ ${sc} = ออน ${e.on}${K.penIn(G) ? (pn ? ` <span>(รวมโทษ</span> ${pn})` : '') : ''} + พัตต์ ${e.putt}${!K.penIn(G) && pn ? ` + โทษ ${pn}` : ''}${st ? ` · Net ${sc - st}` : ''}</div>` : ''}</div>
   ${!PREF.shots ? '' : `<div class="card"><div class="ptop"><h2 style="margin:0">🏌️ ช็อตหลุมนี้</h2><span class="muted">${pid === ME ? '' : 'ของ ' + esc(p.name)}</span></div>
     ${shotList(pid, i)}
     <button class="btn full big-btn" data-act="shot">📍 ตีแล้ว · บันทึกช็อต</button>
@@ -1017,6 +1017,7 @@ function rGang() {
     <label class="lb">Tee (สีแท่นที)</label>${teePick(m.tee, v => `${dis} data-act="setmeta" data-k="tee" data-v="${v}"`)}
     <div class="grid2"><div><label class="lb">Course Rating</label>${inp('cr', m.cr, 'เช่น 72.3', 'number', 'decimal')}</div><div><label class="lb">Slope</label>${inp('slope', m.slope, 'เช่น 128', 'number', 'numeric')}</div></div>
     <label class="lb">จำนวนหลุม</label><div class="seg">${[9, 18].map(v => `<button ${dis} data-act="setmeta" data-k="holes" data-v="${v}" class="${+m.holes === v ? 'on' : ''}">${v} หลุม</button>`).join('')}</div>
+    <div class="trow" style="margin-top:8px"><span style="flex:1"><b>ลูกโทษนับรวมใน "ตีถึงออน"</b><br><span class="muted" style="font-size:12px">แบบนาฬิกากอล์ฟ: สกอร์ = ออน + พัตต์</span></span><button ${dis} class="sw ${K.penIn(G) ? 'on' : ''}" data-act="penin"></button></div>
     </div>
   ${sideCard(host, dis, inp)}
   <div class="card"><h2>📱 ตั้งค่าเครื่องนี้</h2><p class="muted" style="margin:-8px 0 10px">ตั้งแยกแต่ละคน ไม่กระทบเครื่องอื่น</p>
@@ -1137,6 +1138,7 @@ document.addEventListener('click', async e => {
     case 'claim': claim(v, false); return;
     case 'joinnew': claim(null, true); return;
     case 'tiles': cacheTiles(); return;
+    case 'penin': { const on = !K.penIn(G); gw('meta/penIn', on); toast(on ? 'ลูกโทษนับรวมใน "ตีถึงออน" แล้ว · หลุมที่มีลูกโทษจะคิดสกอร์ใหม่' : 'ลูกโทษบวกแยกจาก "ตีถึงออน"'); render(); return; }
     case 'lzoom': if (liveMap) { liveMap.touched = Date.now(); liveMap.m.setZoom(liveMap.m.getZoom() + +v); } return;
     case 'lfull': UI.liveFull = !UI.liveFull; document.body.classList.toggle('noscroll', UI.liveFull); render(); if (UI.liveFull) scrollTo(0, 0); return;
     case 'olyon': { const o = { ...(G.meta.oly || {}) }; o.on = !o.on; if (o.on && !o.rate) o.rate = 10; if (o.on && !o.mul) o.mul = 2; gw('meta/oly', o); render(); return; }
@@ -1167,7 +1169,10 @@ document.addEventListener('click', async e => {
       else { const min = f === 'on' ? 1 : 0; e0[f] = e0[f] <= min ? null : e0[f] - 1; }
       writeEntry(pid, i, e0); return; }
     case 'tee': { const e0 = { on: null, putt: null, lost: 0, water: 0, ob: 0, bunker: 0, ...(K.ent(G, pid, i) || {}) }; e0.tee = e0.tee === v ? null : v; writeEntry(pid, i, e0); return; }
-    case 'pen': { const e0 = { on: null, putt: null, tee: null, lost: 0, water: 0, ob: 0, bunker: 0, ...(K.ent(G, pid, i) || {}) }; e0[v] = ((e0[v] || 0) + 1) % 4; writeEntry(pid, i, e0); return; }
+    case 'pen': { const e0 = { on: null, putt: null, tee: null, lost: 0, water: 0, ob: 0, bunker: 0, ...(K.ent(G, pid, i) || {}) }, was = e0[v] || 0; e0[v] = (was + 1) % 4;
+      // แบบนาฬิกา: ลูกโทษที่เสียสโตรก (ไม่ใช่บังเกอร์) บวก/ลบในช่อง "ตีถึงออน" ให้เอง
+      if (K.penIn(G) && K.PEN.find(x => x[0] === v)?.[3]) { const d = e0[v] - was; e0.on = Math.max(1, (e0.on ?? Math.max(1, K.par(G, i) - 2)) + d); }
+      writeEntry(pid, i, e0); return; }
     case 'sortBy': UI.sortBy = v; render(); return;
     case 'anap': UI.anaP = v; render(); return;
     case 'trendp': UI.trendP = v; render(); return;
