@@ -42,11 +42,11 @@ module.exports = async t => {
   await H.tap('[data-tab=gang]'); await H.fill('[data-meta=lunch]', '1000'); await H.press('[data-meta=lunch]', 'Tab'); await H.waitForTimeout(300);
   t.ok('gang tab lists spectators', (await H.$eval('#app', e => e.innerText)).includes('ผู้ชม (2)'));
   await H.tap('[data-tab=sum]'); await H.waitForTimeout(400);
-  const money = await H.$eval('.card:has(h2:text("ค่ากับข้าว"))', e => e.innerText);
+  const money = await H.$eval('.card:has(h2:text("สรุปจ่ายสุทธิ"))', e => e.innerText);
   t.ok('lunch split includes the spectator', /317/.test(money) && money.includes('พลอย'), money);
   await H.tap('[data-tab=gang]'); await H.tap(`[data-act=lunchw][data-v=${wid}]`); await H.waitForTimeout(200);
   await H.tap('[data-tab=sum]'); await H.waitForTimeout(300);
-  t.ok('spectator out of lunch → split over players only (475)', /475/.test(await H.$eval('.card:has(h2:text("ค่ากับข้าว"))', e => e.innerText)));
+  t.ok('spectator out of lunch → split over players only (475)', /475/.test(await H.$eval('.card:has(h2:text("สรุปจ่ายสุทธิ"))', e => e.innerText)));
   await H.tap('[data-tab=gang]'); await H.tap(`[data-act=setrole][data-v=${wid}]`); await H.waitForTimeout(300);
   g = (await mockdb(H)).games[code];
   t.ok('host can turn a spectator into a player', !g.players[wid].role, g.players[wid]);

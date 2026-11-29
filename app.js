@@ -2,11 +2,12 @@ import { FIREBASE_CONFIG } from './config.js';
 import { makeStore } from './store.js';
 import * as K from './golf.js';
 import * as A from './analysis.js';
+import * as S from './sidegames.js';
 import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
 import { createMap, createReplay, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.19.0';
+const APPVER = '2.20.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -535,6 +536,21 @@ async function claim(pid, isNew, watch, lunch = true) {
   UI.tab = w ? 'live' : 'hole'; setId(CODE, { pid }); jset(DEV, 'golf2_tab', UI.tab); route();
 }
 
+/* ---------- เกมเสริม: Olympic / Best one-two (แสดงผลรายหลุม) ---------- */
+const PN = id => esc(G.players[id]?.name || '?');
+function olyHoleNote(i) {
+  const h = S.olyHole(G, i); if (!h.length) return '';
+  return `<div class="note oly">🥇 <b>Olympic</b> ${h.map(x => `<span class="olyp">${PN(x.id)} <b>${x.pts}</b>${x.bird ? ' 🐦×' + S.olyCfg(G).mul : ''} <span class="muted">(${x.chip ? 'ชิพลง' : x.pd ? x.pd + ' ฟุต' : '?'})</span></span>`).join(' · ')}
+    ${h.some(x => x.missing) ? '<br><span class="warn">⚠️ ใส่ระยะพัตต์ให้ครบ เพื่อเรียงว่าใครไกลกว่า</span>' : ''}</div>`;
+}
+const TEAM = { a: '🔵', b: '🔴' };
+function bestHoleNote(i) {
+  const ms = S.validMatches(G), c = S.bestCfg(G); if (!ms.length) return '';
+  const r = ms.map((m, k) => { const parts = [['one', 1, 'Best one', c.one], ['two', 2, 'Best two', c.two]].filter(([, kk, , amt]) => amt > 0 && (kk === 1 || (m.a.length >= 2 && m.b.length >= 2))).map(([, kk, lab]) => {
+      const h = S.bestHole(G, m, i, kk); return `${lab}: ${!h ? '<span class="muted">รอ</span>' : h.w === 't' ? 'เสมอ' : `${TEAM[h.w]} ชนะ`} ${h ? `<span class="muted">(${h.sa}–${h.sb})</span>` : ''}`; });
+    return parts.length ? `${ms.length > 1 ? `<b>คู่ ${k + 1}</b> ` : ''}${parts.join(' · ')}` : ''; }).filter(Boolean);
+  return r.length ? `<div class="note best">🤝 ${r.join('<br>')}</div>` : '';
+}
 /* ---------- game: hole (จดสกอร์ตัวเอง) ---------- */
 const isHost = () => !!G.players?.[ME]?.host || G.meta.host === UID;
 const amWatch = () => !!G && K.isWatcher(G, ME);
@@ -543,7 +559,7 @@ function editPid() { const PL = K.players(G); if (UI.editPid && PL.some(q => q.i
 function stepper(f, v) { return `<div class="step"><button data-act="dec" data-f="${f}">−</button><span>${v == null ? '–' : v}</span><button data-act="inc" data-f="${f}">＋</button></div>`; }
 function rHole() {
   const i = UI.cur, N = K.nHoles(G), pid = editPid(), p = pid ? G.players[pid] : null, e = K.ent(G, pid, i) || {}, W = amWatch();
-  const sc = K.score(G, pid, i), [lb, cl] = K.label(sc, K.par(G, i)), st = K.hStrokes(G, pid, i), pn = K.penOf(e), PL = K.players(G);
+  const sc = K.score(G, pid, i), [lb, cl] = K.label(sc, K.par(G, i)), st = K.hStrokes(G, pid, i), pn = K.penOf(e), PL = K.players(G), OLY = S.olyCfg(G), BST = S.bestCfg(G);
   let chips = ''; for (let k = 0; k < N; k++) chips += `<button data-act="jump" data-v="${k}" class="${k === i ? 'cur' : K.holeDone(G, k) ? 'all done' : K.score(G, pid, k) != null ? 'done' : ''}">${k + 1}</button>`;
   const mo = K.holeMoney(G, i), ord = K.holeOrder(G, i), MON = K.moneyOn(G);
   const rows = PL.map(q => ({ q, s: K.score(G, q.id, i), m: K.metric(G, q.id, i) })).sort((a, b) => (a.m ?? 1e9) - (b.m ?? 1e9)).map(x => {
@@ -561,6 +577,7 @@ function rHole() {
       <span>${sc != null ? `<span class="badge ${cl}">${sc} · ${lb}</span>` : ''}${K.gir(G, pid, i) ? '<span class="badge b-gir">GIR</span>' : ''}</span></div>
     <div class="frow"><span class="t">ตีถึงออน</span>${stepper('on', e.on)}</div>
     <div class="frow"><span class="t">พัตต์</span>${stepper('putt', e.putt)}</div>
+    ${OLY.on && e.putt === 1 ? `<div class="frow"><span class="t">🥇 ระยะพัตต์</span><div class="pdin"><input type="number" inputmode="numeric" min="1" data-pd="${pid}" value="${esc(e.pd ?? '')}" placeholder="?"><span class="muted">ฟุต</span></div></div>` : OLY.on && e.putt === 0 ? '<div class="formula">🥇 ชิพลง = ไกลสุดในหลุมนี้ (Olympic)</div>' : ''}
     <div class="frow"><span class="t">Tee-off</span><div class="seg">
       <button class="l ${e.tee === 'l' ? 'on' : ''}" data-act="tee" data-v="l">⬅ ซ้าย</button><button class="${e.tee === 's' ? 'on' : ''}" data-act="tee" data-v="s">⬆ ตรง</button><button class="r ${e.tee === 'r' ? 'on' : ''}" data-act="tee" data-v="r">ขวา ➡</button></div></div>
     <div class="grid4 pen">${K.PEN.map(([k, ic, nm, pt]) => `<button class="${e[k] ? 'on' : ''} ${pt ? '' : 'sand'}" data-act="pen" data-v="${k}">${ic} ${nm}${e[k] ? `<b>×${e[k]}</b>` : ''}</button>`).join('')}</div>
@@ -572,7 +589,8 @@ function rHole() {
     <button class="chip-l ${G.players[ME].lunch !== false ? 'on' : ''}" style="margin-top:10px;padding:9px 14px;font-size:14px" data-act="lunchw" data-v="${ME}">${G.players[ME].lunch !== false ? '🍛 ร่วมหารค่าข้าว · แตะเพื่อยกเลิก' : '🙅 ไม่ร่วมค่าข้าว · แตะเพื่อร่วม'}</button></div>` : ''}
   <div class="card"><h2>👥 หลุมนี้ของแก๊ง ${MON && K.hasHC(G) ? `<span class="muted">(เงินคิดด้วย ${G.meta.moneyBy === 'net' ? 'Net' : 'Gross'})</span>` : ''}</h2>
     <table><tr><th>#</th><th class="l">ผู้เล่น</th><th>Gross</th>${K.hasHC(G) ? '<th>Net</th>' : ''}${MON ? '<th>เสีย</th>' : ''}</tr>${rows}</table>
-    ${!MON ? '' : mo.picks ? `<div class="note">${mo.hits.map((h, k) => `${hitLabel(h, k, mo.mode)} → <b>${h.who.map(id => esc(G.players[id]?.name)).join(', ')}</b> ${h.amount} <span>บาท</span>`).join('<br>')}</div>` : ''}</div>
+    ${!MON ? '' : mo.picks ? `<div class="note">${mo.hits.map((h, k) => `${hitLabel(h, k, mo.mode)} → <b>${h.who.map(id => esc(G.players[id]?.name)).join(', ')}</b> ${h.amount} <span>บาท</span>`).join('<br>')}</div>` : ''}
+    ${OLY.on ? olyHoleNote(i) : ''}${BST.on ? bestHoleNote(i) : ''}</div>
   ${i < N - 1 ? `<button class="btn full big-btn" data-act="next">ไปหลุม ${i + 2} ▶</button>` : `<button class="btn full big-btn" data-act="tab" data-v="sum">ดูสรุปผล 🏁</button>`}`;
 }
 function shotsOf(pid, i) { return Object.entries(G.shots?.[pid]?.[hk(i)] || {}).map(([k, v]) => ({ k, ...v })).sort((a, b) => a.t - b.t); }
@@ -794,6 +812,42 @@ function trendCard() {
   return `<div class="card"><h2>📆 แนวโน้มหลายรอบ</h2>${chips}<div class="muted" style="font-size:12px">${T.length} <span>รอบ</span> · <span>เทียบรอบแรกกับรอบล่าสุด</span></div>
     ${spark('สกอร์เทียบ Par (ต่อ 18 หลุม)', 'toPar', v => K.fd(Math.round(v * 10) / 10), true, v => String(Math.round(v * 10) / 10))}${spark('พัตต์/หลุม', 'putts', v => v.toFixed(2), true)}${spark('GIR', 'gir', v => Math.round(v) + '%', false)}</div>`;
 }
+/* ---------- สรุปเกมเสริม + เงินสุทธิ ---------- */
+const SETTLE = [['direct', '💸 จ่ายกันเอง'], ['pot', '💰 เข้ากองกลาง']];
+const baht = v => { v = Math.round(v); return v > 0 ? `<b class="tg">+${v}</b>` : v < 0 ? `<b class="tb">${v}</b>` : '<span class="muted">0</span>'; };
+function olyCard(T) {
+  const O = T.oly; if (!O.cfg.on) return '';
+  const rows = K.players(G).map(p => ({ p, pts: O.pts[p.id], n1: O.ones[p.id], b: O.birds[p.id], v: O.net[p.id] })).sort((a, b) => b.pts - a.pts)
+    .map(x => `<tr><td class="l"><b>${esc(x.p.name)}</b></td><td>${x.n1 || '·'}</td><td>${x.b || '·'}</td><td><b>${x.pts}</b></td><td>${baht(x.v)}</td></tr>`).join('');
+  return `<div class="card"><h2>🥇 Olympic</h2><p class="muted" style="margin:-4px 0 6px;font-size:12px">${O.cfg.rate} <span>บาท/แต้ม</span> · <span>เบอร์ดี้</span> ×${O.cfg.mul} · ${O.cfg.settle === 'pot' ? '💰 เข้ากองกลาง' : '💸 จ่ายกันเอง'}</p>
+    ${O.missing ? '<div class="note"><span class="warn">⚠️ มีหลุมที่ยังไม่ได้ใส่ระยะพัตต์ แต้มของหลุมนั้นยังเป็นค่าประมาณ</span></div>' : ''}
+    <div class="scroll"><table><tr><th class="l">ผู้เล่น</th><th>1 พัตต์</th><th>🐦</th><th>แต้ม</th><th>เงิน</th></tr>${rows}</table></div></div>`;
+}
+function bestCard(T) {
+  const B = T.best; if (!B.cfg.on) return '';
+  if (!B.matches.length) return '<div class="card"><h2>🤝 Best one / Best two</h2><p class="muted">ยังไม่ได้แบ่งทีม · ตั้งได้ในแท็บแก๊ง</p></div>';
+  const nmz = ids => ids.map(PN).join(', ');
+  const blocks = B.matches.map((m, k) => {
+    const line = (lab, r) => !r.on ? '' : `<div class="bkrow"><span><b>${lab}</b> <span class="muted">${r.a}–${r.b}${r.t ? ' · <span>เสมอ</span> ' + r.t : ''}</span></span><span>${!r.diff ? '<span class="muted">เสมอ</span>' : `${TEAM[r.diff > 0 ? 'a' : 'b']} <span>ชนะ</span> ${Math.abs(r.diff)} <span>หลุม</span> × ${r.amt}`}</span></div>`;
+    return `<div class="match"><div><b>${B.matches.length > 1 ? `คู่ที่ ${k + 1}: ` : ''}</b>🔵 ${nmz(m.a)} <span class="muted">vs</span> 🔴 ${nmz(m.b)}</div>${line('Best one', m.one)}${line('Best two', m.two)}
+      <div class="chips" style="padding:6px 0 0">${[...m.a, ...m.b].map(id => `<span class="pchip">${PN(id)} ${baht(m.net[id])}</span>`).join('')}</div></div>`;
+  }).join('');
+  return `<div class="card"><h2>🤝 Best one / Best two</h2><p class="muted" style="margin:-4px 0 6px;font-size:12px">${B.cfg.by === 'net' ? 'Net' : 'Gross'} · <span>บาท/หลุม/คน</span> · ${B.cfg.settle === 'pot' ? '💰 เข้ากองกลาง' : '💸 จ่ายกันเอง'}</p>${blocks}</div>`;
+}
+function netCard(T) {
+  const MON = K.moneyOn(G), O = T.oly.cfg, B = T.best.cfg;
+  if (!MON && !O.on && !B.on && !T.bill) return '';
+  const eff = (v, c) => c.settle === 'pot' ? Math.min(0, v) : v;   // ผลต่อกระเป๋า: เข้ากองกลาง = เสียอย่างเดียว
+  const fin = v => v > 0 ? `<b class="tb"><span>จ่าย</span> ${v}</b>` : v < 0 ? `<b class="tg"><span>รับ</span> ${-v}</b>` : '<span class="muted">0</span>';
+  const rows = K.players(G).map(p => { const r = T.per[p.id];
+    return `<tr><td class="l"><b>${esc(p.name)}</b></td>${MON ? `<td>${baht(-r.kin)}</td>` : ''}${O.on ? `<td>${baht(eff(r.oly, O))}</td>` : ''}${B.on ? `<td>${baht(eff(r.best, B))}</td>` : ''}${T.extra ? `<td>${baht(-r.lunch)}</td>` : ''}<td>${fin(r.total)}</td></tr>`; }).join('')
+    + T.watchers.filter(w => T.extra).map(w => `<tr><td class="l"><b>${esc(w.name)}</b> <span class="muted">👀</span></td>${MON ? '<td>–</td>' : ''}${O.on ? '<td>–</td>' : ''}${B.on ? '<td>–</td>' : ''}<td>${baht(-w.lunch)}</td><td>${fin(w.total)}</td></tr>`).join('');
+  return `<div class="card"><h2>💵 สรุปจ่ายสุทธิ</h2>
+    <div class="big"><span>กองกลาง</span> ${T.pot} <span>บาท</span></div>
+    ${T.bill ? `<div class="note">ค่ากับข้าว ${T.bill} บาท → ${T.extra ? `กองกลางไม่พอ หาร ${T.heads} คน เพิ่มคนละ <b>${T.extra} บาท</b>` : T.left ? `กองกลางเหลือ <b>${T.left} บาท</b>` : 'พอดี 👍'}</div>` : ''}
+    <div class="scroll"><table><tr><th class="l">ชื่อ</th>${MON ? '<th>กินตัง</th>' : ''}${O.on ? '<th>Olympic</th>' : ''}${B.on ? '<th>Best</th>' : ''}${T.extra ? '<th>ค่าข้าว</th>' : ''}<th>สุทธิ</th></tr>${rows}</table></div>
+    <p class="muted" style="font-size:12px;margin:6px 0 0">+ ได้ · − เสีย · ทุกคนจ่าย/รับกับคนถือเงินกองกลาง (คนจ่ายค่าข้าว) ยอดเดียวจบ</p></div>`;
+}
 function rSum() {
   const hc = K.hasHC(G), list = board().map(x => ({ ...x, m: K.more(G, x.p.id) })), played = list.filter(x => x.s.n), N = K.nHoles(G), two = N == 18;
   let pot = 0; list.forEach(x => pot += x.s.money);
@@ -811,9 +865,8 @@ function rSum() {
   const shortT = played.map(x => { const s = x.s, m = x.m; return `<tr>${nm(x)}<td>${K.av(s.putts, s.n, 2)}</td><td>${K.av(m.gPutt, s.g, 2)}</td><td>${m.one}</td><td>${m.three}</td><td>${m.chip}</td><td>${K.pc(m.scrO, m.scrN)}</td><td>${K.pc(m.bbO, m.bbN)}</td></tr>`; }).join('');
   const penT = list.map(x => { const m = x.m; return `<tr>${nm(x)}<td>${m.lost || '·'}</td><td>${m.water || '·'}</td><td>${m.ob || '·'}</td><td class="pay">${m.pen ? '+' + m.pen : '·'}</td><td>${m.bunker || '·'}</td><td>${m.sandN ? K.pc(m.sandO, m.sandN) : '-'}</td></tr>`; }).join('');
   const teeT = list.map(x => { const s = x.s, f = x.m.fw, miss = f.n - f.hit; return `<tr>${nm(x)}<td>${s.l}</td><td><b>${s.st}</b></td><td>${s.r}</td><td>${K.pc(f.hit, f.n)}</td><td>${f.hit ? K.fd(f.hitD / f.hit) : '-'}</td><td>${miss ? K.fd(f.missD / miss) : '-'}</td></tr>`; }).join('');
-  const bill = +G.meta.lunch || 0, n = K.lunchHeads(G), extra = bill > pot && n ? Math.ceil((bill - pot) / n) : 0, left = pot > bill && bill ? pot - bill : 0;
-  const moneyT = list.map(x => `<tr>${nm(x)}<td>${x.m.hits}</td><td class="pay">${x.s.money} ฿</td>${bill ? `<td><b>${x.s.money + extra} ฿</b></td>` : ''}</tr>`).join('')
-    + (bill ? K.watchers(G).filter(w => w.lunch !== false).map(w => `<tr><td class="l"><b>${esc(w.name)}</b> <span class="muted">👀</span></td><td>–</td><td>–</td><td><b>${extra} ฿</b></td></tr>`).join('') : '');
+  const T = S.settlement(G);
+  const moneyT = list.map(x => `<tr>${nm(x)}<td>${x.m.hits}</td><td class="pay">${x.s.money} ฿</td></tr>`).join('');
   const cl = clubStats(), u = PREF.unit === 'y' ? 1.09361 : 1, un = PREF.unit === 'y' ? 'หลา' : 'ม.';
   cl.sort((a, b) => CLUB_ORDER.indexOf(a.c) - CLUB_ORDER.indexOf(b.c));
   $app.innerHTML = `
@@ -823,9 +876,9 @@ function rSum() {
     </div>
   ${coachCard(list)}${raceCard()}
   ${aw ? `<div class="card"><h2>🏅 รางวัลประจำรอบ</h2>${aw}</div>` : ''}
-  ${!K.moneyOn(G) ? (bill ? `<div class="card"><h2>🍛 ค่ากับข้าว</h2><div class="note">ค่ากับข้าว ${bill} บาท หาร ${n} คน → คนละ <b>${Math.ceil(bill / n)} บาท</b></div></div>` : '') : `<div class="card"><h2>💰 เงิน & ค่ากับข้าว</h2><div class="big">กองกลาง ${pot} บาท</div>
-    ${bill ? `<div class="note">ค่ากับข้าว ${bill} บาท → ${extra ? `กองกลางไม่พอ ทุกคนจ่ายเพิ่มคนละ <b>${extra} บาท</b>` : left ? `กองกลางเหลือ <b>${left} บาท</b>` : 'พอดี 👍'}</div>` : ''}
-    <div class="scroll"><table><tr><th class="l">ผู้เล่น</th><th>เสียเงิน<br>(หลุม)</th><th>เข้ากอง</th>${bill ? '<th>รวมจ่าย<br>ค่าข้าว</th>' : ''}</tr>${moneyT}</table></div></div>`}
+  ${K.moneyOn(G) ? `<div class="card"><h2>💰 กินตัง</h2><div class="big"><span>เข้ากองกลาง</span> ${pot} <span>บาท</span></div>
+    <div class="scroll"><table><tr><th class="l">ผู้เล่น</th><th>เสียเงิน<br>(หลุม)</th><th>เข้ากอง</th></tr>${moneyT}</table></div></div>` : ''}
+  ${olyCard(T)}${bestCard(T)}${netCard(T)}
   ${bars ? `<div class="card"><h2>📈 การกระจายสกอร์</h2><div class="legend">${legend}</div>${bars}</div>` : ''}
   ${parT ? `<div class="card"><h2>⛳ สกอร์เฉลี่ยตาม Par${two ? ' / หน้า-หลัง' : ''}</h2><div class="scroll"><table><tr><th class="l">ผู้เล่น</th><th>Par 3</th><th>Par 4</th><th>Par 5</th>${two ? '<th>OUT</th><th>IN</th>' : ''}<th>ดีสุด</th><th>แย่สุด</th></tr>${parT}</table></div></div>` : ''}
   ${shortT ? `<div class="card"><h2>🎯 พัตต์ & ลูกสั้น</h2><div class="scroll"><table><tr><th class="l">ผู้เล่น</th><th>พัตต์<br>/หลุม</th><th>พัตต์<br>/GIR</th><th>1 พัตต์</th><th>3 พัตต์+</th><th>ชิปลง</th><th>Scram-<br>bling</th><th>Bounce<br>back</th></tr>${shortT}</table></div></div>` : ''}
@@ -847,10 +900,18 @@ function sumTextTh() {
   let t = `⛳ ${G.meta.course || 'รอบกอล์ฟ'} · ${thDate(G.meta.date)}\n`;
   L.forEach((x, k) => { const s = x.s; t += `${k + 1}. ${x.p.name}: ${s.gross} (${K.fd(s.gross - s.par)})${hc ? ` Net ${s.net}` : ''} | พัตต์ ${s.putts} | GIR ${s.g}/${s.n}${K.moneyOn(G) ? ` | เสีย ${s.money}฿` : ''}\n`; });
   const aw = K.awards(G, L.map(x => ({ ...x, m: K.more(G, x.p.id) }))); if (aw.length) { t += '\n🏅 รางวัล\n'; aw.forEach(a => t += `${a.icon} ${a.title}: ${a.names.join(', ')} (${a.v})\n`); }
-  const bill = +G.meta.lunch, LN = K.lunchHeads(G);
-  if (!K.moneyOn(G)) { if (bill) t += `\n🍛 ค่ากับข้าว ${bill} บาท → คนละ ${Math.ceil(bill / LN)} บาท`; return t; }
-  t += `\n💰 กองกลาง ${pot} บาท`; if (bill) t += `\n🍛 ค่ากับข้าว ${bill} บาท → ${bill > pot ? `จ่ายเพิ่มคนละ ${Math.ceil((bill - pot) / LN)} บาท` : pot > bill ? `เหลือ ${pot - bill} บาท` : 'พอดี'}`;
-  return t;
+  const T = S.settlement(G), nm = id => G.players[id]?.name || '?', sg = v => (v > 0 ? '+' : '') + Math.round(v);
+  if (T.oly.cfg.on) { t += `\n🥇 Olympic (${T.oly.cfg.rate} บาท/แต้ม)\n`; K.players(G).sort((a, b) => T.oly.pts[b.id] - T.oly.pts[a.id]).forEach(p => t += `${p.name}: ${T.oly.pts[p.id]} แต้ม (${sg(T.oly.net[p.id])})\n`); }
+  if (T.best.cfg.on) T.best.matches.forEach((m, k) => { t += `\n🤝 ${T.best.matches.length > 1 ? `คู่ ${k + 1}: ` : ''}🔵 ${m.a.map(nm).join(', ')} vs 🔴 ${m.b.map(nm).join(', ')}\n`;
+    [['Best one', m.one], ['Best two', m.two]].forEach(([l, r]) => { if (r.on) t += `${l}: ${r.a}–${r.b}${r.t ? ` (เสมอ ${r.t})` : ''}\n`; }); });
+  if (K.moneyOn(G) || T.oly.cfg.on || T.best.cfg.on) t += `\n💰 กองกลาง ${T.pot} บาท`;
+  if (T.bill) t += `\n🍛 ค่ากับข้าว ${T.bill} บาท → ${T.extra ? `หาร ${T.heads} คน เพิ่มคนละ ${T.extra} บาท` : T.left ? `เหลือ ${T.left} บาท` : 'พอดี'}`;
+  if (K.moneyOn(G) || T.oly.cfg.on || T.best.cfg.on || T.bill) {
+    t += '\n\n💵 สรุปจ่ายสุทธิ\n';
+    K.players(G).forEach(p => { const v = T.per[p.id].total; t += `${p.name}: ${v > 0 ? `จ่าย ${v}` : v < 0 ? `รับ ${-v}` : '0'}\n`; });
+    T.watchers.filter(() => T.extra).forEach(w => t += `${w.name} (ไม่ได้ตี): จ่าย ${w.total}\n`);
+  }
+  return t.trimEnd();
 }
 
 /* ---------- game: gang (QR / ตั้งค่า / ผู้เล่น) ---------- */
@@ -886,6 +947,25 @@ async function cacheTiles() {
   if (!stop && fail < need.length * 0.05) { mark(); toast(`✅ เก็บภาพแผนที่ไว้ในเครื่องแล้ว (${urls.length} ชิ้น)`); }
   else toast(stop ? `หยุดแล้ว · เก็บไปแล้ว ${done - fail} ชิ้น` : `โหลดไม่ครบ ${fail} ชิ้น · ลองกดอีกครั้ง`);
   render();
+}
+function sideCard(host, dis) {
+  const O = S.olyCfg(G), B = S.bestCfg(G), PL = K.players(G), n = PL.length;
+  const seg = (g, cur) => `<div class="seg">${SETTLE.map(([v, t]) => `<button ${dis} data-act="sgset" data-g="${g}" data-v="${v}" class="${cur === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  const num = (attr, k, v, ph) => `<input ${dis} type="number" inputmode="numeric" data-${attr}="${k}" value="${v || ''}" placeholder="${ph}">`;
+  const matches = B.matches.map((m, k) => `<div class="match"><div class="ptop"><b>คู่ที่ ${k + 1}</b>${host ? `<button class="x" data-act="bdel" data-m="${k}">✕</button>` : ''}</div>
+      <div class="chips teams">${PL.map(p => { const t = m.a.includes(p.id) ? 'a' : m.b.includes(p.id) ? 'b' : ''; return `<button ${dis} class="tm ${t}" data-act="bteam" data-m="${k}" data-v="${p.id}">${t ? TEAM[t] + ' ' : ''}${esc(p.name)}</button>`; }).join('')}</div>
+      <div class="muted" style="font-size:13px">🔵 ${m.a.map(PN).join(', ') || '–'} <span>vs</span> 🔴 ${m.b.map(PN).join(', ') || '–'}</div></div>`).join('');
+  return `<div class="card"><h2>🎯 เกมเสริม</h2>
+    <div class="trow"><span style="flex:1"><b>🥇 Olympic</b><br><span class="muted" style="font-size:12px">1 พัตต์ได้แต้มตามความไกล · เบอร์ดี้คูณแต้ม</span></span><button ${dis} class="sw ${O.on ? 'on' : ''}" data-act="olyon"></button></div>
+    ${O.on ? `<div class="grid2"><div><label class="lb">บาท / แต้ม</label>${num('oly', 'rate', O.rate, 'เช่น 10')}</div><div><label class="lb">เบอร์ดี้ขึ้นไป คูณ</label>${num('oly', 'mul', O.mul, '2')}</div></div>
+      <label class="lb">เงิน Olympic</label>${seg('oly', O.settle)}
+      <p class="muted" style="font-size:12px;margin:6px 0 0">แต้มตามลำดับความไกล: ${n} คน → ${[...Array(Math.max(1, n)).keys()].map(k => n - k).join('-')} · ใส่ระยะพัตต์ (ฟุต) ในหน้าจดสกอร์เมื่อ 1 พัตต์</p>` : ''}
+    <div class="trow" style="margin-top:12px"><span style="flex:1"><b>🤝 Best one / Best two</b><br><span class="muted" style="font-size:12px">แบ่งทีม · นับชนะรายหลุม · จ่ายทีเดียวตอนจบ</span></span><button ${dis} class="sw ${B.on ? 'on' : ''}" data-act="beston"></button></div>
+    ${B.on ? `<div class="grid2"><div><label class="lb">Best one (บาท/หลุม/คน)</label>${num('best', 'one', B.one, '0 = ไม่เล่น')}</div><div><label class="lb">Best two (บาท/หลุม/คน)</label>${num('best', 'two', B.two, '0 = ไม่เล่น')}</div></div>
+      <label class="lb">นับสกอร์</label><div class="seg">${[['gross', 'Gross'], ['net', 'Net']].map(([v, t]) => `<button ${dis} data-act="sgby" data-v="${v}" class="${B.by === v ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <label class="lb">เงิน Best</label>${seg('best', B.settle)}
+      <label class="lb">แบ่งทีม <span class="muted">(แตะชื่อ: 🔵 → 🔴 → ไม่อยู่ในคู่นี้)</span></label>${matches}
+      ${host ? '<button class="btn sec full" data-act="badd">＋ เพิ่มคู่แข่ง</button>' : ''}` : ''}</div>`;
 }
 function rGang() {
   const host = isHost(), m = G.meta, PL = K.players(G), pin = jget(DEV, 'golf2_pin_' + CODE, null), am = K.amounts(G), dis = host ? '' : 'disabled';
@@ -930,6 +1010,7 @@ function rGang() {
     <label class="lb">จัดอันดับเงินด้วย</label><div class="seg">${[['gross', 'Gross'], ['net', 'Net']].map(([v, t]) => `<button ${dis} data-act="setmeta" data-k="moneyBy" data-v="${v}" class="${(m.moneyBy || 'gross') === v ? 'on' : ''}">${t}</button>`).join('')}</div>
     <label class="lb">อันดับที่โดนมีคนเสมอกัน</label><div class="seg">${[['all', 'เสียทุกคน'], ['putt', 'ตัดด้วยพัตต์'], ['one', 'สุ่ม 1 คน']].map(([v, t]) => `<button ${dis} data-act="setmeta" data-k="tieRule" data-v="${v}" class="${(m.tieRule || 'all') === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>
     <label class="lb">🍛 ค่ากับข้าว (บาท)</label>${inp('lunch', m.lunch, 'ใส่ยอดบิลตอนจบ', 'number', 'numeric')}</div>
+  ${sideCard(host, dis)}
   <div class="card"><h2>📱 เครื่องนี้</h2>
     <label class="lb">หน่วยระยะ</label><div class="seg"><button data-act="unit" data-v="y" class="${PREF.unit === 'y' ? 'on' : ''}">หลา</button><button data-act="unit" data-v="m" class="${PREF.unit === 'm' ? 'on' : ''}">เมตร</button></div>
     <div class="trow"><span>โหมดกลางแดด</span><button class="sw ${PREF.sun ? 'on' : ''}" data-act="sun"></button></div>
@@ -1046,6 +1127,15 @@ document.addEventListener('click', async e => {
     case 'claim': claim(v, false); return;
     case 'joinnew': claim(null, true); return;
     case 'tiles': cacheTiles(); return;
+    case 'olyon': { const o = { ...(G.meta.oly || {}) }; o.on = !o.on; if (o.on && !o.rate) o.rate = 10; if (o.on && !o.mul) o.mul = 2; gw('meta/oly', o); render(); return; }
+    case 'beston': { const b = { ...(G.meta.best || {}) }; b.on = !b.on; if (b.on && b.one == null) { b.one = 20; b.two = 20; } if (b.on && !S.bestCfg(G).matches.length) b.matches = [{ n: Date.now(), a: [], b: [] }]; gw('meta/best', b); render(); return; }
+    case 'sgset': { const g = t.dataset.g, o = { ...(G.meta[g] || {}) }; o.settle = v; gw(`meta/${g}`, o); render(); return; }
+    case 'sgby': { const b = { ...(G.meta.best || {}) }; b.by = v; gw('meta/best', b); render(); return; }
+    case 'badd': { const b = { ...(G.meta.best || {}) }, ms = S.bestCfg(G).matches.map(m => ({ n: Date.now(), ...m })); ms.push({ n: Date.now(), a: [], b: [] }); b.matches = ms; gw('meta/best', b); render(); return; }
+    case 'bdel': { if (!(await ask(`ลบคู่ที่ ${+t.dataset.m + 1}?`))) return; const b = { ...(G.meta.best || {}) }, ms = S.bestCfg(G).matches.map(m => ({ n: Date.now(), ...m })); ms.splice(+t.dataset.m, 1); b.matches = ms; gw('meta/best', b); render(); return; }
+    case 'bteam': { const b = { ...(G.meta.best || {}) }, ms = S.bestCfg(G).matches.map(m => ({ n: Date.now(), ...m })), m = ms[+t.dataset.m]; if (!m) return;
+      const cur = m.a.includes(v) ? 'a' : m.b.includes(v) ? 'b' : '', nx = cur === '' ? 'a' : cur === 'a' ? 'b' : '';
+      m.a = m.a.filter(x => x !== v); m.b = m.b.filter(x => x !== v); if (nx) m[nx].push(v); b.matches = ms; gw('meta/best', b); render(); return; }
     case 'joinwatch': { if (!document.getElementById('j_name').value.trim()) return toast('ใส่ชื่อก่อน'); const l = await askLunch(); if (l) claim(null, true, true, l === '1'); return; }
     case 'setrole': { const w = t.dataset.r === 'watch', q = G.players[v]; if (!q) return;
       if (w && Object.keys(G.scores?.[v] || {}).length && !(await ask(`เปลี่ยน "${q.name}" เป็นผู้ชม? (สกอร์ที่จดไว้จะไม่ถูกนับ)`))) return;
@@ -1103,6 +1193,9 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
   if (d.meta) gw(`meta/${d.meta}`, t.value.trim());
+  if (d.pd) { const v = Math.round(+t.value); gw(`scores/${d.pd}/${hk(UI.cur)}/pd`, v > 0 ? v : null); }
+  if (d.oly) { const o = { ...(G.meta.oly || {}) }; o[d.oly] = +t.value || 0; gw('meta/oly', o); }
+  if (d.best) { const b = { ...(G.meta.best || {}) }; b[d.best] = +t.value || 0; gw('meta/best', b); }
   if (d.amt) { const am = K.amounts(G); am[+d.amt] = +t.value || 0; gw('meta/amounts', am); }
   if (d.phc) gw(`players/${d.phc}/hc`, t.value.trim());
   if (d.hset) gw(`holes/${hk(UI.cur)}/${d.hset}`, t.value.trim());
