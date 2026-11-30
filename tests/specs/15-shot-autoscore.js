@@ -11,7 +11,7 @@ module.exports = async t => {
   const P = await phone(t, fakeGps), H = await P.page();
   await P.ctx.route(/arcgisonline|nominatim|overpass|mail\.ru/, r => r.abort());
   const geo = { center: TEE, holes: { h0: { tee: TEE, green: GREEN, par: 4 }, h1: { tee: [14.5935, 101.4302], green: [14.5965, 101.4305], par: 4 } }, features: [] };
-  await open(t, H, { courses: { sc: { name: 'Shot Club', holes: 18, pars: {} } }, coursegeo: { sc: geo } });
+  await open(t, H, { courses: { sc: { name: 'Shot Club', holes: 18, pars: {} } }, coursegeo: { sc: geo } }, 'mock=1&fast=1', { shots: true });
   await H.tap('[data-act=create]'); await H.fill('#c_course', 'Shot Club'); await H.tap('[data-act=csearch]'); await H.waitForSelector('#cs_res [data-k]'); await H.tap('#cs_res [data-k="0"]');
   await H.waitForSelector('#c_geo .note', { timeout: 15000 });
   await H.fill('#c_name', 'ต้น'); await H.fill('#c_pin', '1234'); await H.tap('[data-act=docreate]'); await H.waitForSelector('.qr svg');
@@ -23,6 +23,7 @@ module.exports = async t => {
   await pos([14.5918, 101.4301]); await shot('Iron', '7i');
   await pos([14.59312, 101.43]); await shot('Putter');
   await pos([14.59318, 101.43]); await shot('Putter');
+  t.ok('shot mode: no on/putt buttons, only shot recording', !(await H.$('[data-act=inc]')) && !!(await H.$('[data-act=shot]')));
   const btn = await H.$eval('[data-act=hend]', e => e.innerText).catch(() => '');
   t.ok('hole tab offers "finish hole" with counted on/putts', /ออน 2/.test(btn) && /พัตต์ 2/.test(btn), btn);
   let g = (await mockdb(H)).games[code], me = Object.keys(g.players)[0];
@@ -40,6 +41,14 @@ module.exports = async t => {
   g = (await mockdb(H)).games[code];
   t.ok('confirmed score saved: on 3 (incl. OB) + 2 putts', g.scores[me].h0.on === 3 && g.scores[me].h0.putt === 2 && g.scores[me].h0.ob === 1, g.scores[me].h0);
   t.ok('moves on to the next hole', /หลุมที่\s*2/.test(await H.$eval('.holebar', e => e.innerText)) || (await H.$eval('.holebar .nm b', e => e.textContent)) === '2');
+  await H.tap('[data-act=prev]'); await H.waitForTimeout(300);
+  t.ok('finished hole shows the score with an edit button', /ออน 3/.test(await H.$eval('.pcard', e => e.innerText)) && !!(await H.$('[data-act=hedit]')));
+  await H.tap('[data-act=hedit]'); await H.waitForSelector('.dlg.hend');
+  t.ok('edit opens the summary with the saved values', /แก้สกอร์หลุมนี้/.test(await H.$eval('.dlg.hend', e => e.innerText)) && (await num(0)) === '3' && (await num(1)) === '2');
+  await H.tap('.dlg.hend [data-h="putt-"]'); await H.tap('.dlg.hend [data-h=ok]'); await H.waitForTimeout(300);
+  g = (await mockdb(H)).games[code];
+  t.ok('edited score saved (putts 2 → 1)', g.scores[me].h0.putt === 1, g.scores[me].h0);
+  await H.tap('[data-act=next]'); await H.waitForTimeout(200);
   // GPS: one bad reading does not drag the position
   await pos([14.5940, 101.4302], 5); await pos([14.5940, 101.4302], 6); await pos([14.5941, 101.4304], 60);
   const acc = await H.$eval('.gacc', e => e.innerText).catch(() => '');

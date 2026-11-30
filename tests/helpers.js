@@ -8,9 +8,10 @@ async function phone(t, init) {
   return { ctx, errs, page: async () => ctx.newPage() };
 }
 // open the app in mock mode with an optional seeded mock database
-async function open(t, p, db, qs = 'mock=1&fast=1') {
+// prefs: เครื่องทดสอบจดสกอร์เองเป็นค่าเริ่มต้น (สเปกที่ทดสอบบันทึกช็อตส่ง { shots: true })
+async function open(t, p, db, qs = 'mock=1&fast=1', prefs = { shots: false }) {
   await p.goto(t.base + '?' + qs);
-  await p.evaluate(d => { localStorage.clear(); sessionStorage.clear(); if (d) localStorage.setItem('golf_mockdb', JSON.stringify(d)); }, db || null);
+  await p.evaluate(([d, pr]) => { localStorage.clear(); sessionStorage.clear(); if (d) localStorage.setItem('golf_mockdb', JSON.stringify(d)); localStorage.setItem('golf2_prefs', JSON.stringify(pr)); }, [db || null, prefs]);
   await p.reload(); await p.waitForSelector('[data-act=create]');
 }
 async function createGang(p, { name = 'ต้น', pin = '1234', course, money = true } = {}) {

@@ -7,7 +7,7 @@ import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
 import { createMap, createReplay, satLayer, nativeZoom, srcTpl, chosenSource, sourceNz, findSources, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.33.0';
+const APPVER = '2.34.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -516,7 +516,7 @@ async function doCreate() {
   if (!cg && cid) cg = await withTimeout(ST.get('coursegeo/' + cid), 8000).catch(() => null);
   if (cg) { jset(DEV, 'golf2_geo_' + code, cg); await ST.set('geos/' + code, cg); if (pg && cid) ST.set('coursegeo/' + cid, cg).catch(() => {}); }
   UI.pendGeo = null;
-  setId(code, { pid }); jset(DEV, 'golf2_pin_' + code, pin); addMyGame({ code, name: course || 'รอบกอล์ฟ', date: meta.date });
+  setId(code, { pid }); jset(DEV, 'golf2_pin_' + code, pin); addMyGame({ code, name: course || 'รอบกอล์ฟ', date: meta.date }); if (seg('c_role') !== 'watch') setTimeout(askShots, 400);
   UI.tab = 'gang'; jset(DEV, 'golf2_tab', 'gang'); go(code);
 }
 function rJoin() {
@@ -561,7 +561,7 @@ async function claim(pid, isNew, watch, lunch = true) {
     if (p.host) await ST.set(`games/${CODE}/meta/host`, UID).catch(() => {}); // คนสร้างก๊วนย้ายเครื่อง → สิทธิ์ตามมาด้วย
   }
   const w = watch || (!isNew && (await ST.get(`games/${CODE}/players/${pid}/role`)) === 'watch');
-  UI.tab = w ? 'live' : 'hole'; setId(CODE, { pid }); jset(DEV, 'golf2_tab', UI.tab); route();
+  UI.tab = w ? 'live' : 'hole'; setId(CODE, { pid }); jset(DEV, 'golf2_tab', UI.tab); route(); if (!w) askShots();
 }
 
 /* ---------- เกมเสริม: Olympic / Best one-two (แสดงผลรายหลุม) ---------- */
@@ -601,7 +601,7 @@ function rHole() {
 
     <div class="center" id="gpsd" style="margin-top:8px">${gpsLine()}</div></div>
   ${isHost() && (PL.length > 1 || (W && PL.length)) ? `<div class="card" style="padding:8px 12px"><label class="lb" style="margin-top:0">จดให้ (เฉพาะคนสร้างก๊วน)</label><div class="chips" style="padding:0">${PL.map(q => `<button style="width:auto;padding:0 12px;border-radius:16px" class="${q.id === pid ? 'cur' : ''}" data-act="editfor" data-v="${q.id}">${esc(q.name)}</button>`).join('')}</div></div>` : ''}
-  ${p ? `  <div class="pcard ${sc != null ? 'ok' : ''}"><div class="ptop"><span class="n">${esc(p.name)}${pid === ME ? '' : ' <span class="muted">(จดแทน)</span>'}${st ? ` <span class="muted">+${st} แต้ม</span>` : ''}</span>
+  ${p && PREF.shots && pid === ME ? smCard(p, i, sc, e) : p ? `  <div class="pcard ${sc != null ? 'ok' : ''}"><div class="ptop"><span class="n">${esc(p.name)}${pid === ME ? '' : ' <span class="muted">(จดแทน)</span>'}${st ? ` <span class="muted">+${st} แต้ม</span>` : ''}</span>
       <span>${sc != null ? `<span class="badge ${cl}">${sc} · ${lb}</span>` : ''}${K.gir(G, pid, i) ? '<span class="badge b-gir">GIR</span>' : ''}</span></div>
     <div class="frow"><span class="t">ตีถึงออน${K.penIn(G) ? '<small>รวมลูกโทษแล้ว</small>' : ''}</span>${stepper('on', e.on)}</div>
     <div class="frow"><span class="t">พัตต์</span>${stepper('putt', e.putt)}</div>
@@ -622,12 +622,31 @@ function rHole() {
     ${OLY.on ? olyHoleNote(i) : ''}${BST.on ? bestHoleNote(i) : ''}</div>
   ${i < N - 1 ? `<button class="btn full big-btn" data-act="next">ไปหลุม ${i + 2} ▶</button>` : `<button class="btn full big-btn" data-act="tab" data-v="sum">ดูสรุปผล 🏁</button>`}`;
 }
+// โหมดบันทึกช็อต: ไม่มีปุ่มกรอกออน/พัตต์ ให้โฟกัสบันทึกช็อตอย่างเดียว → สรุป/แก้ตอนจบหลุม
+// ถามครั้งแรกที่เครื่องนี้เข้าก๊วน: บันทึกช็อต หรือจดสกอร์เองอย่างเดียว (เปลี่ยนทีหลังได้ในแท็บก๊วน)
+async function askShots() {
+  if (PREF.shotsAsked || (MOCK && !Q.has('askshots'))) return;
+  const v = await choose('ระหว่างเล่น จะจดแบบไหน?', [['1', '📍 บันทึกช็อต · กดทุกช็อตรวมพัตต์ แอปนับสกอร์ให้ + ดูแผนที่ย้อนหลังได้'], ['0', '✍️ จดสกอร์เอง · กรอกออน + พัตต์ทีละหลุม (ง่ายสุด)']]);
+  if (!v) return; setPref('shots', v === '1'); setPref('shotsAsked', true); toast(v === '1' ? '📍 โหมดบันทึกช็อต · เปลี่ยนได้ในแท็บก๊วน' : '✍️ จดสกอร์เอง · เปลี่ยนได้ในแท็บก๊วน'); render();
+}
+function smCard(p, i, sc, e) {
+  const [lb, cl] = K.label(sc, K.par(G, i)), pn = K.penOf(e);
+  const c = shotCount(i);
+  return `<div class="card"><div class="ptop"><h2 style="margin:0">🏌️ ช็อตหลุมนี้</h2><span class="muted">${c ? c.n + ' ช็อต' : ''}</span></div>
+    ${shotList(ME, i)}
+    <button class="btn full big-btn" data-act="shot">📍 ตีแล้ว · บันทึกช็อต</button>
+    ${sc == null && c ? `<button class="btn sec full" data-act="hend">⛳ จบหลุม · ยืนยันสกอร์ <span class="muted">(ออน ${c.on} · พัตต์ ${c.putt})</span></button>` : ''}</div>
+  <div class="pcard ${sc != null ? 'ok' : ''}"><div class="ptop"><span class="n">${esc(p.name)}</span><span>${sc != null ? `<span class="badge ${cl}">${sc} · ${lb}</span>` : ''}${K.gir(G, ME, i) ? '<span class="badge b-gir">GIR</span>' : ''}</span></div>
+    ${sc != null ? `<div class="formula" style="text-align:left;font-size:14px">ออน ${e.on}${pn ? ` <span>(รวมโทษ</span> ${pn})` : ''} + พัตต์ ${e.putt}${e.tee ? ' · Tee ' + ({ l: '⬅', s: '⬆', r: '➡' })[e.tee] : ''}</div>
+      <button class="btn sec full" data-act="hedit">✏️ แก้สกอร์หลุมนี้</button>`
+      : '<p class="muted" style="margin:2px 0 0">📍 โหมดบันทึกช็อต: กดบันทึกทุกช็อตรวมพัตต์ · จบหลุมแล้วแอปสรุปสกอร์ให้ แก้ได้ตอนนั้น</p>'}</div>`;
+}
 function shotsOf(pid, i) { return Object.entries(G.shots?.[pid]?.[hk(i)] || {}).map(([k, v]) => ({ k, ...v })).sort((a, b) => a.t - b.t); }
 function shotList(pid, i) {
   const s = shotsOf(pid, i), green = geoCache?.holes?.[hk(i)]?.green, u = PREF.unit === 'y' ? 1.09361 : 1, un = PREF.unit === 'y' ? 'หลา' : 'ม.';
   if (!s.length) return '';
   return `<div class="shots">${s.map((x, k) => { const nx = s[k + 1], d = nx && x.lat != null && nx.lat != null ? K.dist([x.lat, x.lng], [nx.lat, nx.lng]) : null;
-    const left = !nx && green && x.lat != null ? K.dist([x.lat, x.lng], green) : null;
+    let left = !nx && green && x.lat != null ? K.dist([x.lat, x.lng], green) : null; if (left > 700) left = null;
     return `<span class="shot" data-act="delshot" data-v="${x.k}"><b>${k + 1}</b> ${esc(x.club)}${d ? ` · ${Math.round(d * u)}` : left ? ` · เหลือ ${Math.round(left * u)}` : ''}</span>`; }).join('<i>›</i>')}</div>
     `;
 }
@@ -662,19 +681,22 @@ function checkLeftGreen() {
     if (nearG[key] && d > 45 && !asked[key]) { asked[key] = 1; jset(DEV, 'golf2_endask', asked); holeEndPrompt(i); return; }
   }
 }
-function holeEndPrompt(i) {
-  if (!G || K.score(G, ME, i) != null || document.querySelector('.dlg.hend')) return;
+function holeEndPrompt(i, edit) {
+  if (!G || (!edit && K.score(G, ME, i) != null) || document.querySelector('.dlg.hend')) return;
   const sc = shotCount(i) || { on: Math.max(1, K.par(G, i) - 2), putt: 2, n: 0 }, PI = K.penIn(G), old = K.ent(G, ME, i) || {};
-  const st = { on: Math.max(1, sc.on), putt: sc.putt || 2, tee: old.tee || null, lost: 0, water: 0, ob: 0, bunker: 0 };
+  const st = edit && old.on != null ? { on: old.on, putt: old.putt ?? 2, tee: old.tee || null, lost: old.lost || 0, water: old.water || 0, ob: old.ob || 0, bunker: old.bunker || 0, or: old.or || null }
+    : { on: Math.max(1, sc.on), putt: sc.putt || 2, tee: old.tee || null, lost: 0, water: 0, ob: 0, bunker: 0, or: old.or || null };
+  const OLY = S.olyCfg(G).on, NP = K.players(G).length;
   const noPutt = sc.n && !sc.putt;
   const d = dlg(''); d.classList.add('hend'); const box = d.querySelector('.dlgbox');
   const draw = () => {
     const pen = st.lost + st.water + st.ob, total = st.on + st.putt + (PI ? 0 : pen), [lb, cl] = K.label(total, K.par(G, i));
     box.innerHTML = `<p style="margin:0 0 4px"><b>⛳ จบหลุม ${i + 1}</b> <span class="muted">Par ${K.par(G, i)}</span></p>
-      <p class="muted" style="margin:0 0 10px;font-size:13px">${sc.n ? `นับจากช็อตที่บันทึก ${sc.n} ช็อต · แก้ได้ถ้าไม่ตรง` : 'ใส่สกอร์หลุมนี้'}</p>
+      <p class="muted" style="margin:0 0 10px;font-size:13px">${edit ? 'แก้สกอร์หลุมนี้' : sc.n ? `นับจากช็อตที่บันทึก ${sc.n} ช็อต · แก้ได้ถ้าไม่ตรง` : 'ใส่สกอร์หลุมนี้'}</p>
       <div class="frow"><span class="t">ตีถึงออน${PI ? '<small>รวมลูกโทษแล้ว</small>' : ''}</span><div class="step"><button data-h="on-">−</button><span>${st.on}</span><button data-h="on+">＋</button></div></div>
       <div class="frow"><span class="t">พัตต์</span><div class="step"><button data-h="putt-">−</button><span>${st.putt}</span><button data-h="putt+">＋</button></div></div>
-      ${noPutt ? '<div class="formula" style="text-align:left;color:#e65100">ไม่ได้บันทึกพัตต์ เลยตั้งไว้ 2 · ชิพลงให้กด − จนเหลือ 0</div>' : ''}
+      ${OLY && st.putt === 1 ? `<div class="frow"><span class="t">🥇 Olympic<small>ลูกไกลเป็นอันดับที่</small></span><div class="orank">${[...Array(NP).keys()].map(k => `<button class="${st.or === k + 1 ? 'on' : ''}" data-h="or" data-v="${k + 1}">${k + 1}</button>`).join('')}</div></div>` : ''}
+      ${noPutt && !edit ? '<div class="formula" style="text-align:left;color:#e65100">ไม่ได้บันทึกพัตต์ เลยตั้งไว้ 2 · ชิพลงให้กด − จนเหลือ 0</div>' : ''}
       <div class="grid4 pen" style="margin:8px 0">${K.PEN.map(([k, ic, nm]) => `<button class="${st[k] ? 'on' : ''} ${k === 'bunker' ? 'sand' : ''}" data-h="pen" data-v="${k}">${ic} ${nm}${st[k] ? `<b>×${st[k]}</b>` : ''}</button>`).join('')}</div>
       <div class="seg" style="margin:4px 0 10px">${[['l', '⬅ ซ้าย'], ['s', '⬆ ตรง'], ['r', 'ขวา ➡']].map(([v, t]) => `<button class="${v} ${st.tee === v ? 'on' : ''}" data-h="tee" data-v="${v}">${t}</button>`).join('')}</div>
       <div class="hend-sc"><span class="badge ${cl}">${total} · ${lb}</span></div>
@@ -686,9 +708,10 @@ function holeEndPrompt(i) {
     if (h === 'on+') st.on = Math.min(20, st.on + 1); else if (h === 'on-') st.on = Math.max(1, st.on - 1);
     else if (h === 'putt+') st.putt = Math.min(9, st.putt + 1); else if (h === 'putt-') st.putt = Math.max(0, st.putt - 1);
     else if (h === 'tee') st.tee = st.tee === b.dataset.v ? null : b.dataset.v;
+    else if (h === 'or') st.or = st.or === +b.dataset.v ? null : +b.dataset.v;
     else if (h === 'pen') { const k = b.dataset.v, was = st[k]; st[k] = (was + 1) % 4; if (PI && K.PEN.find(x => x[0] === k)?.[3]) st.on = Math.max(1, st.on + st[k] - was); }
     else if (h === 'later') { d.remove(); return; }
-    else if (h === 'ok') { d.remove(); writeEntry(ME, i, { ...old, ...st }); toast(`บันทึกหลุม ${i + 1} แล้ว ✓`); if (UI.cur === i && i < K.nHoles(G) - 1) { UI.cur = i + 1; sendHole(UI.cur); } refresh(); return; }
+    else if (h === 'ok') { d.remove(); const ent = { ...old, ...st }; if (ent.putt !== 1 || !ent.or) delete ent.or; writeEntry(ME, i, ent); toast(`บันทึกหลุม ${i + 1} แล้ว ✓`); if (!edit && UI.cur === i && i < K.nHoles(G) - 1) { UI.cur = i + 1; sendHole(UI.cur); } refresh(); return; }
     draw();
   });
 }
@@ -1286,6 +1309,7 @@ document.addEventListener('click', async e => {
     case 'joinnew': claim(null, true); return;
     case 'tiles': cacheTiles(); return;
     case 'hend': holeEndPrompt(i); return;
+    case 'hedit': holeEndPrompt(i, true); return;
     case 'orank': { if (!pid) return; const cur = +K.ent(G, pid, i)?.or; gw(`scores/${pid}/${hk(i)}/or`, cur === +v ? null : +v); return; }
     case 'lzoom': if (liveMap) { liveMap.touched = Date.now(); liveMap.m.setZoom(liveMap.m.getZoom() + +v); } return;
     case 'lfull': UI.liveFull = !UI.liveFull; document.body.classList.toggle('noscroll', UI.liveFull); render(); if (UI.liveFull) scrollTo(0, 0); return;
@@ -1347,7 +1371,7 @@ document.addEventListener('click', async e => {
     case 'setmeta': gw(`meta/${t.dataset.k}`, t.dataset.k === 'holes' ? +v : v); if (t.dataset.k === 'moneyMode') toast('ใช้กับหลุมที่ยังไม่ได้สุ่ม · หลุมที่จ่ายไปแล้วไม่เปลี่ยน'); return;
     case 'unit': setPref('unit', v); render(); return;
     case 'eco': setPref('eco', !PREF.eco); toast(PREF.eco ? '🔋 ประหยัดแบต: เปิด (GPS ทุก 1 นาที · จอดับเองถ้าไม่แตะ 1 นาที)' : 'ประหยัดแบต: ปิด'); if (G) { stopGps(); startGps(); } keepAwake(); render(); return;
-    case 'shotspref': setPref('shots', !PREF.shots); toast(PREF.shots ? '📍 เปิดบันทึกช็อต' : 'ปิดบันทึกช็อตแล้ว'); render(); return;
+    case 'shotspref': setPref('shotsAsked', true); setPref('shots', !PREF.shots); toast(PREF.shots ? '📍 เปิดบันทึกช็อต' : 'ปิดบันทึกช็อตแล้ว'); render(); return;
     case 'leave': if (Object.keys(OUT).length && !(await ask(`ยังมีข้อมูลรอส่ง ${Object.keys(OUT).length} รายการ (รอเน็ต) ถ้าออกตอนนี้จะหาย ออกเลยไหม?`))) return;
       if (await ask('ออกจากก๊วนในเครื่องนี้? (คะแนนที่ส่งแล้วยังอยู่ เข้าใหม่ได้ด้วย PIN)')) { DEV.removeItem(okey()); DEV.removeItem(ckey()); setId(CODE, null); go(null); } return;
     case 'img': scoreImage(); return;
