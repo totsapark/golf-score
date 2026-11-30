@@ -1,0 +1,175 @@
+1
+00:00:00,633 --> 00:00:07,367
+Golf Live is a scorecard app for golf groups: everyone scores on their own phone and follows the round live.
+
+2
+00:00:07,467 --> 00:00:10,667
+Switch between Thai and English with the button at the top.
+
+3
+00:00:10,767 --> 00:00:13,267
+The organiser starts by tapping "Create a new group".
+
+4
+00:00:13,367 --> 00:00:19,400
+Type the course name and search. Courses with a star are in the app's library, with complete data.
+
+5
+00:00:19,500 --> 00:00:25,100
+The app loads par, hole handicaps and tee and green positions for all 18 holes.
+
+6
+00:00:25,200 --> 00:00:31,500
+Pick the tee colour, enter your name and a 4-digit PIN. An organiser who isn't playing can choose "Not playing".
+
+7
+00:00:31,600 --> 00:00:38,067
+There are three money games. Unlucky Draw: the last two pay, then one more rank is drawn from everyone.
+
+8
+00:00:38,167 --> 00:00:44,300
+Olympic: anyone who one-putts scores points by how far the ball was. A birdie doubles the points.
+
+9
+00:00:44,400 --> 00:00:49,767
+Best one / Best two: play in teams, count the holes won and settle up at the end of the round.
+
+10
+00:00:49,867 --> 00:00:53,379
+You get a QR code and a PIN for friends to scan and join.
+
+11
+00:00:54,033 --> 00:00:57,527
+On a friend's phone: scan the QR code and enter the PIN.
+
+12
+00:00:58,033 --> 00:01:00,533
+Enter a name and tap "Playing".
+
+13
+00:01:00,867 --> 00:01:06,267
+The first time, the app asks whether to record every shot and let the app count the score, or to score manually.
+
+14
+00:01:06,367 --> 00:01:12,100
+Manual scoring: tap strokes to green and putts. Penalties are already included in strokes to green, like a golf watch.
+
+15
+00:01:12,200 --> 00:01:16,300
+Each player can only edit their own score. The organiser can enter scores for others.
+
+16
+00:01:16,400 --> 00:01:19,567
+People who aren't playing but want to follow along can join as spectators.
+
+17
+00:01:19,667 --> 00:01:22,952
+They choose whether to share the lunch bill.
+
+18
+00:01:23,667 --> 00:01:28,035
+Spectators see live scores on every tab, but aren't ranked and never pay in the money games.
+
+19
+00:01:28,533 --> 00:01:35,033
+The score screen shows the distance to the front, centre and back of the green, and the GPS accuracy.
+
+20
+00:01:35,133 --> 00:01:41,967
+Shot mode: after each shot, tap "Record shot" and pick the club. The app saves the GPS position.
+
+21
+00:01:42,067 --> 00:01:46,700
+For the next shot, pick 7-iron. The distance of every shot is calculated automatically.
+
+22
+00:01:46,800 --> 00:01:51,368
+Record your putts on the green too. The app counts strokes to green and putts for you.
+
+23
+00:01:53,500 --> 00:01:59,533
+When you walk off the green, the app shows a hole summary. Fix anything that's wrong, then save.
+
+24
+00:01:59,633 --> 00:02:05,525
+Once everyone has scored, the app runs the money draw automatically and the result appears on every phone.
+
+25
+00:02:06,067 --> 00:02:11,900
+On the same hole you see the Unlucky Draw result, Olympic points and which team won Best one / Best two.
+
+26
+00:02:11,999 --> 00:02:16,756
+The Map tab shows satellite imagery. Tap the map to measure a distance.
+
+27
+00:02:18,433 --> 00:02:24,729
+Tap the satellite button to choose from several imagery sets and years. The app picks the clearest one first.
+
+28
+00:02:31,067 --> 00:02:36,942
+There are reach and carry distances for water, marked left, right or across.
+
+29
+00:02:37,300 --> 00:02:43,267
+The Live tab shows who is on which hole, everyone's position on the map and the live ranking.
+
+30
+00:02:44,200 --> 00:02:47,767
+Zoom in and out, or view the map full screen.
+
+31
+00:02:47,867 --> 00:02:51,107
+The live ranking has a podium for the top three.
+
+32
+00:02:53,933 --> 00:02:59,733
+At the end of the round, the Summary tab shows the podium, gross and net scores and this round's handicap.
+
+33
+00:02:59,833 --> 00:03:05,512
+Performance analysis shows where strokes were lost, your strengths and what to practise.
+
+34
+00:03:06,300 --> 00:03:10,567
+The running-score chart shows who led and who overtook when.
+
+35
+00:03:10,667 --> 00:03:16,033
+The score-type table runs from hole-in-one to worst, plus the putting average.
+
+36
+00:03:16,133 --> 00:03:20,367
+The Olympic summary shows each player's total points and money won or lost.
+
+37
+00:03:20,467 --> 00:03:24,500
+The Best one / Best two summary shows how many holes each team won and how much to pay.
+
+38
+00:03:24,600 --> 00:03:29,467
+Finally, the net payment summary combines every game and the lunch bill into one amount per person.
+
+39
+00:03:29,567 --> 00:03:33,388
+The replay map shows where every shot went.
+
+40
+00:03:35,133 --> 00:03:39,486
+Like a golf watch, you see the club and distance of every shot.
+
+41
+00:03:43,167 --> 00:03:48,443
+The Group tab has the QR code to invite friends and a course readiness checklist.
+
+42
+00:03:48,733 --> 00:03:51,531
+Set up the money games and pick teams here.
+
+43
+00:03:51,767 --> 00:03:57,567
+Settings for your own phone: shot recording, sunlight mode, keep screen on and battery saver.
+
+44
+00:03:57,667 --> 00:04:01,073
+Ready to play! Enjoy your round.
