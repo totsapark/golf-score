@@ -33,6 +33,9 @@ module.exports = async t => {
   const left = S.drives.find(d => d.lat < -15), right = S.drives.find(d => d.lat > 15);
   t.ok('drive distance and left/right from GPS', S.drives.length === PARS.filter(p => p >= 4).length && left && Math.abs(left.lat + 25) < 1 && right && Math.abs(right.lat - 20) < 1 && Math.abs(left.d - Math.hypot(230, 25)) < 2, S.drives.slice(0, 3));
   const tr = A.trend([{ date: '1', players: [{ name: 'A', gross: 90, par: 72, n: 18, putts: 36, g: 3 }] }, { date: '2', players: [{ name: 'A', gross: 43, par: 36, n: 9, putts: 16, g: 3 }] }], 'A');
+  const GT = { meta: { penIn: true }, holes, players: { a: { name: 'A', joinedAt: 1 } }, scores: { a: { h0: { on: 3, putt: 2, ob: 1, tee: 'r' }, h1: { on: PARS[1] - 2, putt: 2 }, h3: { on: PARS[3], putt: 2, water: 1, tee: 'r' }, h4: { on: PARS[4] - 2, putt: 1, bunker: 1 } } } };
+  const tr0 = A.trouble(GT, 'a');
+  t.ok('penalty analysis: counts, holes, extra strokes vs clean holes, miss side', tr0.pen === 2 && tr0.t.ob.holes.join() === '0' && tr0.t.water.holes.join() === '3' && tr0.side === 'r' && tr0.t.bunker.save === 1 && tr0.t.water.cost === 2, { pen: tr0.pen, side: tr0.side, water: tr0.t.water });
   t.ok('trend normalises 9-hole rounds to 18', tr.length === 2 && tr[0].toPar === 18 && tr[1].toPar === 14, tr);
 
   // UI: summary cards + history trend
@@ -46,11 +49,13 @@ module.exports = async t => {
     g.scores = { [me]: sc, pB: sc }; g.shots = { [me]: shots };
     db.geos = { [code]: { holes: gh, features: [], t: Date.now() } };
     localStorage.setItem('golf_mockdb', JSON.stringify(db));
-    localStorage.setItem('golf2_hist', JSON.stringify([1, 2].map(k => ({ rid: 'R' + k, date: '2026-11-0' + k, course: 'X', holes: 18, par: 72, players: [{ name: 'ต้น', gross: 90 - k, net: 0, par: 72, n: 18, putts: 34, g: 4, money: 0, diff: 15, dist: [0, 0, 0, 1, 4, 7, 4, 2] }] }))));
+    localStorage.setItem('golf2_hist', JSON.stringify([1, 2].map(k => ({ rid: 'R' + k, date: '2026-11-0' + k, course: 'X', holes: 18, par: 72, players: [{ name: 'ต้น', gross: 90 - k, net: 0, par: 72, n: 18, putts: 34, g: 4, money: 0, diff: 15, dist: [0, 0, 0, 1, 4, 7, 4, 2], tr: { lost: 1, water: 2, ob: 1, bunker: 3 } }] }))));
   }, { code, sc, PARS, gh, shots });
   await H.reload(); await H.waitForTimeout(600); await H.tap('[data-tab=sum]'); await H.waitForTimeout(600);
   const titles = await H.$$eval('.card h2', hs => hs.map(h => h.textContent).join('|'));
   for (const k of ['วิเคราะห์ฟอร์ม', 'สกอร์สะสมรายหลุม', 'หลุมยาก', 'ไดรฟ์ & ลูกเข้ากรีน']) t.ok(`summary shows "${k}"`, titles.includes(k), titles);
+  const trc = await H.$eval('.card:has(h2:text("วิเคราะห์ลูกโทษ"))', e => e.innerText).catch(() => '');
+  t.ok('summary: penalties & bunkers analysis card (OB on H8)', /OB/.test(trc) && /H8/.test(trc) && /เสียเพิ่ม/.test(trc), trc.slice(0, 200));
   const types = await H.$eval('table.types', e => e.innerText).catch(() => '');
   t.ok('summary shows score types table (HIO … Worst + Putt Avg.)', ['HIO', 'Albatross', 'Eagle', 'Birdie', 'Par', 'Bogey', 'Double', 'Worst', 'Putt Avg.'].every(w => types.includes(w)), types);
   t.ok('breakdown total shown', (await H.$eval('.bkrow.tot', e => e.innerText)).includes('+11'));
@@ -62,6 +67,7 @@ module.exports = async t => {
   t.ok('full-screen hole view closes', !(await H.$('.hview')));
   await H.tap('[data-tab=gang]'); await H.tap('[data-act=home]'); await H.tap('[data-act=hist]'); await H.waitForTimeout(300);
   const ht = await H.$eval('.card:has(h2:text("ประเภทสกอร์สะสม"))', e => e.innerText).catch(() => '');
+  t.ok('history: penalties total and per round', /ตกน้ำ\s+4\s+2/.test(ht) && /บังเกอร์\s+6\s+3/.test(ht), ht);
   t.ok('history: score types total and avg per round', /Bogey\s+14\s+7/.test(ht) && /Putt Avg\.\s+1\.89/.test(ht), ht);
   t.ok('history shows trend card', (await H.$$eval('.card h2', hs => hs.map(h => h.textContent).join('|'))).includes('แนวโน้มหลายรอบ'));
   t.ok('no page errors', !P.errs.length, P.errs);

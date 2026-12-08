@@ -7,7 +7,7 @@ import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
 import { createMap, createReplay, satLayer, nativeZoom, srcTpl, chosenSource, sourceNz, findSources, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.34.0';
+const APPVER = '2.35.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -925,7 +925,7 @@ function shotCard(list) {
   return out + '</div>';
 }
 function typesHistCard() {
-  const by = {}; HIST.forEach(r => r.players.forEach(p => { if (!p.n || !Array.isArray(p.dist)) return; const o = (by[p.name] = by[p.name] || { r: 0, d: Array(8).fill(0), putts: 0, n: 0 });
+  const by = {}; HIST.forEach(r => r.players.forEach(p => { if (!p.n || !Array.isArray(p.dist)) return; const o = (by[p.name] = by[p.name] || { r: 0, d: Array(8).fill(0), putts: 0, n: 0, rt: 0, tr: { lost: 0, water: 0, ob: 0, bunker: 0 } }); if (p.tr) { o.rt++; for (const k in o.tr) o.tr[k] += p.tr[k] || 0; }
     o.r++; o.putts += p.putts; o.n += p.n; const d = p.dist.length === 8 ? p.dist : [0, 0, ...p.dist]; d.forEach((c, k) => o.d[k] += c); }));
   const names = Object.keys(by).sort((a, b) => by[b].r - by[a].r); if (!names.length) return '';
   const name = names.includes(UI.typesP) ? UI.typesP : names[0], o = by[name];
@@ -934,7 +934,8 @@ function typesHistCard() {
   return `<div class="card"><h2>📊 ประเภทสกอร์สะสม</h2>${chips}
     <table class="types"><tr><th class="l">${o.r} <span>รอบ</span></th><th>รวม</th><th>เฉลี่ย/รอบ</th></tr>
     <tr class="tot"><td class="l"><b>Putt Avg.</b></td><td colspan="2"><b>${K.av(o.putts, o.n, 2)}</b></td></tr>
-    ${K.DIST.map((d, k) => `<tr><td class="l"><i class="dsw" style="background:${d[1]}"></i>${d[0]}</td><td><b>${o.d[k]}</b></td><td>${avg(o.d[k])}</td></tr>`).join('')}</table></div>`;
+    ${K.DIST.map((d, k) => `<tr><td class="l"><i class="dsw" style="background:${d[1]}"></i>${d[0]}</td><td><b>${o.d[k]}</b></td><td>${avg(o.d[k])}</td></tr>`).join('')}
+    ${o.rt ? A.TROUBLE.map(([k, ic, nm]) => `<tr${k === 'lost' ? ' class="tot"' : ''}><td class="l">${ic} ${nm}</td><td><b>${o.tr[k]}</b></td><td>${(Math.round(o.tr[k] / o.rt * 10) / 10)}</td></tr>`).join('') : ''}</table></div>`;
 }
 function trendCard() {
   const cnt = {}; HIST.forEach(r => r.players.forEach(p => { if (p.n) cnt[p.name] = (cnt[p.name] || 0) + 1; }));
@@ -994,6 +995,27 @@ function typesTable(played) {
   const putt = `<tr class="tot"><td class="l"><b>Putt Avg.</b></td>${played.map(x => `<td><b>${K.av(x.s.putts, x.s.n, 2)}</b></td>`).join('')}</tr>`;
   return `<div class="scroll" style="margin-top:10px"><table class="types"><tr><th class="l">Score Types</th>${head}</tr>${rows}${putt}</table></div>`;
 }
+// วิเคราะห์ลูกโทษ & บังเกอร์: เสียเพิ่มกี่สโตรก/ครั้ง, หลุมไหน, พลาดไปทางไหน, คำแนะนำ, หลุมอันตรายของก๊วน
+function troubleCard(list) {
+  const cands = list.filter(x => x.s.n); if (!cands.length) return '';
+  const pid = pickPid(cands), o = A.trouble(G, pid), H = A.troubleHoles(G), sg = v => v == null ? '–' : (v > 0 ? '+' : '') + (Math.round(v * 10) / 10);
+  const rows = A.TROUBLE.map(([k, ic, nm]) => { const T = o.t[k];
+    return `<tr><td class="l">${ic} ${nm}</td><td><b>${T.cnt || '·'}</b></td><td style="white-space:normal">${T.holes.map(i => 'H' + (i + 1)).join(' ') || '<span class="muted">–</span>'}</td><td>${T.n ? `<b class="${T.cost > 0.05 ? 'tb' : 'tg'}">${sg(T.cost)}</b>` : '<span class="muted">–</span>'}</td></tr>`; }).join('');
+  const tips = [], pen = o.pen, sideTxt = { l: 'ซ้าย', r: 'ขวา' }[o.side];
+  if (!pen && !o.t.bunker.cnt) tips.push(['👏', 'ไม่มีลูกโทษและไม่ลงบังเกอร์เลย รอบนี้เล่นคุมได้ดีมาก']);
+  if (pen) tips.push(['🚫', `ลูกโทษ ${pen} สโตรก${o.over > 0 ? ` = ${Math.round(pen / o.over * 100)}% ของสโตรกที่เกิน Par` : ''}`]);
+  if (o.side) tips.push(['🧭', `ลูกโทษส่วนใหญ่มาจากทีช็อตออก${sideTxt} (${o.tee[o.side]}/${o.tee.n} ครั้ง) · ลองเล็งเผื่อ${o.side === 'r' ? 'ซ้าย' : 'ขวา'} หรือใช้ไม้สั้นลงจากทีหลุมแคบ`]);
+  const worst = A.TROUBLE.slice(0, 3).map(([k, ic, nm]) => ({ k, ic, nm, T: o.t[k] })).filter(x => x.T.n && x.T.cost != null).sort((a, b) => b.T.cost * b.T.cnt - a.T.cost * a.T.cnt)[0];
+  if (worst && worst.T.cost >= 1) tips.push([worst.ic, `${worst.nm} แพงสุด: เสียเพิ่มราว ${sg(worst.T.cost)} สโตรกต่อหลุมเทียบหลุมปกติ · หลุมที่มี${worst.k === 'water' ? 'น้ำ' : worst.k === 'ob' ? ' OB ' : 'ป่า'}เล่นเซฟไว้ก่อน`]);
+  if (o.front + o.back >= 2 && (o.front === 0 || o.back === 0 || Math.max(o.front, o.back) >= 2 * Math.min(o.front, o.back))) tips.push(['⏱️', `ลูกโทษ${o.back > o.front ? 'หลัง 9 (' + o.back + ') มากกว่าหน้า 9 (' + o.front + ') · อาจเริ่มล้า ลองพักดื่มน้ำ/กินของว่าง' : 'หน้า 9 (' + o.front + ') มากกว่าหลัง 9 (' + o.back + ') · วอร์มให้พร้อมก่อนออกรอบ'}`]);
+  if (o.t.bunker.n) tips.push(['🏖️', `ลงบังเกอร์ ${o.t.bunker.n} หลุม · เซฟพาร์ได้ ${o.t.bunker.save}/${o.t.bunker.n}${o.t.bunker.save / o.t.bunker.n < 0.3 ? ' · ซ้อมทรายเพิ่มจะคุ้ม' : ''}`]);
+  const hot = H.filter(h => h.total >= 2).slice(0, 4).map(h => `<b>H${h.i + 1}</b> ${A.TROUBLE.filter(([k]) => h[k]).map(([k, ic]) => ic + '×' + h[k]).join(' ')}`);
+  return `<div class="card"><h2>⚠️ วิเคราะห์ลูกโทษ & บังเกอร์</h2>${whoChips(cands, pid)}
+    <div class="scroll"><table><tr><th class="l">ประเภท</th><th>ครั้ง</th><th>หลุม</th><th>เสียเพิ่ม<br>/หลุม</th></tr>${rows}</table></div>
+    <p class="muted" style="font-size:11px;margin:4px 0 0">เสียเพิ่ม = สกอร์เฉลี่ยหลุมที่โดน เทียบหลุมที่ไม่มีลูกโทษ/บังเกอร์ (${sg(o.base)} เทียบ Par)</p>
+    ${tips.map(([ic, t]) => `<div class="cn"><span>${ic}</span><div>${t}</div></div>`).join('')}
+    ${hot.length ? `<div class="note" style="margin-top:8px">🔥 <b>หลุมอันตรายของก๊วน</b>: ${hot.join(' · ')}</div>` : ''}</div>`;
+}
 function rSum() {
   const hc = K.hasHC(G), list = board().map(x => ({ ...x, m: K.more(G, x.p.id) })), played = list.filter(x => x.s.n), N = K.nHoles(G), two = N == 18;
   let pot = 0; list.forEach(x => pot += x.s.money);
@@ -1030,6 +1052,7 @@ function rSum() {
   ${parT ? `<div class="card"><h2>⛳ สกอร์เฉลี่ยตาม Par${two ? ' / หน้า-หลัง' : ''}</h2><div class="scroll"><table><tr><th class="l">ผู้เล่น</th><th>Par 3</th><th>Par 4</th><th>Par 5</th>${two ? '<th>OUT</th><th>IN</th>' : ''}<th>ดีสุด</th><th>แย่สุด</th></tr>${parT}</table></div></div>` : ''}
   ${shortT ? `<div class="card"><h2>🎯 พัตต์ & ลูกสั้น</h2><div class="scroll"><table><tr><th class="l">ผู้เล่น</th><th>พัตต์<br>/หลุม</th><th>พัตต์<br>/GIR</th><th>1 พัตต์</th><th>3 พัตต์+</th><th>ชิปลง</th><th>Scram-<br>bling</th><th>Bounce<br>back</th></tr>${shortT}</table></div></div>` : ''}
   <div class="card"><h2>🚫 ลูกโทษ & บังเกอร์</h2><div class="scroll"><table><tr><th class="l">ผู้เล่น</th><th>🌳</th><th>💧</th><th>🚫 OB</th><th>แต้มโทษ</th><th>🏖️</th><th>Sand save</th></tr>${penT}</table></div></div>
+  ${troubleCard(list)}
   <div class="card"><h2>🏌️ Tee-off</h2><div class="scroll"><table><tr><th class="l">ผู้เล่น</th><th>⬅</th><th>⬆</th><th>➡</th><th>Fairway<br>Par 4-5</th><th>สกอร์เมื่อ<br>ตีตรง</th><th>เมื่อ<br>ไม่ตรง</th></tr>${teeT}</table></div></div>
   ${cl.length ? `<div class="card"><h2>🏌️‍♂️ ระยะไม้ของฉัน (จากช็อตที่บันทึก)</h2><table><tr><th class="l">ไม้</th><th>ใช้</th><th>เฉลี่ย (${un})</th><th>ไกลสุด</th></tr>${cl.map(c => `<tr><td class="l"><b>${c.c}</b>${c.cat !== c.c ? ` <span class="muted">${c.cat}</span>` : ''}</td><td>${c.n}</td><td><b>${c.avg != null ? Math.round(c.avg * u) : '-'}</b></td><td>${c.max != null ? Math.round(c.max * u) : '-'}</td></tr>`).join('')}</table></div>` : ''}
   ${shotCard(list)}${diffCard()}
@@ -1207,7 +1230,7 @@ function rGang() {
 /* ---------- history (เก็บในเครื่อง) ---------- */
 function saveRound() {
   const r = { rid: CODE, date: G.meta.date, course: G.meta.course, tee: G.meta.tee, holes: K.nHoles(G), cr: G.meta.cr, slope: G.meta.slope, par: K.totalPar(G),
-    players: K.players(G).map(p => { const s = K.stats(G, p.id); return { name: p.name.trim(), gross: s.gross, net: s.net, par: s.par, n: s.n, putts: s.putts, g: s.g, money: s.money, diff: s.n === K.nHoles(G) ? s.hcp : null, dist: K.more(G, p.id).dist }; }) };
+    players: K.players(G).map(p => { const s = K.stats(G, p.id); return { name: p.name.trim(), gross: s.gross, net: s.net, par: s.par, n: s.n, putts: s.putts, g: s.g, money: s.money, diff: s.n === K.nHoles(G) ? s.hcp : null, dist: K.more(G, p.id).dist, tr: (m => ({ lost: m.lost, water: m.water, ob: m.ob, bunker: m.bunker }))(K.more(G, p.id)) }; }) };
   const d = gameReplayData(), ix = {}; d.players.forEach((p, n) => { ix[p.id] = 'p' + n; });
   const rk = o => { const x = {}; Object.entries(o || {}).forEach(([k, v]) => { if (ix[k]) x[ix[k]] = v; }); return x; };
   r.rp = { N: d.N, holes: d.holes, pars: d.pars, si: d.si, putts: rk(d.putts), center: d.center, players: d.players.map(p => ({ id: ix[p.id], name: p.name, color: p.color })), shots: rk(d.shots), scores: rk(d.scores) };

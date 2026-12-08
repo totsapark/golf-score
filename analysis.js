@@ -106,3 +106,36 @@ export function trend(hist, name) {
   return hist.map(r => ({ r, p: r.players.find(x => x.name === name && x.n) })).filter(x => x.p)
     .map(({ r, p }) => ({ date: r.date, course: r.course, toPar: Math.round((p.gross - p.par) * 18 / p.n * 10) / 10, putts: p.putts / p.n, gir: p.g / p.n * 100, diff: p.diff }));
 }
+
+/* ---------- ลูกโทษ & บังเกอร์ ----------
+ * ต่อประเภท: กี่ครั้ง หลุมไหน · สกอร์เฉลี่ยหลุมที่โดน เทียบหลุมปกติ (= เสียเพิ่มกี่สโตรกต่อครั้ง)
+ * ทิศทีช็อตของหลุมที่เข้าป่า/ตกน้ำ/OB (ดูว่าพลาดไปทางไหนบ่อย) · เซฟพาร์จากบังเกอร์
+ */
+export const TROUBLE = [['lost', '🌳', 'เข้าป่า/หาลูกไม่เจอ'], ['water', '💧', 'ตกน้ำ'], ['ob', '🚫', 'OB'], ['bunker', '🏖️', 'บังเกอร์']];
+export function trouble(G, pid) {
+  const o = { n: 0, over: 0, pen: 0, clean: { n: 0, sum: 0 }, t: {}, tee: { l: 0, s: 0, r: 0, n: 0 }, front: 0, back: 0 };
+  TROUBLE.forEach(([k]) => { o.t[k] = { cnt: 0, holes: [], n: 0, sum: 0, save: 0 }; });
+  for (let i = 0; i < nHoles(G); i++) {
+    const sc = score(G, pid, i); if (sc == null) continue;
+    const e = ent(G, pid, i), d = sc - par(G, i), pen = penOf(e), any = pen + (e.bunker || 0) > 0;
+    o.n++; o.over += d; o.pen += pen;
+    if (!any) { o.clean.n++; o.clean.sum += d; }
+    TROUBLE.forEach(([k]) => { const c = e[k] || 0; if (!c) return; const T = o.t[k]; T.cnt += c; T.n++; T.sum += d; T.holes.push(i); if (d <= 0) T.save++; });
+    if (pen) { if (e.tee) { o.tee[e.tee]++; o.tee.n++; } if (i < 9) o.front += pen; else o.back += pen; }
+  }
+  const base = o.clean.n ? o.clean.sum / o.clean.n : null;
+  TROUBLE.forEach(([k]) => { const T = o.t[k]; T.avg = T.n ? T.sum / T.n : null; T.cost = T.n && base != null ? T.avg - base : null; });
+  o.base = base;
+  const side = o.tee.n >= 2 ? (['l', 'r'].find(s => o.tee[s] / o.tee.n >= 0.6) || null) : null; o.side = side;
+  return o;
+}
+// หลุมอันตรายของก๊วน: รวมทุกคน หลุมไหนโดนลูกโทษ/บังเกอร์บ่อย
+export function troubleHoles(G) {
+  const out = [];
+  for (let i = 0; i < nHoles(G); i++) {
+    const c = { i, lost: 0, water: 0, ob: 0, bunker: 0, total: 0 };
+    players(G).forEach(p => { const e = ent(G, p.id, i); if (!e) return; TROUBLE.forEach(([k]) => { c[k] += e[k] || 0; c.total += e[k] || 0; }); });
+    if (c.total) out.push(c);
+  }
+  return out.sort((a, b) => b.total - a.total);
+}
