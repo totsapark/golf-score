@@ -1,8 +1,19 @@
 // เกมเสริม: Olympic และ Best one / Best two + สรุปเงินสุทธิของทุกเกม — คำนวณล้วน ไม่แตะหน้าจอหรือฐานข้อมูล
-import { players, watchers, nHoles, par, ent, score, net, hasHC, holeMoney, lunchHeads } from './golf.js';
+import { players, watchers, nHoles, par, ent, score, net, hasHC, holeMoney, lunchHeads, kinCap } from './golf.js';
 
 const arr = v => Array.isArray(v) ? v.filter(Boolean) : Object.values(v || {}).filter(Boolean);
 const settleOf = v => v === 'pot' ? 'pot' : 'direct';
+const capOf = v => Math.max(0, +v || 0);
+/* เพดานเงินที่ต้องจ่ายต่อคน (0 = ไม่จำกัด)
+ * คนที่เสียเกินเพดาน จ่ายแค่เพดาน · ยอดที่ลดลงหักจากคนที่ได้ตามสัดส่วน (ยอดรวมยังเป็นศูนย์ จ่ายกันลงตัว) */
+export function capNet(netv, cap) {
+  if (!cap) return { net: netv, capped: [] };
+  const ids = Object.keys(netv), lossRaw = ids.reduce((s, id) => s + Math.max(0, -netv[id]), 0), out = {}, capped = [];
+  ids.forEach(id => { const v = netv[id]; if (v < -cap) { out[id] = -cap; capped.push(id); } else out[id] = v; });
+  const loss = ids.reduce((s, id) => s + Math.max(0, -out[id]), 0), k = lossRaw ? loss / lossRaw : 1;
+  ids.forEach(id => { if (out[id] > 0) out[id] = Math.round(out[id] * k * 100) / 100; });
+  return { net: out, capped };
+}
 
 /* ---------- Olympic ----------
  * หลุมไหนมีคนลงด้วย 1 พัตต์ (หรือชิพลง) → ได้แต้มตามอันดับความไกลของลูกบนกรีน (เทียบกับทุกคนในหลุม)
@@ -10,7 +21,7 @@ const settleOf = v => v === 'pot' ? 'pot' : 'direct';
  * จบรอบคิดเงินตามส่วนต่างแต้ม: ทุกคู่จ่ายกัน (แต้มต่างกัน × บาทต่อแต้ม)
  * (ข้อมูลเก่าที่ใส่เป็นระยะฟุต pd ยังคิดได้: เรียงจากไกลไปใกล้)
  */
-export function olyCfg(G) { const o = G.meta?.oly || {}; return { on: !!o.on, rate: +o.rate || 0, mul: +o.mul || 2, settle: settleOf(o.settle) }; }
+export function olyCfg(G) { const o = G.meta?.oly || {}; return { on: !!o.on, rate: +o.rate || 0, mul: +o.mul || 2, settle: settleOf(o.settle), cap: capOf(o.cap) }; }
 export function olyHole(G, i) {
   const c = olyCfg(G), n = players(G).length, p = par(G, i);
   const q = players(G).map(pl => ({ id: pl.id, e: ent(G, pl.id, i), sc: score(G, pl.id, i) })).filter(x => x.e && x.sc != null && x.e.putt <= 1);
@@ -31,7 +42,8 @@ export function olympic(G) {
   }
   const total = Object.values(pts).reduce((a, b) => a + b, 0), netv = {};
   ps.forEach(p => { netv[p.id] = c.rate * (n * pts[p.id] - total); });
-  return { cfg: c, pts, ones, birds, holes, net: netv, missing };
+  const cp = capNet(netv, c.cap);
+  return { cfg: c, pts, ones, birds, holes, net: cp.net, raw: netv, capped: cp.capped, missing };
 }
 
 /* ---------- Best one / Best two ----------
@@ -40,7 +52,7 @@ export function olympic(G) {
  */
 export function bestCfg(G) {
   const b = G.meta?.best || {};
-  return { on: !!b.on, one: +b.one || 0, two: +b.two || 0, by: b.by === 'net' ? 'net' : 'gross', settle: settleOf(b.settle),
+  return { on: !!b.on, one: +b.one || 0, two: +b.two || 0, by: b.by === 'net' ? 'net' : 'gross', settle: settleOf(b.settle), cap: capOf(b.cap),
     matches: arr(b.matches).map(m => ({ a: arr(m.a), b: arr(m.b) })) };
 }
 export function validMatches(G) {
@@ -77,11 +89,12 @@ export function best(G) {
   const c = bestCfg(G), ms = validMatches(G).map(m => bestMatch(G, m)), netv = {};
   players(G).forEach(p => { netv[p.id] = 0; });
   ms.forEach(m => Object.entries(m.net).forEach(([id, v]) => { netv[id] = (netv[id] || 0) + v; }));
-  return { cfg: c, matches: ms, net: netv };
+  const cp = capNet(netv, c.cap);
+  return { cfg: c, matches: ms, net: cp.net, raw: netv, capped: cp.capped };
 }
 
 /* ---------- สรุปเงินสุทธิ ----------
- * กินตัง → เข้ากองกลาง · Olympic / Best: แบบ "จ่ายกันเอง" = ได้/เสียตามยอด, แบบ "เข้ากองกลาง" = คนที่ติดลบจ่ายเข้ากอง
+ * กินตัง → เข้ากองกลาง (เกินเพดานจ่ายแค่เพดาน) · Olympic / Best: แบบ "จ่ายกันเอง" = ได้/เสียตามยอด, แบบ "เข้ากองกลาง" = คนที่ติดลบจ่ายเข้ากอง
  * ค่าข้าว: หักกองกลางก่อน ขาดเท่าไหร่หารคนกินข้าว (ผู้เล่น + ผู้ชมที่ร่วม)
  * สุทธิ = จ่ายเข้ากอง + ค่าข้าวส่วนที่ขาด − เงินที่ได้จากเกมแบบจ่ายกันเอง (บวก = ต้องจ่าย, ลบ = ได้รับ)
  */
@@ -89,6 +102,7 @@ export function settlement(G) {
   const O = olympic(G), B = best(G), ps = players(G), per = {};
   ps.forEach(p => { per[p.id] = { kin: 0, oly: O.cfg.on ? O.net[p.id] : 0, best: B.cfg.on ? B.net[p.id] || 0 : 0, potIn: 0, direct: 0 }; });
   for (let i = 0; i < nHoles(G); i++) Object.entries(holeMoney(G, i).pay).forEach(([id, v]) => { if (per[id]) per[id].kin += v; });
+  const kc = kinCap(G); ps.forEach(p => { const r = per[p.id]; r.kinRaw = r.kin; if (kc && r.kin > kc) r.kin = kc; });
   ps.forEach(p => {
     const r = per[p.id]; r.potIn = r.kin;
     [['oly', O.cfg], ['best', B.cfg]].forEach(([k, c]) => { if (!c.on) return; if (c.settle === 'pot') r.potIn += Math.max(0, -r[k]); else r.direct += r[k]; });

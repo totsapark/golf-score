@@ -45,7 +45,18 @@ export function pc(a, b) { return b ? Math.round(a / b * 100) + '%' : '-'; }
 export function av(a, b, dp = 1) { return b ? (a / b).toFixed(dp) : '-'; }
 // เปิด/ปิดกินตัง (ค่าเริ่มต้น: เปิด)
 export function moneyOn(G) { return G.meta?.money !== false; }
-export function amounts(G) { const a = G.meta?.amounts || [30, 20, 10]; return [0, 1, 2].map(k => +a[k] || 0); }
+// จำนวนคนซวย: L = อันดับท้ายที่เสียทุกหลุม (สุดท้าย, รองสุดท้าย, ...), R = จำนวนอันดับที่สุ่มเพิ่ม
+// ก๊วนเก่าไม่มี nLast/nRand → แปลงจากรูปแบบเดิม (last2 = 2 ท้าย + สุ่ม 1, rand3 = สุ่ม 3)
+export const MAXP = 20;
+export function moneyCfg(G) {
+  const m = G.meta || {}, old = m.moneyMode === 'last2';
+  const L = m.nLast != null ? +m.nLast || 0 : old ? 2 : 0, R = m.nRand != null ? +m.nRand || 0 : old ? 1 : 3;
+  return { L: Math.max(0, Math.min(MAXP - 1, L)), R: Math.max(0, Math.min(MAXP, R)) };
+}
+// ช่องเงิน: amounts[0..L-1] = อันดับท้าย, amounts[L..L+R-1] = สุ่มครั้งที่ 1..R
+export function amounts(G) { const { L, R } = moneyCfg(G), a = G.meta?.amounts || [30, 20, 10]; return Array.from({ length: Math.max(1, L + R) }, (_, k) => +(a[k] ?? a[a.length - 1] ?? 10) || 0); }
+// เพดานเงินสุ่มซวยต่อคนต่อรอบ (0 = ไม่จำกัด)
+export function kinCap(G) { return Math.max(0, +G.meta?.kinCap || 0); }
 
 function hsh(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
 // เรียงอันดับของหลุม (ใช้กติกาเสมอ: all = เสมอเสียทุกคน, putt = ตัดด้วยพัตต์, one = สุ่มคงที่ 1 คน)
@@ -56,9 +67,8 @@ export function holeOrder(G, i) {
     return { id: p.id, sc, k: t === 'putt' ? sc + '|' + pt : t === 'one' ? p.id : String(sc), t: t === 'putt' ? pt : t === 'one' ? hsh(code + i + p.id) : 0 };
   }).filter(x => x.sc != null).sort((a, b) => a.sc - b.sc || a.t - b.t);
 }
-// รูปแบบกินตัง: last2 = 2 อันดับสุดท้ายเสียทุกหลุม + สุ่มอีก 1 อันดับจากทุกคน (รวม 2 อันดับท้ายด้วย)
-//               rand3 = สุ่ม 3 อันดับ (ก๊วนเก่าที่ไม่ได้ระบุ ใช้แบบนี้)
-export function moneyMode(G) { return G.meta?.moneyMode === 'last2' ? 'last2' : 'rand3'; }
+// รูปแบบ (ไว้แสดงผล): last = มีอันดับท้ายเสียประจำ, rand = สุ่มอย่างเดียว
+export function moneyMode(G) { return moneyCfg(G).L ? 'last2' : 'rand3'; }
 // สุ่มอันดับ (ไม่ซ้ำ) จาก 1..n
 export function makePicks(n, k = 3) {
   k = Math.min(k, n); const arr = Array.from({ length: n }, (_, j) => j + 1), out = [];
@@ -66,36 +76,47 @@ export function makePicks(n, k = 3) {
   for (let j = 0; j < k; j++) out.push(arr.splice(rnd(arr.length), 1)[0]);
   return out;
 }
-export function drawPicks(G, n) { return makePicks(n, moneyMode(G) === 'last2' ? 1 : 3); }
+export function drawPicks(G, n) { return makePicks(n, moneyCfg(G).R); }
+// ผลสุ่มของหลุม เก็บจำนวนอันดับท้าย L ไว้ด้วย (เปลี่ยนตั้งค่ากลางรอบ หลุมที่สุ่มไปแล้วไม่เปลี่ยน)
+export function newDraw(G, n) { const L = moneyCfg(G).L; return { picks: drawPicks(G, n), L, mode: L ? 'last2' : 'rand3', t: Date.now() }; }
+function drawL(G, D) {
+  if (D.L != null) return +D.L || 0;
+  if (D.mode) return D.mode === 'last2' ? 2 : 0;
+  return (D.picks || []).length > 1 ? 0 : moneyCfg(G).L; // ผลสุ่มรุ่นแรกสุด
+}
 // เงินของหลุม
-// rand3: picks[k] = อันดับที่สุ่มได้ครั้งที่ k → จ่าย amounts[k] (คนเดียวโดนหลายครั้ง จ่ายยอดสูงสุดครั้งเดียว)
-// last2: อันดับสุดท้ายจ่าย amounts[0], รองสุดท้ายจ่าย amounts[1] (เสมอกันจนโดนทั้งคู่ จ่ายยอดสูงกว่าครั้งเดียว)
-//        + อันดับที่สุ่มได้จ่าย amounts[2] เพิ่ม (2 อันดับท้ายโดนสุ่มซ้ำ ก็จ่ายเพิ่ม)
+// อันดับท้าย: สุดท้ายจ่าย amounts[0], รองสุดท้าย amounts[1], ... (เสมอกันจนโดนหลายช่อง จ่ายยอดสูงสุดครั้งเดียว)
+// สุ่ม: อันดับที่สุ่มได้ครั้งที่ k จ่าย amounts[L+k] เพิ่มจากอันดับท้าย (โดนสุ่มหลายครั้งเพราะเสมอ จ่ายยอดสูงสุดครั้งเดียว)
 export function holeMoney(G, i) {
-  const res = { pay: {}, hits: [], done: holeDone(G, i), picks: moneyOn(G) ? G.draws?.[hk(i)]?.picks || null : null, mode: G.draws?.[hk(i)]?.mode || moneyMode(G) };
-  if (!G.draws?.[hk(i)]?.mode && res.picks && res.picks.length > 1) res.mode = 'rand3'; // หลุมที่สุ่มไว้ก่อนมีรูปแบบใหม่
-  if (!res.done || !res.picks) return res;
-  const ord = holeOrder(G, i), am = amounts(G), n = ord.length;
+  const D = moneyOn(G) ? G.draws?.[hk(i)] : null;
+  const res = { pay: {}, hits: [], done: holeDone(G, i), picks: D ? D.picks || [] : null, L: D ? drawL(G, D) : moneyCfg(G).L };
+  res.mode = res.L ? 'last2' : 'rand3';
+  if (!res.done || !D) return res;
+  const ord = holeOrder(G, i), am = amounts(G), n = ord.length, L = res.L, C = moneyCfg(G);
+  // เงินตามบทบาทจากตั้งค่าปัจจุบัน (หลุมที่สุ่มตอนตั้งจำนวนต่างจากนี้ ใช้ช่องที่ใกล้ที่สุด)
+  // ผลสุ่มรุ่นก่อนที่ไม่ได้เก็บ L ไว้ ใช้ช่องเงินตามตำแหน่งแบบเดิม
+  const pos = D.L == null, at = x => +(am[x] ?? am[am.length - 1]) || 0;
+  const lastAmt = j => at(pos ? j : Math.min(j, Math.max(0, C.L - 1))), randAmt = k => at(pos ? L + k : C.L + Math.min(k, Math.max(0, C.R - 1)));
   const group = r => { const key = ord[r - 1].k; return ord.filter(y => y.k === key).map(y => y.id); };
-  if (res.mode === 'last2') {
-    const fixed = {};
-    [[n, am[0], 'last'], [n - 1, am[1], 'last2']].forEach(([r, a, kind]) => {
-      if (r < 1 || n < 2) return; const who = group(r);
-      if (!res.hits.some(h => h.who.join() === who.join())) res.hits.push({ rank: r, amount: a, who, kind });
-      who.forEach(id => { fixed[id] = Math.max(fixed[id] || 0, a); });
-    });
-    Object.assign(res.pay, fixed);
-    const r = res.picks[0];
-    if (r && r <= n) { const who = group(r); res.hits.push({ rank: r, amount: am[2], who, kind: 'rand' }); who.forEach(id => { res.pay[id] = (res.pay[id] || 0) + am[2]; }); }
-    return res;
+  if (n < 2) return res;
+  const fixed = {}, rnd = {};
+  for (let j = 0; j < L; j++) {
+    const r = n - j; if (r < 1) break; const who = group(r), a = lastAmt(j);
+    if (!res.hits.some(h => h.kind === 'last' && h.who.join() === who.join())) res.hits.push({ rank: r, amount: a, who, kind: 'last', j });
+    who.forEach(id => { fixed[id] = Math.max(fixed[id] || 0, a); });
   }
   res.picks.forEach((r, k) => {
-    if (r > n) return;
-    const who = group(r);
-    res.hits.push({ rank: r, amount: am[k], who, kind: 'rand' });
-    who.forEach(id => { res.pay[id] = Math.max(res.pay[id] || 0, am[k]); });
+    if (r > n) return; const who = group(r), a = randAmt(k);
+    res.hits.push({ rank: r, amount: a, who, kind: 'rand', k });
+    who.forEach(id => { rnd[id] = Math.max(rnd[id] || 0, a); });
   });
+  [fixed, rnd].forEach(o => Object.entries(o).forEach(([id, v]) => { res.pay[id] = (res.pay[id] || 0) + v; }));
   return res;
+}
+// ยอดสุ่มซวยของคนนี้จนถึงหลุม i (รวม) หลังใช้เพดาน → { raw, paid, capped }
+export function kinTotal(G, pid, upto = nHoles(G) - 1) {
+  let raw = 0; for (let i = 0; i <= upto; i++) raw += holeMoney(G, i).pay[pid] || 0;
+  const c = kinCap(G), paid = c ? Math.min(raw, c) : raw; return { raw, paid, capped: paid < raw };
 }
 export function stats(G, pid) {
   let gross = 0, pr = 0, putts = 0, n = 0, g = 0, st = 0, l = 0, r = 0, money = 0, ags = 0, nt = 0;
@@ -106,6 +127,7 @@ export function stats(G, pid) {
     if (e?.tee === 's') st++; if (e?.tee === 'l') l++; if (e?.tee === 'r') r++;
     money += holeMoney(G, i).pay[pid] || 0;
   }
+  const moneyRaw = money; if (kinCap(G)) money = Math.min(money, kinCap(G));
   const tp = totalPar(G), cr0 = +G.meta?.cr, sl = +G.meta?.slope || 113;
   let hcp = null, ch = null;
   if (n) {
@@ -113,7 +135,7 @@ export function stats(G, pid) {
     let d = (113 / sl) * (ags - cr) * (18 / n); d = Math.max(-10, Math.min(54, d)); hcp = Math.round(d * 10) / 10;
     ch = Math.round(hcp * (N == 9 ? 0.5 : 1) * sl / 113 + ((cr0 || tp) - tp));
   }
-  return { gross, par: pr, putts, n, g, st, l, r, money, hcp, ch, net: nt };
+  return { gross, par: pr, putts, n, g, st, l, r, money, moneyRaw, hcp, ch, net: nt };
 }
 export function more(G, pid) {
   const o = { dist: [0, 0, 0, 0, 0, 0, 0, 0], pt: { 3: [0, 0, 0], 4: [0, 0, 0], 5: [0, 0, 0] }, out: [0, 0, 0], inn: [0, 0, 0], one: 0, three: 0, chip: 0, gPutt: 0,

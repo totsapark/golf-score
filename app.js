@@ -7,7 +7,7 @@ import qrcode from './vendor/qrcode.mjs';
 import { initLang, tr, shortDate } from './i18n.js';
 import { createMap, createReplay, satLayer, nativeZoom, srcTpl, chosenSource, sourceNz, findSources, CLUB_MAIN, CLUB_SUB, CLUB_ORDER, clubCat, SAT, personIcon, searchCourses, importOSM } from './map.js';
 
-const APPVER = '2.35.0';
+const APPVER = '2.36.0';
 const $app = document.getElementById('app');
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock');
 const DEV = MOCK ? sessionStorage : localStorage;   // ตัวตนของเครื่อง (mock = แยกต่อแท็บเพื่อทดสอบ)
@@ -36,7 +36,7 @@ function today() { const d = new Date(); return d.getFullYear() + '-' + String(d
 function thDate(s) { return shortDate(s); }
 function ago(t) { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'เมื่อกี้' : s < 3600 ? Math.round(s / 60) + ' นาทีที่แล้ว' : Math.round(s / 3600) + ' ชม.ที่แล้ว'; }
 async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-const COLORS = ['#2e7d32', '#ef6c00', '#6a1b9a', '#1565c0', '#c62828', '#00838f', '#5d4037', '#ad1457', '#558b2f', '#283593'];
+const COLORS = ['#2e7d32', '#ef6c00', '#6a1b9a', '#1565c0', '#c62828', '#00838f', '#5d4037', '#ad1457', '#558b2f', '#283593', '#f9a825', '#4527a0', '#00695c', '#d84315', '#37474f', '#8e24aa', '#0277bd', '#9e9d24', '#6d4c41', '#e91e63'];
 function newCode() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', a = new Uint32Array(6); crypto.getRandomValues(a); return [...a].map(x => A[x % A.length]).join(''); }
 const slug = s => s.trim().toLowerCase().replace(/[.#$\[\]\/\s]+/g, '-').slice(0, 60);
 
@@ -218,7 +218,7 @@ function autoDraw() {
   if (!G) return;
   const n = K.players(G).length; if (n < 2 || !K.moneyOn(G)) return;
   for (let i = 0; i < K.nHoles(G); i++) if (K.holeDone(G, i) && !G.draws?.[hk(i)] && Date.now() - lastEdit(i) >= DRAW_DELAY)
-    ST.txn(`games/${CODE}/draws/${hk(i)}`, cur => cur || { picks: K.drawPicks(G, n), mode: K.moneyMode(G), t: Date.now() }).catch(() => {});
+    ST.txn(`games/${CODE}/draws/${hk(i)}`, cur => cur || K.newDraw(G, n)).catch(() => {});
 }
 setInterval(() => { if (UI.view === 'game') autoDraw(); }, 4000);
 function drawPopups() {
@@ -228,20 +228,32 @@ function drawPopups() {
   if (firstSnap || !fresh.length || !K.moneyOn(G)) return;
   fresh.forEach(h => showDraw(+h.slice(1)));
 }
-// ชื่อช่องเงิน 3 ช่อง ตามรูปแบบกินตัง
-const MLAB = { last2: ['อันดับสุดท้าย', 'รองสุดท้าย', '🎲 สุ่ม 1 อันดับ'], rand3: ['สุ่มครั้งที่ 1', 'สุ่มครั้งที่ 2', 'สุ่มครั้งที่ 3'] };
-const MMODES = [['last2', '2 อันดับท้าย + สุ่ม 1'], ['rand3', 'สุ่ม 3 อันดับ']];
-function hitLabel(h, k, mode) {
-  if (h.kind === 'last') return `<span>อันดับสุดท้าย</span> <span class="muted">(${h.rank})</span>`;
-  if (h.kind === 'last2') return `<span>รองสุดท้าย</span> <span class="muted">(${h.rank})</span>`;
-  return mode === 'last2' ? `<span>🎲 สุ่มได้อันดับ</span> <b>${h.rank}</b>` : `<span>ครั้งที่</span> ${k + 1}: <span>อันดับ</span> <b>${h.rank}</b>`;
+// ชื่อช่องเงิน: L ช่องแรก = อันดับท้าย, ที่เหลือ = สุ่มครั้งที่ 1..R
+function mlab(L, R, k) {
+  if (k < L) return k === 0 ? 'อันดับสุดท้าย' : k === 1 ? 'รองสุดท้าย' : `<span>อันดับท้ายที่</span> ${k + 1}`;
+  return R === 1 ? '🎲 สุ่ม 1 อันดับ' : `🎲 <span>สุ่มครั้งที่</span> ${k - L + 1}`;
 }
+// คำอธิบายสุ่มซวย เช่น "2 อันดับท้ายเสีย + สุ่มอีก 1 อันดับจากทุกคน · จ่ายสูงสุด 300 บาท/คน"
+function kinDesc(L, R, cap) {
+  const t = L && R ? `${L} <span>อันดับท้ายเสีย</span> + <span>สุ่มอีก</span> ${R} <span>อันดับจากทุกคน</span>` : L ? `${L} <span>อันดับท้ายเสียทุกหลุม</span>` : R ? `<span>สุ่ม</span> ${R} <span>อันดับทุกหลุม</span>` : '<span>ยังไม่ได้เลือกจำนวนคนซวย</span>';
+  return t + (cap ? ` · 🔒 <span>จ่ายสูงสุด</span> ${cap} <span>บาท/คน</span>` : '');
+}
+function hitLabel(h, mo) {
+  if (h.kind === 'last') return `${mlab(99, 0, h.j)} <span class="muted">(${h.rank})</span>`;
+  return mo.picks.length === 1 ? `<span>🎲 สุ่มได้อันดับ</span> <b>${h.rank}</b>` : `<span>ครั้งที่</span> ${h.k + 1}: <span>อันดับ</span> <b>${h.rank}</b>`;
+}
+// ปุ่ม − ตัวเลข ＋ (จำนวนคนซวย)
+const stepBox = (lab, attrs, v, dis = '') => `<div><label class="lb" style="margin-top:0">${lab}</label><div class="cnt"><button type="button" ${dis} ${attrs} data-d="-1">−</button><b>${v}</b><button type="button" ${dis} ${attrs} data-d="1">＋</button></div></div>`;
 function showDraw(i) {
   const d = dlg(`<p><b>🎲 สุ่มเงินหลุม ${i + 1}</b></p><div class="dice">🎲</div><p class="muted">กำลังสุ่ม...</p>`);
   setTimeout(() => {
-    const mo = K.holeMoney(G, i), P = G.players || {};
-    d.querySelector('.dlgbox').innerHTML = `<p><b>🎲 ผลสุ่มหลุม ${i + 1}</b></p>${mo.hits.map((h, k) => `<div class="pick"><span>${hitLabel(h, k, mo.mode)}<br><b>${h.who.map(id => esc(P[id]?.name)).join(', ')}</b></span><span class="pay">${h.amount}฿</span></div>`).join('') || '<p class="muted">ไม่มีใครโดน</p>'}
-      ${amWatch() ? '<p>👀 ลุ้นอย่างเดียว</p>' : mo.pay[ME] ? `<p class="pay">คุณเสีย ${mo.pay[ME]} บาท 😅</p>` : '<p>คุณรอด 😎</p>'}<button class="btn full" data-r>ตกลง</button>`;
+    const mo = K.holeMoney(G, i), P = G.players || {}, cap = K.kinCap(G), my = mo.pay[ME] || 0;
+    const before = i ? K.kinTotal(G, ME, i - 1).paid : 0, after = K.kinTotal(G, ME, i).paid, real = after - before;
+    const mine = amWatch() ? '<p>👀 ลุ้นอย่างเดียว</p>' : !my ? '<p>คุณรอด 😎</p>'
+      : cap && real < my ? `<p class="pay">คุณโดน ${my} บาท</p><p>🔒 <span>ครบเพดาน</span> ${cap} <span>บาทแล้ว</span> · ${real ? `<span>จ่ายจริง</span> ${real} <span>บาท</span>` : '<span>ไม่ต้องจ่ายเพิ่ม</span> 😎'}</p>`
+      : `<p class="pay">คุณเสีย ${my} บาท 😅</p>${cap ? `<p class="muted" style="font-size:12px">🔒 <span>รวมแล้ว</span> ${after}/${cap} <span>บาท</span></p>` : ''}`;
+    d.querySelector('.dlgbox').innerHTML = `<p><b>${mo.picks.length ? '🎲 ผลสุ่มหลุม' : '💸 คนซวยหลุม'} ${i + 1}</b></p>${mo.hits.map(h => `<div class="pick"><span>${hitLabel(h, mo)}<br><b>${h.who.map(id => esc(P[id]?.name)).join(', ')}</b></span><span class="pay">${h.amount}฿</span></div>`).join('') || '<p class="muted">ไม่มีใครโดน</p>'}
+      ${mine}<button class="btn full" data-r>ตกลง</button>`;
     d.addEventListener('click', e => { if (e.target.closest('[data-r]')) d.remove(); });
   }, 1400);
 }
@@ -466,16 +478,19 @@ function rCreate() {
     <div class="trow"><span style="flex:1"><b>🎲 สุ่มซวย</b><br><span class="muted" style="font-size:12px">เกมเงินรายหลุม</span></span><button class="sw on" id="c_money" type="button"></button></div>
     <div id="c_moneyopts">
     
-    <label class="lb">รูปแบบ</label><div class="seg" id="c_mode">${MMODES.map(([v, t], k) => `<button data-v="${v}" class="${k ? '' : 'on'}">${t}</button>`).join('')}</div>
-    <div class="grid3">${[20, 20, 10].map((a, k) => `<div><label class="lb" id="c_l${k + 1}">${MLAB.last2[k]}</label><input id="c_a${k + 1}" type="number" inputmode="numeric" value="${a}"></div>`).join('')}</div>
+    <label class="lb">จำนวนคนซวยต่อหลุม</label><div class="grid2" id="c_cnt"></div>
+    <label class="lb">💰 เงินต่อหลุม (บาท)</label><div class="grid3" id="c_amts"></div>
+    <label class="lb">🔒 จ่ายสูงสุดต่อคน ทั้งรอบ (บาท)</label><input id="c_kcap" type="number" inputmode="numeric" placeholder="เว้นว่าง = ไม่จำกัด">
     <label class="lb">จัดอันดับด้วย</label><div class="seg" id="c_by"><button data-v="gross" class="on">Gross</button><button data-v="net">Net (หักแต้มต่อ)</button></div>
     <label class="lb">อันดับที่โดนมีคนเสมอกัน</label><div class="seg" id="c_tie"><button data-v="all" class="on">เสียทุกคน</button><button data-v="putt">ตัดด้วยพัตต์</button><button data-v="one">สุ่ม 1 คน</button></div></div>
     <div class="trow" style="margin-top:12px"><span style="flex:1"><b>🥇 Olympic</b><br><span class="muted" style="font-size:12px">1 พัตต์ได้แต้มตามความไกล · เบอร์ดี้คูณแต้ม</span></span><button class="sw" id="c_oly" type="button"></button></div>
     <div id="c_olyopts" style="display:none"><div class="grid2"><div><label class="lb">บาท / แต้ม</label><input id="c_orate" type="number" inputmode="numeric" value="10"></div><div><label class="lb">เบอร์ดี้ขึ้นไป คูณ</label><input id="c_omul" type="number" inputmode="numeric" value="2"></div></div>
+      <label class="lb">🔒 จ่ายสูงสุดต่อคน (บาท)</label><input id="c_ocap" type="number" inputmode="numeric" placeholder="เว้นว่าง = ไม่จำกัด">
       <label class="lb">เงิน Olympic</label><div class="seg" id="c_oset">${SETTLE.map(([v, t], k) => `<button data-v="${v}" class="${k ? '' : 'on'}">${t}</button>`).join('')}</div></div>
     <div class="trow" style="margin-top:12px"><span style="flex:1"><b>🤝 Best one / Best two</b><br><span class="muted" style="font-size:12px">แบ่งทีม · นับชนะรายหลุม · จ่ายทีเดียวตอนจบ</span></span><button class="sw" id="c_best" type="button"></button></div>
     <div id="c_bestopts" style="display:none"><div class="grid2"><div><label class="lb">Best one (บาท/หลุม/คน)</label><input id="c_b1" type="number" inputmode="numeric" value="20"></div><div><label class="lb">Best two (บาท/หลุม/คน)</label><input id="c_b2" type="number" inputmode="numeric" value="20"></div></div>
       <label class="lb">นับสกอร์</label><div class="seg" id="c_bby"><button data-v="gross" class="on">Gross</button><button data-v="net">Net</button></div>
+      <label class="lb">🔒 จ่ายสูงสุดต่อคน (บาท)</label><input id="c_bcap" type="number" inputmode="numeric" placeholder="เว้นว่าง = ไม่จำกัด">
       <label class="lb">เงิน Best</label><div class="seg" id="c_bset">${SETTLE.map(([v, t], k) => `<button data-v="${v}" class="${k ? '' : 'on'}">${t}</button>`).join('')}</div>
       <p class="muted" style="font-size:12px;margin:6px 0 0">👥 แบ่งทีมได้ในแท็บก๊วน หลังเพื่อนเข้าก๊วนแล้ว</p></div>
     </div>
@@ -483,8 +498,17 @@ function rCreate() {
   <button class="btn sec full" data-act="home">ยกเลิก</button>`;
   document.getElementById('c_tee').addEventListener('click', e => { const b = e.target.closest('[data-tee]'); if (!b) return; document.querySelectorAll('#c_tee [data-tee]').forEach(x => x.classList.toggle('on', x === b)); });
   document.getElementById('c_role').addEventListener('click', e => { const b = e.target.closest('button'); if (b) document.getElementById('c_lunchw').style.display = b.dataset.v === 'watch' ? '' : 'none'; });
-  document.getElementById('c_mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const m = b.dataset.v, def = m === 'last2' ? [20, 20, 10] : [30, 20, 10];
-    [1, 2, 3].forEach(k => { document.getElementById('c_l' + k).textContent = MLAB[m][k - 1]; document.getElementById('c_a' + k).value = def[k - 1]; }); });
+  // จำนวนคนซวย: อันดับท้าย L + สุ่ม R · ช่องเงินเพิ่ม/ลดตาม (จำค่าที่พิมพ์ไว้)
+  const CM = UI.cMoney = { L: 2, R: 1, last: [20, 20], rand: [10] };
+  const keep = () => document.querySelectorAll('#c_amts input').forEach(x => { const k = +x.dataset.k; if (k < CM.L) CM.last[k] = +x.value || 0; else CM.rand[k - CM.L] = +x.value || 0; });
+  const drawCnt = () => {
+    document.getElementById('c_cnt').innerHTML = stepBox('อันดับท้ายเสียทุกหลุม', 'data-cm="L"', CM.L) + stepBox('🎲 สุ่มเพิ่ม (อันดับ)', 'data-cm="R"', CM.R);
+    document.getElementById('c_amts').innerHTML = Array.from({ length: CM.L + CM.R }, (_, k) => { const v = k < CM.L ? CM.last[k] ?? CM.last[CM.last.length - 1] ?? 10 : CM.rand[k - CM.L] ?? CM.rand[CM.rand.length - 1] ?? 10;
+      return `<div><label class="lb">${mlab(CM.L, CM.R, k)}</label><input data-k="${k}" type="number" inputmode="numeric" value="${v}"></div>`; }).join('') || '<p class="muted" style="grid-column:1/-1">ยังไม่ได้เลือกจำนวนคนซวย</p>';
+  };
+  drawCnt();
+  document.getElementById('c_cnt').addEventListener('click', e => { const b = e.target.closest('[data-cm]'); if (!b) return; keep(); const k = b.dataset.cm;
+    CM[k] = Math.max(0, Math.min(k === 'L' ? K.MAXP - 1 : 10, CM[k] + +b.dataset.d)); drawCnt(); });
   document.getElementById('c_money').onclick = e => { const on = e.currentTarget.classList.toggle('on'); document.getElementById('c_moneyopts').style.display = on ? '' : 'none';  };
   [['c_oly', 'c_olyopts'], ['c_best', 'c_bestopts']].forEach(([sw, box]) => { document.getElementById(sw).onclick = e => { const on = e.currentTarget.classList.toggle('on'); document.getElementById(box).style.display = on ? '' : 'none'; }; });
   $app.querySelectorAll('.seg').forEach(s => s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }));
@@ -503,9 +527,9 @@ async function doCreate() {
   let code; for (let k = 0; k < 5; k++) { code = newCode(); if (!(await ST.get('games/' + code + '/meta'))) break; }
   const holes = +seg('c_holes'), cid = UI.pendGeo?.d?.cid || (course ? slug(course) : ''), lib = UI.pendGeo?.d?.lib || (cid ? UI.courses?.[cid] || UI.courses?.[slug(course)] : null);
   const meta = { code, course, cid, date: v('c_date') || today(), tee: document.querySelector('#c_tee .on')?.dataset.tee || lib?.tee || '', holes, cr: lib?.cr || '', slope: lib?.slope || '',
-    pinHash: await sha(code + ':' + pin), amounts: [+v('c_a1') || 0, +v('c_a2') || 0, +v('c_a3') || 0], moneyBy: seg('c_by'), tieRule: seg('c_tie'), moneyMode: seg('c_mode'), money: document.getElementById('c_money').classList.contains('on'),
-    oly: { on: document.getElementById('c_oly').classList.contains('on'), rate: +v('c_orate') || 0, mul: +v('c_omul') || 2, settle: seg('c_oset') },
-    best: { on: document.getElementById('c_best').classList.contains('on'), one: +v('c_b1') || 0, two: +v('c_b2') || 0, by: seg('c_bby'), settle: seg('c_bset'), matches: [{ n: 1, a: [], b: [] }] }, host: UID, lunch: '', createdAt: Date.now(), penIn: true };
+    pinHash: await sha(code + ':' + pin), amounts: [...document.querySelectorAll('#c_amts input')].map(x => +x.value || 0), nLast: UI.cMoney.L, nRand: UI.cMoney.R, moneyMode: UI.cMoney.L ? 'last2' : 'rand3', kinCap: +v('c_kcap') || 0, moneyBy: seg('c_by'), tieRule: seg('c_tie'), money: document.getElementById('c_money').classList.contains('on'),
+    oly: { on: document.getElementById('c_oly').classList.contains('on'), rate: +v('c_orate') || 0, mul: +v('c_omul') || 2, settle: seg('c_oset'), cap: +v('c_ocap') || 0 },
+    best: { on: document.getElementById('c_best').classList.contains('on'), one: +v('c_b1') || 0, two: +v('c_b2') || 0, by: seg('c_bby'), settle: seg('c_bset'), cap: +v('c_bcap') || 0, matches: [{ n: 1, a: [], b: [] }] }, host: UID, lunch: '', createdAt: Date.now(), penIn: true };
   const pid = 'p' + Date.now().toString(36); meta.hostPid = pid;
   const game = { meta, players: { [pid]: { name, hc: v('c_hc'), uid: UID, color: COLORS[0], joinedAt: Date.now(), host: true, ...(seg('c_role') === 'watch' ? { role: 'watch', lunch: seg('c_lunch') === '1', hc: '' } : {}) } }, holes: {} };
   const pg = UI.pendGeo?.d, P = pg ? parsOf(pg) : { pars: lib?.pars || {}, si: lib?.si || {}, n: Object.keys(lib?.pars || {}).length };
@@ -534,7 +558,7 @@ function rJoin() {
       ${list.map(p => `<button class="btn sec full" data-act="claim" data-v="${p.id}" style="text-align:left">${p.role === 'watch' ? '👀 ' : '⛳ '}${esc(p.name)}${p.role === 'watch' ? ' <span class="muted">(ผู้ชม)</span>' : ''}${p.uid && p.uid !== UID ? ' <span class="muted">(ใช้อยู่ในเครื่องอื่น)</span>' : ''}</button>`).join('') || '<p class="muted">ยังไม่มีใครในก๊วน</p>'}
       </div>
       <div class="card"><h2>＋ เข้าก๊วนใหม่</h2><div class="grid2"><div><label class="lb">ชื่อ</label><input id="j_name" placeholder="ชื่อเล่น"></div><div><label class="lb">แต้มต่อ (ถ้าตี)</label><input id="j_hc" type="number" inputmode="numeric" placeholder="ไม่ต่อเว้นว่าง"></div></div>
-        ${nP < 10 ? '<button class="btn full big-btn" data-act="joinnew">⛳ ตีด้วย · จดสกอร์ตัวเอง</button>' : '<div class="note">ผู้เล่นเต็ม 10 คนแล้ว</div>'}
+        ${nP < K.MAXP ? '<button class="btn full big-btn" data-act="joinnew">⛳ ตีด้วย · จดสกอร์ตัวเอง</button>' : `<div class="note"><span>ผู้เล่นเต็ม</span> ${K.MAXP} <span>คนแล้ว</span></div>`}
         <button class="btn sec full big-btn" data-act="joinwatch">👀 ไม่ได้ตี · ดูและลุ้นอย่างเดียว</button>
         <p class="muted" style="font-size:12px;margin:6px 0 0">ผู้ชมเห็นคะแนนสดทุกแท็บ แต่ไม่ถูกนับอันดับและไม่โดนกินตัง</p></div>`;
   });
@@ -618,7 +642,7 @@ function rHole() {
     <button class="chip-l ${G.players[ME].lunch !== false ? 'on' : ''}" style="margin-top:10px;padding:9px 14px;font-size:14px" data-act="lunchw" data-v="${ME}">${G.players[ME].lunch !== false ? '🍛 ร่วมหารค่าข้าว · แตะเพื่อยกเลิก' : '🙅 ไม่ร่วมค่าข้าว · แตะเพื่อร่วม'}</button></div>` : ''}
   <div class="card"><h2>👥 หลุมนี้ของก๊วน ${MON && K.hasHC(G) ? `<span class="muted">(เงินคิดด้วย ${G.meta.moneyBy === 'net' ? 'Net' : 'Gross'})</span>` : ''}</h2>
     <table><tr><th>#</th><th class="l">ผู้เล่น</th><th>Gross</th>${K.hasHC(G) ? '<th>Net</th>' : ''}${MON ? '<th>เสีย</th>' : ''}</tr>${rows}</table>
-    ${!MON ? '' : mo.picks ? `<div class="note">${mo.hits.map((h, k) => `${hitLabel(h, k, mo.mode)} → <b>${h.who.map(id => esc(G.players[id]?.name)).join(', ')}</b> ${h.amount} <span>บาท</span>`).join('<br>')}</div>` : ''}
+    ${!MON ? '' : mo.picks ? `<div class="note">${mo.hits.map(h => `${hitLabel(h, mo)} → <b>${h.who.map(id => esc(G.players[id]?.name)).join(', ')}</b> ${h.amount} <span>บาท</span>`).join('<br>')}</div>` : ''}
     ${OLY.on ? olyHoleNote(i) : ''}${BST.on ? bestHoleNote(i) : ''}</div>
   ${i < N - 1 ? `<button class="btn full big-btn" data-act="next">ไปหลุม ${i + 2} ▶</button>` : `<button class="btn full big-btn" data-act="tab" data-v="sum">ดูสรุปผล 🏁</button>`}`;
 }
@@ -985,7 +1009,17 @@ function netCard(T) {
     <div class="big"><span>กองกลาง</span> ${T.pot} <span>บาท</span></div>
     ${T.bill ? `<div class="note">ค่ากับข้าว ${T.bill} บาท → ${T.extra ? `กองกลางไม่พอ หาร ${T.heads} คน เพิ่มคนละ <b>${T.extra} บาท</b>` : T.left ? `กองกลางเหลือ <b>${T.left} บาท</b>` : 'พอดี 👍'}</div>` : ''}
     <div class="scroll"><table><tr><th class="l">ชื่อ</th>${MON ? '<th>สุ่มซวย</th>' : ''}${O.on ? '<th>Olympic</th>' : ''}${B.on ? '<th>Best</th>' : ''}${T.extra ? '<th>ค่าข้าว</th>' : ''}<th>สุทธิ</th></tr>${rows}</table></div>
+    ${capNotes(T)}
     <p class="muted" style="font-size:12px;margin:6px 0 0">+ ได้ · − เสีย · ทุกคนจ่าย/รับกับคนถือเงินกองกลาง (คนจ่ายค่าข้าว) ยอดเดียวจบ</p></div>`;
+}
+// เพดานเงิน: บอกว่าใครโดนเกินเพดาน และจ่ายจริงเท่าไหร่
+function capNotes(T) {
+  const out = [], kc = K.kinCap(G);
+  if (K.moneyOn(G) && kc) { const over = K.players(G).filter(p => T.per[p.id].kinRaw > kc);
+    out.push(`🎲 <span>สุ่มซวย</span> 🔒 <span>จ่ายสูงสุด</span> ${kc} <span>บาท/คน</span>${over.length ? ` · ${over.map(p => `${esc(p.name)} <span class="muted">(${T.per[p.id].kinRaw}→${kc})</span>`).join(', ')}` : ''}`); }
+  [['🥇 Olympic', T.oly], ['🤝 Best', T.best]].forEach(([lab, X]) => { if (!X.cfg.on || !X.cfg.cap) return;
+    out.push(`${lab} 🔒 <span>จ่ายสูงสุด</span> ${X.cfg.cap} <span>บาท/คน</span>${X.capped.length ? ` · ${X.capped.map(id => `${PN(id)} <span class="muted">(${Math.round(-X.raw[id])}→${X.cfg.cap})</span>`).join(', ')} · <span>คนที่ได้ ลดลงตามสัดส่วน</span>` : ''}`); });
+  return out.length ? `<div class="note">${out.join('<br>')}</div>` : '';
 }
 // ตารางประเภทสกอร์: แถว = HIO … Worst, คอลัมน์ = ผู้เล่น (+ พัตต์เฉลี่ยต่อหลุม)
 function typesTable(played) {
@@ -1149,26 +1183,29 @@ async function cacheTiles(silent) {
   if (UI.view === 'game' && UI.tab === 'gang') refresh();
 }
 function sideCard(host, dis, inp) {
-  const O = S.olyCfg(G), B = S.bestCfg(G), PL = K.players(G), n = PL.length, m = G.meta, am = K.amounts(G);
+  const O = S.olyCfg(G), B = S.bestCfg(G), PL = K.players(G), n = PL.length, m = G.meta, am = K.amounts(G), MC = K.moneyCfg(G);
   const seg = (g, cur) => `<div class="seg">${SETTLE.map(([v, t]) => `<button ${dis} data-act="sgset" data-g="${g}" data-v="${v}" class="${cur === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
   const num = (attr, k, v, ph) => `<input ${dis} type="number" inputmode="numeric" data-${attr}="${k}" value="${v || ''}" placeholder="${ph}">`;
   const matches = B.matches.map((m, k) => `<div class="match"><div class="ptop"><b>คู่ที่ ${k + 1}</b>${host ? `<button class="x" data-act="bdel" data-m="${k}">✕</button>` : ''}</div>
       <div class="chips teams">${PL.map(p => { const t = m.a.includes(p.id) ? 'a' : m.b.includes(p.id) ? 'b' : ''; return `<button ${dis} class="tm ${t}" data-act="bteam" data-m="${k}" data-v="${p.id}">${t ? TEAM[t] + ' ' : ''}${esc(p.name)}</button>`; }).join('')}</div>
       <div class="muted" style="font-size:13px">🔵 ${m.a.map(PN).join(', ') || '–'} <span>vs</span> 🔴 ${m.b.map(PN).join(', ') || '–'}</div></div>`).join('');
   return `<div class="card"><h2>💰 เกมเงิน</h2>
-    <div class="trow"><span style="flex:1"><b>🎲 สุ่มซวย</b><br><span class="muted" style="font-size:12px">${K.moneyMode(G) === 'last2' ? '2 อันดับท้ายเสีย + สุ่มอีก 1 อันดับจากทุกคน' : 'สุ่ม 3 อันดับทุกหลุม'}</span></span><button ${dis} class="sw ${K.moneyOn(G) ? 'on' : ''}" data-act="moneytoggle"></button></div>
+    <div class="trow"><span style="flex:1"><b>🎲 สุ่มซวย</b><br><span class="muted" style="font-size:12px">${kinDesc(MC.L, MC.R, K.kinCap(G))}</span></span><button ${dis} class="sw ${K.moneyOn(G) ? 'on' : ''}" data-act="moneytoggle"></button></div>
     <div ${K.moneyOn(G) ? '' : 'hidden'}>
-    <label class="lb">รูปแบบ</label><div class="seg">${MMODES.map(([v, t]) => `<button ${dis} data-act="setmeta" data-k="moneyMode" data-v="${v}" class="${K.moneyMode(G) === v ? 'on' : ''}">${t}</button>`).join('')}</div>
-    <label class="lb">💰 เงินต่อหลุม (บาท)</label><div class="grid3">${[0, 1, 2].map(k => `<div><label class="lb" style="margin-top:0">${MLAB[K.moneyMode(G)][k]}</label><input ${dis} type="number" inputmode="numeric" data-amt="${k}" value="${am[k]}"></div>`).join('')}</div>
+    <label class="lb">จำนวนคนซวยต่อหลุม</label><div class="grid2">${stepBox('อันดับท้ายเสียทุกหลุม', 'data-act="kincnt" data-k="nLast"', MC.L, dis)}${stepBox('🎲 สุ่มเพิ่ม (อันดับ)', 'data-act="kincnt" data-k="nRand"', MC.R, dis)}</div>
+    ${MC.L + MC.R ? `<label class="lb">💰 เงินต่อหลุม (บาท)</label><div class="grid3">${am.slice(0, MC.L + MC.R).map((a, k) => `<div><label class="lb" style="margin-top:0">${mlab(MC.L, MC.R, k)}</label><input ${dis} type="number" inputmode="numeric" data-amt="${k}" value="${a}"></div>`).join('')}</div>` : ''}
+    <label class="lb">🔒 จ่ายสูงสุดต่อคน ทั้งรอบ (บาท)</label>${num('kin', 'cap', K.kinCap(G), 'ไม่จำกัด')}
     <label class="lb">จัดอันดับเงินด้วย</label><div class="seg">${[['gross', 'Gross'], ['net', 'Net']].map(([v, t]) => `<button ${dis} data-act="setmeta" data-k="moneyBy" data-v="${v}" class="${(m.moneyBy || 'gross') === v ? 'on' : ''}">${t}</button>`).join('')}</div>
     <label class="lb">อันดับที่โดนมีคนเสมอกัน</label><div class="seg">${[['all', 'เสียทุกคน'], ['putt', 'ตัดด้วยพัตต์'], ['one', 'สุ่ม 1 คน']].map(([v, t]) => `<button ${dis} data-act="setmeta" data-k="tieRule" data-v="${v}" class="${(m.tieRule || 'all') === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>
     <div class="trow" style="margin-top:12px"><span style="flex:1"><b>🥇 Olympic</b><br><span class="muted" style="font-size:12px">1 พัตต์ได้แต้มตามความไกล · เบอร์ดี้คูณแต้ม</span></span><button ${dis} class="sw ${O.on ? 'on' : ''}" data-act="olyon"></button></div>
     ${O.on ? `<div class="grid2"><div><label class="lb">บาท / แต้ม</label>${num('oly', 'rate', O.rate, 'เช่น 10')}</div><div><label class="lb">เบอร์ดี้ขึ้นไป คูณ</label>${num('oly', 'mul', O.mul, '2')}</div></div>
+      <label class="lb">🔒 จ่ายสูงสุดต่อคน (บาท)</label>${num('oly', 'cap', O.cap, 'ไม่จำกัด')}
       <label class="lb">เงิน Olympic</label>${seg('oly', O.settle)}
       <p class="muted" style="font-size:12px;margin:6px 0 0">${n} คน → ลูกไกลสุดได้ ${n} แต้ม … ใกล้สุดได้ 1 · ใครลง 1 พัตต์ ให้กดในหน้าจดสกอร์ว่าลูกไกลเป็นอันดับที่เท่าไหร่</p>` : ''}
     <div class="trow" style="margin-top:12px"><span style="flex:1"><b>🤝 Best one / Best two</b><br><span class="muted" style="font-size:12px">แบ่งทีม · นับชนะรายหลุม · จ่ายทีเดียวตอนจบ</span></span><button ${dis} class="sw ${B.on ? 'on' : ''}" data-act="beston"></button></div>
     ${B.on ? `<div class="grid2"><div><label class="lb">Best one (บาท/หลุม/คน)</label>${num('best', 'one', B.one, '0 = ไม่เล่น')}</div><div><label class="lb">Best two (บาท/หลุม/คน)</label>${num('best', 'two', B.two, '0 = ไม่เล่น')}</div></div>
       <label class="lb">นับสกอร์</label><div class="seg">${[['gross', 'Gross'], ['net', 'Net']].map(([v, t]) => `<button ${dis} data-act="sgby" data-v="${v}" class="${B.by === v ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <label class="lb">🔒 จ่ายสูงสุดต่อคน (บาท)</label>${num('best', 'cap', B.cap, 'ไม่จำกัด')}
       <label class="lb">เงิน Best</label>${seg('best', B.settle)}
       <label class="lb">แบ่งทีม <span class="muted">(แตะชื่อ: 🔵 → 🔴 → ไม่อยู่ในคู่นี้)</span></label>${matches}
       ${host ? '<button class="btn sec full" data-act="badd">＋ เพิ่มคู่แข่ง</button>' : ''}` : ''}
@@ -1192,7 +1229,7 @@ function rGang() {
   ${(() => { const WL = K.watchers(G); return WL.length ? `<div class="card"><h2>👀 ผู้ชม (${WL.length})</h2><p class="muted" style="margin:-4px 0 6px;font-size:12px">ไม่ได้ตี · ไม่นับอันดับ · ไม่โดนกินตัง · 🍛 = ร่วมหารค่าข้าว</p>
     ${WL.map(w => `<div class="trow"><span class="av" style="background:#90a4ae">👀</span><span style="flex:1"><b>${esc(w.name)}</b>${w.host ? ' 👑' : ''}${w.id === ME ? ' <span class="muted">(ฉัน)</span>' : ''}</span>
       <button ${host || w.id === ME ? '' : 'disabled'} class="chip-l ${w.lunch !== false ? 'on' : ''}" data-act="lunchw" data-v="${w.id}">🍛 ${w.lunch !== false ? 'ร่วม' : 'ไม่ร่วม'}</button>
-      ${(host || w.id === ME) && K.players(G).length < 10 ? `<button class="x" title="เปลี่ยนเป็นผู้เล่น" data-act="setrole" data-v="${w.id}" data-r="" style="background:#e8f5e9">⛳</button>` : ''}
+      ${(host || w.id === ME) && K.players(G).length < K.MAXP ? `<button class="x" title="เปลี่ยนเป็นผู้เล่น" data-act="setrole" data-v="${w.id}" data-r="" style="background:#e8f5e9">⛳</button>` : ''}
       ${host && w.id !== ME ? `<button class="x" data-act="kick" data-v="${w.id}">✕</button>` : ''}</div>`).join('')}</div>` : ''; })()}
   <div class="card"><h2>🗺️ แผนที่สนาม</h2>
     ${geoStat(geoCache).nh ? readiness() : ''}
@@ -1386,12 +1423,18 @@ document.addEventListener('click', async e => {
     case 'tip': toast(v); return;
     case 'sharelink': { const url = joinUrl(); if (navigator.share) { try { await navigator.share({ text: `เข้าก๊วนกอล์ฟ ${G.meta.course || ''} (รหัส ${CODE})`, url }); return; } catch (er) { if (er?.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(url); toast('คัดลอกลิงก์แล้ว'); } catch (er) { info('ลิงก์เข้าก๊วน', esc(url)); } return; }
-    case 'addp': { const n = document.getElementById('addname').value.trim(); if (!n) return; if (K.players(G).length >= 10) return toast('ครบ 10 คนแล้ว');
+    case 'addp': { const n = document.getElementById('addname').value.trim(); if (!n) return; if (K.players(G).length >= K.MAXP) return toast(`ครบ ${K.MAXP} คนแล้ว`);
       if (K.players(G).some(p => p.name.trim() === n)) return toast('ชื่อซ้ำ');
       gw(`players/p${Date.now().toString(36)}`, { name: n, hc: '', uid: '', color: COLORS[K.players(G).length % COLORS.length], joinedAt: Date.now() }); return; }
     case 'kick': { const p = G.players[v]; if (await ask(`เอา "${p.name}" ออกจากก๊วน? (คะแนนของคนนี้จะหายด้วย)`)) ['players/', 'scores/', 'pos/', 'shots/'].forEach(k => gw(k + v, null)); return; }
     case 'moneytoggle': { const on = !K.moneyOn(G); if (!on && !(await ask('ปิดสุ่มซวย? (ไม่สุ่มเงินหลุมต่อไป ยอดที่คิดไปแล้วจะไม่แสดง)'))) return; gw('meta/money', on); toast(on ? '🎲 เปิดสุ่มซวยแล้ว' : 'ปิดสุ่มซวยแล้ว'); render(); return; }
-    case 'setmeta': gw(`meta/${t.dataset.k}`, t.dataset.k === 'holes' ? +v : v); if (t.dataset.k === 'moneyMode') toast('ใช้กับหลุมที่ยังไม่ได้สุ่ม · หลุมที่จ่ายไปแล้วไม่เปลี่ยน'); return;
+    case 'setmeta': gw(`meta/${t.dataset.k}`, t.dataset.k === 'holes' ? +v : v); return;
+    case 'kincnt': { const C = K.moneyCfg(G), am = K.amounts(G), k = t.dataset.k, L0 = C.L;
+      const nv = Math.max(0, Math.min(k === 'nLast' ? K.MAXP - 1 : 10, (k === 'nLast' ? C.L : C.R) + +t.dataset.d)); if (nv === (k === 'nLast' ? C.L : C.R)) return;
+      const L = k === 'nLast' ? nv : C.L, R = k === 'nRand' ? nv : C.R, last = am.slice(0, L0), rand = am.slice(L0);
+      const fill = (a, n, d) => Array.from({ length: n }, (_, j) => a[j] ?? a[a.length - 1] ?? d);
+      gw('meta/nLast', L); gw('meta/nRand', R); gw('meta/moneyMode', L ? 'last2' : 'rand3'); gw('meta/amounts', [...fill(last, L, 20), ...fill(rand, R, 10)]);
+      toast('ใช้กับหลุมที่ยังไม่ได้สุ่ม · หลุมที่จ่ายไปแล้วไม่เปลี่ยน'); return; }
     case 'unit': setPref('unit', v); render(); return;
     case 'eco': setPref('eco', !PREF.eco); toast(PREF.eco ? '🔋 ประหยัดแบต: เปิด (GPS ทุก 1 นาที · จอดับเองถ้าไม่แตะ 1 นาที)' : 'ประหยัดแบต: ปิด'); if (G) { stopGps(); startGps(); } keepAwake(); render(); return;
     case 'shotspref': setPref('shotsAsked', true); setPref('shots', !PREF.shots); toast(PREF.shots ? '📍 เปิดบันทึกช็อต' : 'ปิดบันทึกช็อตแล้ว'); render(); return;
@@ -1410,6 +1453,7 @@ document.addEventListener('change', e => {
   if (d.oly) { const o = { ...(G.meta.oly || {}) }; o[d.oly] = +t.value || 0; gw('meta/oly', o); }
   if (d.best) { const b = { ...(G.meta.best || {}) }; b[d.best] = +t.value || 0; gw('meta/best', b); }
   if (d.amt) { const am = K.amounts(G); am[+d.amt] = +t.value || 0; gw('meta/amounts', am); }
+  if (d.kin) gw('meta/kinCap', Math.max(0, +t.value || 0));
   if (d.phc) gw(`players/${d.phc}/hc`, t.value.trim());
   if (d.hset) gw(`holes/${hk(UI.cur)}/${d.hset}`, t.value.trim());
   if (d.hpar) { gw(`holes/${hk(+d.hpar)}/par`, +t.value); gw('meta/parSrc', 'manual'); }
