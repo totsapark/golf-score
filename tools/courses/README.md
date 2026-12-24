@@ -1,0 +1,40 @@
+# Course library import (Thailand)
+
+Fills the app's course library (Firebase `courses/<cid>` + `coursegeo/<cid>`) so a group only has to search a course name to get par, stroke index, tees and hole positions.
+Courses are done **nearest to Bangkok first**, then the surrounding provinces, outward until the whole country is covered.
+
+| File | What it does |
+|---|---|
+| `queue.json` | every golf course in Thailand from OpenStreetMap, sorted by distance from Bangkok, with a status per course (`pending` / `done` / `skipped`) |
+| `queue.py` | `next N`, `skip <id> "<reason>"`, `add <id> <name> <lat> <lng>`, `stats`, `build <osm.json>` |
+| `import_course.py` | reads a course's public 18Birdies club page, builds tees/greens/pars/SI, checks it, uploads it, marks the queue |
+| `preview.mjs` | screenshots the app's map tab for that course on satellite imagery (mock store, writes nothing) |
+| `out/` | previews (not committed) |
+
+## Daily run: 10 courses
+
+```bash
+cd tools/courses && python3 -I queue.py next 20
+```
+
+For each course, in order, until **10 are uploaded** (or the 20 are used up):
+
+1. **Find the 18Birdies page.** Search the web for `18birdies <course name>` (also try the English/Thai name, or the name without "Golf Club / Country Club"). The page looks like `https://18birdies.com/golf-courses/club/<uuid>/<slug>`.
+   No page, or the page has no hole positions → `python3 -I queue.py skip <id> "not mapped on 18Birdies"`.
+2. **Dry run:** `python3 -I import_course.py <id> <url> --dry`
+   - `ERROR … km from the queued location` → wrong course; look for the right page or skip.
+   - other `ERROR`s → look at the data; skip if it is broken.
+   - `warn H…: map … vs card …` is normal for a few holes (the back tee is often not mapped).
+3. **Look at it:** `cd ../../tests && node ../tools/courses/preview.mjs <cid> 1 9 18` and open the PNGs.
+   Tee markers should sit on tee boxes and flags on greens. If the holes are clearly off the course → skip.
+4. **Upload:** `python3 -I import_course.py <id> <url>` (marks the queue entry `done`).
+5. Closed courses, driving ranges, pitch-and-putt or duplicates in OSM → `skip` with the reason.
+
+At the end: `python3 -I queue.py stats`, then commit `tools/courses/queue.json` (message: `Course library: +N courses (…km from Bangkok)`) and push to `main`.
+
+## Notes
+
+- Courses with an OSM id are stored as `osm-way-<id>` / `osm-relation-<id>`: when a group picks one, the app also loads that course's OpenStreetMap shapes (greens, bunkers, water) and keeps the library's hole positions for holes OSM does not have.
+- 27-hole clubs are stored as three 18-hole combinations (A-B, B-C, C-A), 36-hole clubs as two 18-hole courses.
+- Stroke index is left out when the source's values are inconsistent; the app then works it out from the pars.
+- Rebuild the queue from a fresh OSM export with `queue.py build <file>` (statuses are kept).

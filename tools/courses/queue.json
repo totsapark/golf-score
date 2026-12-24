@@ -1,0 +1,2238 @@
+[
+{
+"id": "h19/the-royal-bangkok-sports-golf-course",
+"name": "The Royal Bangkok Sports Golf Course",
+"location": "Bangkok, Thailand",
+"lat": 13.737854,
+"lng": 100.536,
+"km": 4.2,
+"status": "done",
+"cids": [
+"the-royal-bangkok-sports-golf-course"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a49eec0-86ac-11e4-8c28-020000005b00/the-royal-bangkok-sports-club",
+"when": "2026-12-24"
+},
+{
+"id": "h19/rajpruek-club",
+"name": "Rajpruek Club",
+"location": "Bangkok, Thailand",
+"lat": 13.8769,
+"lng": 100.565457,
+"km": 15.1,
+"status": "done",
+"cids": [
+"rajpruek-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a53b2c0-86ac-11e4-8c28-020000005b00/rajpruek",
+"when": "2026-12-24"
+},
+{
+"id": "h19/bangna-navy-golf-course",
+"name": "Bangna Navy Golf Course",
+"location": "Bangkok, Thailand",
+"lat": 13.665334,
+"lng": 100.610162,
+"km": 15.5,
+"status": "done",
+"cids": [
+"bangna-navy-golf-course"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a73bde0-86ac-11e4-8c28-020000005b00/bangna-navy-golf-course",
+"when": "2026-12-24"
+},
+{
+"id": "h19/royal-irrigation-golf-course-bangkok",
+"name": "Royal Irrigation Golf Course Bangkok",
+"location": "Pak Kret, Thailand",
+"lat": 13.896167,
+"lng": 100.511121,
+"km": 15.6,
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-24"
+},
+{
+"id": "h19/royal-thai-army-sports-center-old",
+"name": "Royal Thai Army Sports Center (Old)",
+"location": "Bangkok, Thailand",
+"lat": 13.867233,
+"lng": 100.602932,
+"km": 16.5,
+"status": "done",
+"cids": [
+"royal-thai-army-sports-center-old-1",
+"royal-thai-army-sports-center-old-2"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a8486c0-86ac-11e4-8c28-020000005b00/royal-thai-army-golf-course",
+"when": "2026-12-24"
+},
+{
+"id": "h19/royal-thai-army-sports-center-new",
+"name": "Royal Thai Army Sports Center (New)",
+"location": "Bangkok, Thailand",
+"lat": 13.867282,
+"lng": 100.605706,
+"km": 16.7,
+"status": "done",
+"cids": [
+"royal-thai-army-sports-center-old-1",
+"royal-thai-army-sports-center-old-2"
+],
+"note": "same club as the Old course",
+"when": "2026-12-24"
+},
+{
+"id": "h19/krungthep-kreetha-golf-course",
+"name": "Krungthep Kreetha Golf Course",
+"location": "Bangkok, Thailand",
+"lat": 13.744923,
+"lng": 100.662857,
+"km": 17.4,
+"status": "done",
+"cids": [
+"krungthep-kreetha-golf-course"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a8941b0-86ac-11e4-8c28-020000005b00/krungthep-kreetha-sports-club",
+"when": "2026-12-24"
+},
+{
+"id": "h19/unico-grande-golf-course",
+"name": "Unico Grande Golf Course",
+"location": "Bangkok, Thailand",
+"lat": 13.743491,
+"lng": 100.666159,
+"km": 17.8,
+"status": "done",
+"cids": [
+"unico-grande-golf-course"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a885750-86ac-11e4-8c28-020000005b00/unico-grande-golf-course",
+"when": "2026-12-24"
+},
+{
+"id": "h19/kantarat-golf-course",
+"name": "Kantarat Golf Course",
+"location": "Bangkok, Thailand",
+"lat": 13.896267,
+"lng": 100.600933,
+"km": 18.9,
+"status": "done",
+"cids": [
+"kantarat-golf-course"
+],
+"b18": "https://18birdies.com/golf-courses/club/2af2a0a0-a111-11e8-bbce-0680a328ea36/kantarat-golf-course",
+"when": "2026-12-24"
+},
+{
+"id": "h19/navatanee-golf-course",
+"name": "Navatanee Golf Course",
+"location": "Bangkok, Thailand",
+"lat": 13.802877,
+"lng": 100.674291,
+"km": 19.3,
+"status": "done",
+"cids": [
+"navatanee-golf-course"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a839c60-86ac-11e4-8c28-020000005b00/navatanee",
+"when": "2026-12-24"
+},
+{
+"id": "h19/salaya-navy-golf-course",
+"name": "Salaya Navy Golf Course",
+"location": "Salaya, Thailand",
+"lat": 13.799106,
+"lng": 100.30973,
+"km": 21.3,
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-24"
+},
+{
+"id": "h19/panya-indra-golf-club",
+"name": "Panya Indra Golf Club",
+"location": "Bangkok, Thailand",
+"lat": 13.828409,
+"lng": 100.686231,
+"km": 21.5,
+"status": "done",
+"cids": [
+"panya-indra-golf-club-ab",
+"panya-indra-golf-club-bc",
+"panya-indra-golf-club-ca"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a8b3d80-86ac-11e4-8c28-020000005b00/panya-indra-golf-club",
+"when": "2026-12-24"
+},
+{
+"id": "h19/ekachai-golf-country-club",
+"name": "Ekachai Golf & Country Club",
+"location": "Tambon Bang Nam Chut, Thailand",
+"lat": 13.626784,
+"lng": 100.346912,
+"km": 22.1,
+"status": "done",
+"cids": [
+"ekachai-golf-country-club-ab",
+"ekachai-golf-country-club-bc",
+"ekachai-golf-country-club-ca"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a7f56a0-86ac-11e4-8c28-020000005b00/ekachai-golf-country-club",
+"when": "2026-12-24"
+},
+{
+"id": "h19/the-royal-gems-golf-and-sports-club",
+"name": "The Royal Gems Golf and Sports Club",
+"location": "Tambon Salaya, Thailand",
+"lat": 13.824963,
+"lng": 100.306174,
+"km": 22.5,
+"status": "pending"
+},
+{
+"id": "h19/muang-kaew-golf-course",
+"name": "Muang Kaew Golf Course",
+"location": "Tambon Bang Kaeo, Thailand",
+"lat": 13.626031,
+"lng": 100.672692,
+"km": 23.5,
+"status": "pending"
+},
+{
+"id": "h19/chuan-chuen-flora-ville-golf-country-club",
+"name": "Chuan Chuen Flora Ville Golf & Country Club",
+"location": "Tambon Bang Khu Wat, Thailand",
+"lat": 13.972783,
+"lng": 100.502918,
+"km": 24.1,
+"status": "pending"
+},
+{
+"id": "h19/summit-windmill-golf-club-le-meridien-suvarnabhumi",
+"name": "Summit Windmill Golf Club - Le Méridien Suvarnabhumi",
+"location": "Tambon Bang Phli Yai, Thailand",
+"lat": 13.657569,
+"lng": 100.704194,
+"km": 24.5,
+"status": "pending"
+},
+{
+"id": "h19/rsu-vista-golf-course",
+"name": "RSU Vista Golf Course",
+"location": "Tambon Lak Hok, Thailand",
+"lat": 13.963946,
+"lng": 100.578096,
+"km": 24.5,
+"status": "pending"
+},
+{
+"id": "h19/riverdale-golf-country-club",
+"name": "Riverdale Golf & Country Club",
+"location": "Tambon Bang Kadi, Thailand",
+"lat": 13.979703,
+"lng": 100.540955,
+"km": 25.2,
+"status": "pending"
+},
+{
+"id": "h19/kamphaeng-phet-akarayothin-golf-club",
+"name": "Kamphaeng Phet Akarayothin Golf Club",
+"location": "Tambon Suan Luang, Thailand",
+"lat": 13.656652,
+"lng": 100.292698,
+"km": 25.2,
+"status": "pending"
+},
+{
+"id": "h19/muang-ake-golf-course",
+"name": "Muang Ake Golf Course",
+"location": "Tambon Lak Hok, Thailand",
+"lat": 13.968119,
+"lng": 100.59216,
+"km": 25.5,
+"status": "pending"
+},
+{
+"id": "h19/legacy-golf-club-bangkok-th",
+"name": "Legacy Golf Club",
+"location": "Bangkok, Thailand",
+"lat": 13.876392,
+"lng": 100.703349,
+"km": 25.5,
+"status": "pending"
+},
+{
+"id": "h19/bangkok-golf-club",
+"name": "Bangkok Golf Club",
+"location": "Tambon Bang Kadi, Thailand",
+"lat": 13.983333,
+"lng": 100.54131,
+"km": 25.6,
+"status": "pending"
+},
+{
+"id": "h19/royal-thai-air-force-dhupatemiya-thupatemi-golf-course",
+"name": "Royal Thai Air Force Dhupatemiya - Thupatemi Golf Course",
+"location": "Tambon Khu Khot, Thailand",
+"lat": 13.960281,
+"lng": 100.629562,
+"km": 26.5,
+"status": "pending"
+},
+{
+"id": "h19/sampran-golf-club",
+"name": "Sampran Golf Club",
+"location": "Tambon Tha Talat, Thailand",
+"lat": 13.737989,
+"lng": 100.254954,
+"km": 26.7,
+"status": "pending"
+},
+{
+"id": "h19/thana-city-country-club",
+"name": "Thana City Country Club",
+"location": "Tambon Bang Chalong, Thailand",
+"lat": 13.640711,
+"lng": 100.732516,
+"km": 28.0,
+"status": "pending"
+},
+{
+"id": "h19/green-valley-country-club-bang-chalong-th",
+"name": "Green Valley Country Club",
+"location": "Tambon Bang Chalong, Thailand",
+"lat": 13.608443,
+"lng": 100.729637,
+"km": 29.6,
+"status": "pending"
+},
+{
+"id": "h19/thanont-golf-view-sport-club",
+"name": "Thanont Golf View & Sport Club",
+"location": "Bangkok, Thailand",
+"lat": 13.850833,
+"lng": 100.76033,
+"km": 29.8,
+"status": "pending"
+},
+{
+"id": "h19/bangpoo-golf-sports",
+"name": "Bangpoo Golf & Sports",
+"location": "Tambon Phraeksa, Thailand",
+"lat": 13.540046,
+"lng": 100.670741,
+"km": 30.2,
+"status": "pending"
+},
+{
+"id": "h19/thanya-golf-club",
+"name": "Thanya Golf Club",
+"location": "Tambon Lat Sawai, Thailand",
+"lat": 13.95476,
+"lng": 100.694267,
+"km": 30.3,
+"status": "pending"
+},
+{
+"id": "h19/best-ocean-golf",
+"name": "Best Ocean Golf",
+"location": "Tambon Khok Kham, Thailand",
+"lat": 13.545158,
+"lng": 100.323331,
+"km": 30.4,
+"status": "pending"
+},
+{
+"id": "h19/silverlake-links-golf-club",
+"name": "Silverlake Links Golf Club",
+"location": "Tambon Bang Chalong, Thailand",
+"lat": 13.636593,
+"lng": 100.781414,
+"km": 33.0,
+"status": "pending"
+},
+{
+"id": "h19/lakewood-country-club",
+"name": "Lakewood Country Club",
+"location": "Tambon Bang Chalong, Thailand",
+"lat": 13.62136,
+"lng": 100.777941,
+"km": 33.4,
+"status": "pending"
+},
+{
+"id": "h19/the-royal-golf-country-club",
+"name": "The Royal Golf & Country Club",
+"location": "Tambon Srisa Chorakhe Noi, Thailand",
+"lat": 13.698641,
+"lng": 100.807738,
+"km": 33.7,
+"status": "pending"
+},
+{
+"id": "h19/pinehurst-golf-club",
+"name": "Pinehurst Golf Club",
+"location": "Tambon Khlong Nung, Thailand",
+"lat": 14.045325,
+"lng": 100.601335,
+"km": 33.9,
+"status": "pending"
+},
+{
+"id": "h19/the-pomelo-golf-club-old-course",
+"name": "The Pomelo Golf Club Old Course",
+"location": "Tambon Bang Krabao, Thailand",
+"lat": 13.780308,
+"lng": 100.188167,
+"km": 34.0,
+"status": "pending"
+},
+{
+"id": "h19/windsor-park-golf-club",
+"name": "Windsor Park & Golf Club",
+"location": "Bangkok, Thailand",
+"lat": 13.819593,
+"lng": 100.810913,
+"km": 34.1,
+"status": "pending"
+},
+{
+"id": "h19/krung-kavee-golf-country-club-estate",
+"name": "Krung Kavee Golf & Country Club Estate",
+"location": "Tambon Bang Yitho, Thailand",
+"lat": 14.002961,
+"lng": 100.698191,
+"km": 34.7,
+"status": "pending"
+},
+{
+"id": "h19/siam-country-club-bangkok",
+"name": "Siam Country Club Bangkok",
+"location": "Sisa Chorakhe Yai, Thailand",
+"lat": 13.613333,
+"lng": 100.790916,
+"km": 35.0,
+"status": "pending"
+},
+{
+"id": "h19/suwan-golf-country-club",
+"name": "Suwan Golf & Country Club",
+"location": "Tambon Sisa Thong, Thailand",
+"lat": 13.816967,
+"lng": 100.163,
+"km": 37.2,
+"status": "pending"
+},
+{
+"id": "h19/stonehill-golf-club",
+"name": "Stonehill Golf Club",
+"location": "Ban Ngiu, Thailand",
+"lat": 14.088245,
+"lng": 100.550055,
+"km": 37.3,
+"status": "pending"
+},
+{
+"id": "h19/ait-golf-club",
+"name": "AIT Golf Club",
+"location": "Tambon Khlong Nung, Thailand",
+"lat": 14.078649,
+"lng": 100.615951,
+"km": 37.9,
+"status": "pending"
+},
+{
+"id": "h19/the-rg-city-golf-club",
+"name": "The RG City Golf Club",
+"location": "Tambon Rangsit, Thailand",
+"lat": 14.015192,
+"lng": 100.740809,
+"km": 38.7,
+"status": "pending"
+},
+{
+"id": "h19/subhapruek-golf-club",
+"name": "Subhapruek Golf Club",
+"location": "Tambon Bang Bo, Thailand",
+"lat": 13.627588,
+"lng": 100.842812,
+"km": 39.5,
+"status": "pending"
+},
+{
+"id": "h19/phoenix-gold-golf-bangkok",
+"name": "Phoenix Gold Golf Bangkok",
+"location": "Bangkok, Thailand",
+"lat": 13.786393,
+"lng": 100.891539,
+"km": 42.2,
+"status": "pending"
+},
+{
+"id": "h19/nikanti-golf-club",
+"name": "Nikanti Golf Club",
+"location": "Tambon Thammasala, Thailand",
+"lat": 13.796907,
+"lng": 100.107787,
+"km": 42.8,
+"status": "pending"
+},
+{
+"id": "h19/sai-golf-club",
+"name": "Sai Golf Club",
+"location": "Tambon Pho Taeng, Thailand",
+"lat": 14.151743,
+"lng": 100.542006,
+"km": 44.2,
+"status": "pending"
+},
+{
+"id": "h19/the-vintage-club",
+"name": "The Vintage Club",
+"location": "Tambon Khlong Dan, Thailand",
+"lat": 13.53603,
+"lng": 100.842519,
+"km": 44.2,
+"status": "pending"
+},
+{
+"id": "h19/robinswood-golf-club",
+"name": "Robinswood Golf Club",
+"location": "Lam Sai, Thailand",
+"lat": 13.969405,
+"lng": 100.847094,
+"km": 44.2,
+"status": "pending"
+},
+{
+"id": "h19/ballyshear-golf-links-ban-rakat-club",
+"name": "Ballyshear Golf Links - Ban Rakat Club",
+"location": "Ban Rakat, Thailand",
+"lat": 13.610509,
+"lng": 100.882788,
+"km": 44.2,
+"status": "pending"
+},
+{
+"id": "h19/the-pine-golf-lodge",
+"name": "The Pine Golf & Lodge",
+"location": "Bangkok, Thailand",
+"lat": 13.836033,
+"lng": 100.905116,
+"km": 44.4,
+"status": "pending"
+},
+{
+"id": "h19/alpine-golf-club",
+"name": "Alpine Golf Club",
+"location": "Tambon Khlong Ha, Thailand",
+"lat": 14.108941,
+"lng": 100.710511,
+"km": 45.2,
+"status": "pending"
+},
+{
+"id": "h19/royal-bang-pa-in-golf-club",
+"name": "Royal Bang Pa In Golf Club",
+"location": "Tambon Bang Krasun, Thailand",
+"lat": 14.16919,
+"lng": 100.538431,
+"km": 46.1,
+"status": "pending"
+},
+{
+"id": "h19/lam-luk-ka-country-club-west",
+"name": "Lam Luk Ka Country Club (West)",
+"location": "Tambon Lam Sai, Thailand",
+"lat": 13.998458,
+"lng": 100.85222,
+"km": 46.4,
+"status": "pending"
+},
+{
+"id": "h19/rachakram-golf-club",
+"name": "Rachakram Golf Club",
+"location": "Tambon Ratchakham, Thailand",
+"lat": 14.175134,
+"lng": 100.521445,
+"km": 46.6,
+"status": "pending"
+},
+{
+"id": "h19/lam-luk-ka-country-club-east",
+"name": "Lam Luk Ka Country Club (East)",
+"location": "Tambon Lam Sai, Thailand",
+"lat": 13.998202,
+"lng": 100.855194,
+"km": 46.7,
+"status": "pending"
+},
+{
+"id": "h19/thai-country-club",
+"name": "Thai Country Club",
+"location": "Tambon Phimpha, Thailand",
+"lat": 13.585459,
+"lng": 100.916332,
+"km": 48.7,
+"status": "pending"
+},
+{
+"id": "h19/bangsai-country-club",
+"name": "Bangsai Country Club",
+"location": "Tambon Bang Phli, Thailand",
+"lat": 14.206569,
+"lng": 100.464609,
+"km": 50.2,
+"status": "pending"
+},
+{
+"id": "h19/northern-rangsit-golf-club",
+"name": "Northern Rangsit Golf Club",
+"location": "Tambon Wang Noi, Thailand",
+"lat": 14.183206,
+"lng": 100.673634,
+"km": 51.0,
+"status": "pending"
+},
+{
+"id": "h19/uniland-golf-resort",
+"name": "Uniland Golf & Resort",
+"location": "Tambon Wang Yen, Thailand",
+"lat": 13.754551,
+"lng": 100.017848,
+"km": 52.3,
+"status": "pending"
+},
+{
+"id": "h19/dynasty-golf-and-country-club",
+"name": "Dynasty Golf and Country Club",
+"location": "Tambon Phai Hu Chang, Thailand",
+"lat": 14.054372,
+"lng": 100.12302,
+"km": 52.6,
+"status": "pending"
+},
+{
+"id": "h19/cascata-golf-club",
+"name": "Cascata Golf Club",
+"location": "Tambon Chumpol, Thailand",
+"lat": 13.989187,
+"lng": 100.94652,
+"km": 54.5,
+"status": "pending"
+},
+{
+"id": "h19/ayodhya-links",
+"name": "Ayodhya Links",
+"location": "Tambon Bo Ta Lo, Thailand",
+"lat": 14.226298,
+"lng": 100.665159,
+"km": 55.2,
+"status": "pending"
+},
+{
+"id": "h19/wangnoi-prestige-golf-club",
+"name": "WangNoi Prestige Golf Club",
+"location": "Tambon Bo Ta Lo, Thailand",
+"lat": 14.235913,
+"lng": 100.684919,
+"km": 56.9,
+"status": "pending"
+},
+{
+"id": "h19/killien-golf-club",
+"name": "Killien Golf Club",
+"location": "Bang Len, Thailand",
+"lat": 14.145267,
+"lng": 100.128971,
+"km": 59.1,
+"status": "pending"
+},
+{
+"id": "h19/bangpakong-riverside-country-club",
+"name": "Bangpakong Riverside Country Club",
+"location": "Tambon Saen Phu Dat, Thailand",
+"lat": 13.56908,
+"lng": 101.032223,
+"km": 61.0,
+"status": "pending"
+},
+{
+"id": "h19/royal-lakeside-golf-club",
+"name": "Royal Lakeside Golf Club",
+"location": "Tambon Tha Kham, Thailand",
+"lat": 13.48079,
+"lng": 100.992115,
+"km": 61.2,
+"status": "pending"
+},
+{
+"id": "h19/ayutthaya-golf-club",
+"name": "Ayutthaya Golf Club",
+"location": "Phra Nakhon Si Ayutthaya, Thailand",
+"lat": 14.304662,
+"lng": 100.580252,
+"km": 61.6,
+"status": "pending"
+},
+{
+"id": "h19/kasetsart-university-kamphaeng-saen-campus-golf-course",
+"name": "Kasetsart University Kamphaeng Saen Campus Golf Course",
+"location": "Kamphaeng Saen, Thailand",
+"lat": 14.019797,
+"lng": 99.985837,
+"km": 62.9,
+"status": "pending"
+},
+{
+"id": "h19/bangpakong-golf-club",
+"name": "Bangpakong Golf Club",
+"location": "Tambon Khao Din, Thailand",
+"lat": 13.504262,
+"lng": 101.032704,
+"km": 63.9,
+"status": "pending"
+},
+{
+"id": "h19/lotus-valley-golf-resort",
+"name": "Lotus Valley Golf Resort",
+"location": "Tambon Don Koka, Thailand",
+"lat": 13.960807,
+"lng": 101.05864,
+"km": 64.3,
+"status": "done",
+"cids": [
+"lotus-valley"
+],
+"note": "already in the library"
+},
+{
+"id": "h19/prime-city-golf-club",
+"name": "Prime City Golf Club",
+"location": "Tambon Bang Pla Kot, Thailand",
+"lat": 14.138539,
+"lng": 100.949946,
+"km": 64.4,
+"status": "pending"
+},
+{
+"id": "h19/artitaya-golf-resort",
+"name": "Artitaya Golf & Resort",
+"location": "Bang Pla Kot, Thailand",
+"lat": 14.170147,
+"lng": 100.922738,
+"km": 64.7,
+"status": "pending"
+},
+{
+"id": "h19/amata-spring-country-club",
+"name": "Amata Spring Country Club",
+"location": "Tambon Khlong Tamru, Thailand",
+"lat": 13.418187,
+"lng": 101.01614,
+"km": 67.1,
+"status": "pending"
+},
+{
+"id": "h19/watermill-golf-gardens",
+"name": "Watermill Golf Gardens",
+"location": "Tambon Pho Thaen, Thailand",
+"lat": 14.22094,
+"lng": 100.928672,
+"km": 69.2,
+"status": "pending"
+},
+{
+"id": "h19/royal-thai-air-force-golf-course-thong-yai",
+"name": "Royal Thai Air Force Golf Course - Thong Yai",
+"location": "Tambon Kra Tip, Thailand",
+"lat": 14.102733,
+"lng": 99.940793,
+"km": 71.8,
+"status": "pending"
+},
+{
+"id": "h19/crystal-bay-golf-club",
+"name": "Crystal Bay Golf Club",
+"location": "Tambon Muang, Thailand",
+"lat": 13.243459,
+"lng": 100.946809,
+"km": 74.6,
+"status": "pending"
+},
+{
+"id": "h19/mountain-shadow-golf-club",
+"name": "Mountain Shadow Golf Club",
+"location": "Mueang, Thailand",
+"lat": 13.252791,
+"lng": 100.960793,
+"km": 74.8,
+"status": "done",
+"cids": [
+"osm-way-154652547"
+],
+"note": "already in the library"
+},
+{
+"id": "h19/bangpra-golf-club",
+"name": "Bangpra Golf Club",
+"location": "Tambon Bang Phra, Thailand",
+"lat": 13.226334,
+"lng": 100.966539,
+"km": 77.4,
+"status": "pending"
+},
+{
+"id": "h19/pleasant-valley-golf-country-club",
+"name": "Pleasant Valley Golf & Country Club",
+"location": "Tambon Bang Phra, Thailand",
+"lat": 13.236216,
+"lng": 101.01197,
+"km": 79.9,
+"status": "pending"
+},
+{
+"id": "h19/sunrise-lagoon-golf-country-club",
+"name": "Sunrise Lagoon Golf & Country Club",
+"location": "Tambon Tha Thong Lang, Thailand",
+"lat": 13.673416,
+"lng": 101.239743,
+"km": 80.2,
+"status": "pending"
+},
+{
+"id": "h19/panurangsi-golf-club",
+"name": "Panurangsi Golf Club",
+"location": "Tambon Ko Phlappla, Thailand",
+"lat": 13.577867,
+"lng": 99.763459,
+"km": 82.2,
+"status": "pending"
+},
+{
+"id": "h19/royal-ratchaburi-golf-club",
+"name": "Royal Ratchaburi Golf Club",
+"location": "Tambon Khao Raeng, Thailand",
+"lat": 13.623571,
+"lng": 99.736383,
+"km": 84.0,
+"status": "pending"
+},
+{
+"id": "h19/331-golf-club",
+"name": "331 Golf Club",
+"location": "Tambon Hua Samrong, Thailand",
+"lat": 13.652711,
+"lng": 101.274997,
+"km": 84.3,
+"status": "pending"
+},
+{
+"id": "h19/khao-kheow-country-club",
+"name": "Khao Kheow Country Club",
+"location": "Tambon Bang Phra, Thailand",
+"lat": 13.205677,
+"lng": 101.039661,
+"km": 84.4,
+"status": "pending"
+},
+{
+"id": "h19/the-khao-cha-ngok-golf-country-club",
+"name": "The Khao Cha Ngok Golf & Country Club",
+"location": "Tambon Phrommani, Thailand",
+"lat": 14.285355,
+"lng": 101.155554,
+"km": 91.8,
+"status": "pending"
+},
+{
+"id": "h19/sawang-resort-and-golf-club",
+"name": "Sawang Resort and Golf Club",
+"location": "Tambon Sraphang, Thailand",
+"lat": 13.255014,
+"lng": 99.788385,
+"km": 95.2,
+"status": "pending"
+},
+{
+"id": "h19/mission-hills-golf-club-kanchanaburi",
+"name": "Mission Hills Golf Club Kanchanaburi",
+"location": "Tambon Nong Tak Ya, Thailand",
+"lat": 13.798299,
+"lng": 99.615219,
+"km": 95.9,
+"status": "pending"
+},
+{
+"id": "h19/adisorn-golf-club",
+"name": "Adisorn Golf Club",
+"location": "Tambon Pak Prieo, Thailand",
+"lat": 14.519655,
+"lng": 100.928854,
+"km": 96.6,
+"status": "pending"
+},
+{
+"id": "h19/chom-bueng-hills-golf-course",
+"name": "Chom Bueng Hills Golf Course",
+"location": "Tambon Chom Bueng, Thailand",
+"lat": 13.662668,
+"lng": 99.611948,
+"km": 96.7,
+"status": "pending"
+},
+{
+"id": "h19/mae-klong-dam-golf-course",
+"name": "Mae Klong Dam Golf Course",
+"location": "Tambon Muang Chum, Thailand",
+"lat": 13.953393,
+"lng": 99.616871,
+"km": 98.0,
+"status": "pending"
+},
+{
+"id": "h19/burapha-golf-resort",
+"name": "Burapha Golf & Resort",
+"location": "Tambon Bo Win, Thailand",
+"lat": 13.04306,
+"lng": 101.041286,
+"km": 98.5,
+"status": "pending"
+},
+{
+"id": "h19/laem-chabang-international-country-club",
+"name": "Laem Chabang International Country Club",
+"location": "Laem Chabang, Thailand",
+"lat": 13.028746,
+"lng": 101.03994,
+"km": 99.7,
+"status": "pending"
+},
+{
+"id": "h19/treasure-hill-golf-club",
+"name": "Treasure Hill Golf Club",
+"location": "Tambon Khao Khan Song, Thailand",
+"lat": 13.146603,
+"lng": 101.19141,
+"km": 100.8,
+"status": "pending"
+},
+{
+"id": "h19/pattana-golf-club-resort",
+"name": "Pattana Golf Club & Resort",
+"location": "Tambon Khao Khan Song, Thailand",
+"lat": 13.086732,
+"lng": 101.143417,
+"km": 101.8,
+"status": "pending"
+},
+{
+"id": "h19/greenwood-golf-club",
+"name": "Greenwood Golf Club",
+"location": "Tambon Khlong Kiu, Thailand",
+"lat": 13.160947,
+"lng": 101.227094,
+"km": 102.6,
+"status": "pending"
+},
+{
+"id": "h19/dragon-hills-golf-country-club",
+"name": "Dragon Hills Golf & Country Club",
+"location": "Tambon Ang Hin, Thailand",
+"lat": 13.440188,
+"lng": 99.606144,
+"km": 103.0,
+"status": "pending"
+},
+{
+"id": "h19/promyothi-golf-club",
+"name": "Promyothi Golf Club",
+"location": "Noen Hom, Thailand",
+"lat": 14.138969,
+"lng": 101.378317,
+"km": 103.7,
+"status": "pending"
+},
+{
+"id": "h19/pattavia-century-golf-club",
+"name": "Pattavia Century Golf Club",
+"location": "Tambon Khlong Kiu, Thailand",
+"lat": 13.140042,
+"lng": 101.228148,
+"km": 104.2,
+"status": "pending"
+},
+{
+"id": "h19/royal-hills-golf-resort-spa",
+"name": "Royal Hills Golf Resort & Spa",
+"location": "Tambon Sarika, Thailand",
+"lat": 14.321082,
+"lng": 101.273627,
+"km": 104.3,
+"status": "pending"
+},
+{
+"id": "h19/siam-country-club-old",
+"name": "Siam Country Club (Old)",
+"location": "Tambon Pong, Thailand",
+"lat": 12.915401,
+"lng": 100.984939,
+"km": 107.1,
+"status": "pending"
+},
+{
+"id": "h19/siam-country-club-waterside",
+"name": "Siam Country Club (Waterside)",
+"location": "Tambon Pong, Thailand",
+"lat": 12.911121,
+"lng": 100.996785,
+"km": 108.2,
+"status": "pending"
+},
+{
+"id": "h19/siam-country-club-rolling-hills",
+"name": "Siam Country Club (Rolling Hills)",
+"location": "ตำบล โป่ง, Thailand",
+"lat": 12.89575,
+"lng": 100.979908,
+"km": 108.8,
+"status": "pending"
+},
+{
+"id": "h19/hermes-golf-club",
+"name": "Hermes Golf Club",
+"location": "Tambon Khao Mai Kaeo, Thailand",
+"lat": 12.935272,
+"lng": 101.050572,
+"km": 108.9,
+"status": "pending"
+},
+{
+"id": "h19/siam-country-club-plantation",
+"name": "Siam Country Club Plantation",
+"location": "Tambon Pong, Thailand",
+"lat": 12.907853,
+"lng": 101.011664,
+"km": 109.3,
+"status": "pending"
+},
+{
+"id": "h19/pattaya-country-club",
+"name": "Pattaya Country Club",
+"location": "Tambon Khao Mai Kaeo, Thailand",
+"lat": 12.920548,
+"lng": 101.046474,
+"km": 110.0,
+"status": "pending"
+},
+{
+"id": "h19/evergreen-hills-golf-club-and-resort",
+"name": "Evergreen Hills Golf Club and Resort",
+"location": "Tambon Rang Sali, Thailand",
+"lat": 13.814228,
+"lng": 99.47574,
+"km": 111.0,
+"status": "pending"
+},
+{
+"id": "h19/phoenix-gold-golf-country-club",
+"name": "Phoenix Gold Golf & Country Club",
+"location": "Pattaya City, Thailand",
+"lat": 12.819219,
+"lng": 100.952586,
+"km": 115.1,
+"status": "pending"
+},
+{
+"id": "h19/king-naga-golf-club",
+"name": "King Naga Golf Club",
+"location": "Tambon Mae Nam Khu, Thailand",
+"lat": 12.918101,
+"lng": 101.165054,
+"km": 117.6,
+"status": "pending"
+},
+{
+"id": "h19/jompol-por-golf-course-at-lopburi-army-golf-club",
+"name": "Jompol Por Golf Course at Lopburi Army Golf Club",
+"location": "Tambon Tha Hin, Thailand",
+"lat": 14.805486,
+"lng": 100.643937,
+"km": 117.7,
+"status": "pending"
+},
+{
+"id": "h19/forest-hill-country-club-sir-james-resort",
+"name": "Forest Hill Country Club - Sir James Resort",
+"location": "Tambon Mittaphap, Thailand",
+"lat": 14.589659,
+"lng": 101.196178,
+"km": 119.1,
+"status": "pending"
+},
+{
+"id": "h19/recruit-training-center-golf-course",
+"name": "Recruit Training Center Golf Course",
+"location": "Tambon Bang Sa-re, Thailand",
+"lat": 12.746062,
+"lng": 100.895294,
+"km": 120.1,
+"status": "pending"
+},
+{
+"id": "h19/chee-chan-golf-resort",
+"name": "Chee Chan Golf Resort",
+"location": "Tambon Na Chom Thian, Thailand",
+"lat": 12.770897,
+"lng": 100.963817,
+"km": 120.4,
+"status": "pending"
+},
+{
+"id": "h19/silky-oak-country-club-hli5xzqa",
+"name": "Silky Oak Country Club",
+"location": "Tambon Sam Nak Thon, Thailand",
+"lat": 12.809364,
+"lng": 101.05804,
+"km": 121.3,
+"status": "pending"
+},
+{
+"id": "h19/st-andrews-2000-golf-club",
+"name": "St Andrews 2000 Golf Club",
+"location": "Tambon Sam Nak Thon, Thailand",
+"lat": 12.812282,
+"lng": 101.071335,
+"km": 121.7,
+"status": "pending"
+},
+{
+"id": "h19/rayong-green-valley-country-club",
+"name": "Rayong Green Valley Country Club",
+"location": "Tambon Sam Nak Thon, Thailand",
+"lat": 12.81046,
+"lng": 101.069356,
+"km": 121.8,
+"status": "pending"
+},
+{
+"id": "h19/golf-kwan",
+"name": "Golf Kwan",
+"location": "ตำบล พลูตาหลวง, Thailand",
+"lat": 12.729061,
+"lng": 100.98735,
+"km": 125.7,
+"status": "pending"
+},
+{
+"id": "h19/plutaluang-royal-thai-navy-golf-course",
+"name": "Plutaluang Royal Thai Navy Golf Course",
+"location": "Amphoe Sattahip, Thailand",
+"lat": 12.706431,
+"lng": 100.950014,
+"km": 126.4,
+"status": "pending"
+},
+{
+"id": "h19/kaeng-krachan-country-club",
+"name": "Kaeng Krachan Country Club",
+"location": "Tambon Wang Chan, Thailand",
+"lat": 12.883398,
+"lng": 99.753938,
+"km": 126.4,
+"status": "pending"
+},
+{
+"id": "h19/marines-golf-course",
+"name": "Marines Golf Course",
+"location": "Tambon Sattahip, Thailand",
+"lat": 12.674412,
+"lng": 100.867764,
+"km": 126.7,
+"status": "pending"
+},
+{
+"id": "h19/blue-sapphire-golf-resort-canyon",
+"name": "Blue Sapphire Golf & Resort (Canyon)",
+"location": "Tambon Chong Dan, Thailand",
+"lat": 14.356314,
+"lng": 99.497316,
+"km": 127.2,
+"status": "pending"
+},
+{
+"id": "h19/khao-yai-country-club",
+"name": "Khao Yai Country Club",
+"location": "Tambon Mu Si, Thailand",
+"lat": 14.55347,
+"lng": 101.348019,
+"km": 127.2,
+"status": "pending"
+},
+{
+"id": "h19/blue-sapphire-golf-resort-ocean",
+"name": "Blue Sapphire Golf & Resort (Ocean)",
+"location": "Tambon Chong Dan, Thailand",
+"lat": 14.356964,
+"lng": 99.497104,
+"km": 127.3,
+"status": "pending"
+},
+{
+"id": "h19/grand-prix-golf-club",
+"name": "Grand Prix Golf Club",
+"location": "Tambon Chong Dan, Thailand",
+"lat": 14.376072,
+"lng": 99.499133,
+"km": 128.2,
+"status": "pending"
+},
+{
+"id": "h19/the-emerald-golf-club-ban-chang-th",
+"name": "The Emerald Golf Club",
+"location": "Tambon Ban Chang, Thailand",
+"lat": 12.746993,
+"lng": 101.076481,
+"km": 128.3,
+"status": "pending"
+},
+{
+"id": "h19/wangjuntr-golf-park-highland",
+"name": "Wangjuntr Golf Park (Highland)",
+"location": "Tambon Pa Yup Nai, Thailand",
+"lat": 13.008746,
+"lng": 101.410862,
+"km": 128.8,
+"status": "pending"
+},
+{
+"id": "h19/mida-golf-club-the-lion-hills-golf-country-club",
+"name": "Mida Golf Club - The Lion Hills Golf & Country Club",
+"location": "Tambon Lat Ya, Thailand",
+"lat": 14.0276,
+"lng": 99.341104,
+"km": 128.9,
+"status": "pending"
+},
+{
+"id": "h19/wangjuntr-golf-park-valley",
+"name": "Wangjuntr Golf Park (Valley)",
+"location": "Tambon Pa Yup Nai, Thailand",
+"lat": 13.026091,
+"lng": 101.4268,
+"km": 128.9,
+"status": "pending"
+},
+{
+"id": "h19/kabinburi-sports-club",
+"name": "KabinBuri Sports Club",
+"location": "Wang Dan, Thailand",
+"lat": 14.031264,
+"lng": 101.664852,
+"km": 129.2,
+"status": "pending"
+},
+{
+"id": "h19/royal-thai-fleet-golf-course-callaway-golf",
+"name": "Royal Thai Fleet Golf Course - Callaway Golf",
+"location": "Tambon Sattahip, Thailand",
+"lat": 12.655547,
+"lng": 100.923251,
+"km": 130.6,
+"status": "pending"
+},
+{
+"id": "h19/hillside-country-home-golf-resort",
+"name": "Hillside Country Home Golf & Resort",
+"location": "Tambon Nonsi, Thailand",
+"lat": 14.103655,
+"lng": 101.660249,
+"km": 130.9,
+"status": "pending"
+},
+{
+"id": "h19/eastern-star-golf-course",
+"name": "Eastern Star Golf Course",
+"location": "Tambon Phla, Thailand",
+"lat": 12.702463,
+"lng": 101.040734,
+"km": 130.9,
+"status": "pending"
+},
+{
+"id": "h19/artitaya-golf-resort-kanchanaburi",
+"name": "Artitaya Golf & Resort Kanchanaburi",
+"location": "Tambon Wang Dong, Thailand",
+"lat": 14.125063,
+"lng": 99.349027,
+"km": 131.0,
+"status": "pending"
+},
+{
+"id": "h19/kirimaya-golf-resort",
+"name": "Kirimaya Golf Resort",
+"location": "Tambon Mu Si, Thailand",
+"lat": 14.51181,
+"lng": 101.433986,
+"km": 131.0,
+"status": "pending"
+},
+{
+"id": "h19/lake-view-resort-golf-club",
+"name": "Lake View Resort & Golf Club",
+"location": "Tambon Sam Phraya, Thailand",
+"lat": 12.706011,
+"lng": 99.889401,
+"km": 134.3,
+"status": "pending"
+},
+{
+"id": "h19/springfield-royal-country-club",
+"name": "Springfield Royal Country Club",
+"location": "Tambon Huai Sai Nuea, Thailand",
+"lat": 12.709901,
+"lng": 99.868368,
+"km": 135.1,
+"status": "pending"
+},
+{
+"id": "h19/toscana-valley-country-club",
+"name": "Toscana Valley Country Club",
+"location": "Tambon Pong Ta Long, Thailand",
+"lat": 14.506699,
+"lng": 101.502475,
+"km": 136.4,
+"status": "pending"
+},
+{
+"id": "h19/the-bonanza-resort-khao-yai",
+"name": "The Bonanza Resort Khao Yai",
+"location": "Tambon Khanong Phra, Thailand",
+"lat": 14.588173,
+"lng": 101.438634,
+"km": 137.0,
+"status": "done",
+"cids": [
+"osm-way-764608240"
+],
+"note": "already in the library"
+},
+{
+"id": "h19/jungle-gill-golf-club",
+"name": "Jungle Gill Golf Club",
+"location": "Tambon Nong Nam Daeng, Thailand",
+"lat": 14.622309,
+"lng": 101.408154,
+"km": 137.2,
+"status": "pending"
+},
+{
+"id": "h19/palm-hills-golf-club",
+"name": "Palm Hills Golf Club",
+"location": "Tambon Cha-am, Thailand",
+"lat": 12.650995,
+"lng": 99.924703,
+"km": 137.9,
+"status": "pending"
+},
+{
+"id": "h19/rancho-charnvee-golf-resort",
+"name": "Rancho Charnvee Golf Resort",
+"location": "Tambon Khanong Phra, Thailand",
+"lat": 14.635574,
+"lng": 101.46191,
+"km": 142.4,
+"status": "pending"
+},
+{
+"id": "h19/black-mountain-golf-club",
+"name": "Black Mountain Golf Club",
+"location": "Tambon Hin Lek Fai, Thailand",
+"lat": 12.614479,
+"lng": 99.89174,
+"km": 143.1,
+"status": "pending"
+},
+{
+"id": "h19/black-mountain-golf-club-par-3",
+"name": "Black Mountain Golf Club (Par 3)",
+"location": "Tambon Hin Lek Fai, Thailand",
+"lat": 12.611981,
+"lng": 99.888612,
+"km": 143.5,
+"status": "pending"
+},
+{
+"id": "h19/narai-hill-golf-resort-country-club",
+"name": "Narai Hill Golf Resort & Country Club",
+"location": "Tambon Phaniat, Thailand",
+"lat": 15.007661,
+"lng": 100.849568,
+"km": 144.1,
+"status": "pending"
+},
+{
+"id": "h19/royal-hua-hin-golf-club",
+"name": "Royal Hua Hin Golf Club",
+"location": "Tambon Hua Hin, Thailand",
+"lat": 12.568408,
+"lng": 99.953882,
+"km": 144.8,
+"status": "pending"
+},
+{
+"id": "h19/pak-chong-highland-golf-club",
+"name": "Pak Chong Highland Golf Club",
+"location": "Tambon Pak Chong, Thailand",
+"lat": 14.735696,
+"lng": 101.411673,
+"km": 146.5,
+"status": "pending"
+},
+{
+"id": "h19/seapine-golf-resort-army-suan-son-pradipat",
+"name": "Seapine Golf & Resort - Army Suan Son Pradipat",
+"location": "Tambon Nong Kae, Thailand",
+"lat": 12.505758,
+"lng": 99.974073,
+"km": 150.3,
+"status": "pending"
+},
+{
+"id": "h19/pineapple-valley-golf-club-hua-hin",
+"name": "Pineapple Valley Golf Club Hua Hin",
+"location": "Tambon Thap Tai, Thailand",
+"lat": 12.49764,
+"lng": 99.945138,
+"km": 152.4,
+"status": "pending"
+},
+{
+"id": "h19/my-ozone-golf-club-khao-yai",
+"name": "My Ozone Golf Club Khao Yai",
+"location": "Tambon Wang Sai, Thailand",
+"lat": 14.674858,
+"lng": 101.577199,
+"km": 154.5,
+"status": "done",
+"cids": [
+"starry-valley"
+],
+"note": "already in the library"
+},
+{
+"id": "h19/majestic-creek-golf-club-resort",
+"name": "Majestic Creek Golf Club & Resort",
+"location": "Tambon Thap Tai, Thailand",
+"lat": 12.519885,
+"lng": 99.813811,
+"km": 156.4,
+"status": "pending"
+},
+{
+"id": "h19/hua-hin-korea-golf-club",
+"name": "Hua Hin Korea Golf Club",
+"location": "Tambon Wang Pong, Thailand",
+"lat": 12.435849,
+"lng": 99.970375,
+"km": 157.7,
+"status": "pending"
+},
+{
+"id": "h19/river-kwai-golf-country-club",
+"name": "River Kwai Golf & Country Club",
+"location": "Tambon Wang Krachae, Thailand",
+"lat": 14.184912,
+"lng": 99.070224,
+"km": 161.7,
+"status": "pending"
+},
+{
+"id": "h19/fort-thanarat-golf-club",
+"name": "Fort Thanarat Golf Club",
+"location": "Tambon Khao Noi, Thailand",
+"lat": 12.416929,
+"lng": 99.885002,
+"km": 163.2,
+"status": "pending"
+},
+{
+"id": "h19/srinakarin-dam-golf-course",
+"name": "Srinakarin Dam Golf Course",
+"location": "Tambon Tha Kradan, Thailand",
+"lat": 14.389953,
+"lng": 99.122888,
+"km": 164.6,
+"status": "pending"
+},
+{
+"id": "h19/mountain-creek-golf-resort",
+"name": "Mountain Creek Golf Resort",
+"location": "Tambon Khlong Phai, Thailand",
+"lat": 14.829258,
+"lng": 101.599736,
+"km": 168.0,
+"status": "pending"
+},
+{
+"id": "h19/panorama-golf-country-club",
+"name": "Panorama Golf & Country Club",
+"location": "Tambon Nong Ya Khao, Thailand",
+"lat": 14.915592,
+"lng": 101.616971,
+"km": 176.2,
+"status": "pending"
+},
+{
+"id": "h19/rooks-khorat-country-club-resort",
+"name": "Rooks Khorat Country Club & Resort",
+"location": "Tambon Thongchai Nuea, Thailand",
+"lat": 14.786632,
+"lng": 102.024708,
+"km": 200.1,
+"status": "pending"
+},
+{
+"id": "h19/crystal-lake-golf-club-khok-kruat-th",
+"name": "Crystal Lake Golf Club",
+"location": "Tambon Khok Kruat, Thailand",
+"lat": 14.908191,
+"lng": 101.940622,
+"km": 201.1,
+"status": "pending"
+},
+{
+"id": "h19/chatrium-golf-resort-soi-dao-chanthaburi",
+"name": "Chatrium Golf Resort Soi Dao Chanthaburi",
+"location": "Tambon Thap Sai, Thailand",
+"lat": 12.972672,
+"lng": 102.252438,
+"km": 208.5,
+"status": "pending"
+},
+{
+"id": "h19/tiger-golf-club",
+"name": "Tiger Golf Club",
+"location": "Tambon Pru Yai, Thailand",
+"lat": 14.940607,
+"lng": 102.070037,
+"km": 214.2,
+"status": "pending"
+},
+{
+"id": "h19/green-world-hotspring-resort-golf-club",
+"name": "Green World Hotspring Resort & Golf Club",
+"location": "Hin Dat, Thailand",
+"lat": 14.625507,
+"lng": 98.716063,
+"km": 215.4,
+"status": "pending"
+},
+{
+"id": "h19/jiraprawat-golf-course",
+"name": "Jiraprawat Golf Course",
+"location": "Tambon Klang Daet, Thailand",
+"lat": 15.662989,
+"lng": 100.124953,
+"km": 215.9,
+"status": "pending"
+},
+{
+"id": "h19/suranaree-golf-club",
+"name": "Suranaree Golf Club",
+"location": "Amphoe Mueang Nakhon Ratchasima, Thailand",
+"lat": 14.960151,
+"lng": 102.097206,
+"km": 217.8,
+"status": "pending"
+},
+{
+"id": "h19/suer-park-golf-course",
+"name": "Suer Park Golf Course",
+"location": "ตำบล หนองบัวศาลา, Thailand",
+"lat": 14.933522,
+"lng": 102.117895,
+"km": 217.8,
+"status": "pending"
+},
+{
+"id": "h19/battle-horse-golf-club",
+"name": "Battle Horse Golf Club",
+"location": "Sadiang, Thailand",
+"lat": 16.401327,
+"lng": 101.136903,
+"km": 301.9,
+"status": "pending"
+},
+{
+"id": "h19/khao-kradong-golf-club",
+"name": "Khao Kradong Golf Club",
+"location": "Tambon Samet, Thailand",
+"lat": 14.928317,
+"lng": 103.08531,
+"km": 307.3,
+"status": "pending"
+},
+{
+"id": "sri-poonsap",
+"name": "Sri Poonsap Golf Club",
+"lat": 16.464117,
+"lng": 99.501177,
+"km": 319.7,
+"status": "done",
+"cids": [
+"sri-poonsap"
+],
+"note": "added by hand before the queue",
+"when": "2026-12-24"
+},
+{
+"id": "h19/chulabhorn-golf-course",
+"name": "Chulabhorn Golf Course",
+"location": "Amphoe Khon San, Thailand",
+"lat": 16.521539,
+"lng": 101.671783,
+"km": 332.1,
+"status": "pending"
+},
+{
+"id": "h19/dong-phu-koed-golf-club",
+"name": "Dong Phu Koed Golf Club",
+"location": "Tambon Aranyik, Thailand",
+"lat": 16.797629,
+"lng": 100.277742,
+"km": 339.0,
+"status": "pending"
+},
+{
+"id": "h19/surin-army-golf-course",
+"name": "Surin Army Golf Course",
+"location": "Tambon Nai Mueang, Thailand",
+"lat": 14.871712,
+"lng": 103.483094,
+"km": 344.3,
+"status": "pending"
+},
+{
+"id": "h19/mahasakdipolsep-camp-golf-club",
+"name": "Mahasakdipolsep Camp Golf Club",
+"location": "Tambon Non Sa-at, Thailand",
+"lat": 16.6057,
+"lng": 101.991489,
+"km": 354.9,
+"status": "pending"
+},
+{
+"id": "h19/silver-star-golf-course",
+"name": "Silver Star Golf Course",
+"location": "Tambon Matum, Thailand",
+"lat": 16.940012,
+"lng": 100.212855,
+"km": 355.4,
+"status": "pending"
+},
+{
+"id": "h19/singha-park-khon-kaen-golf-club",
+"name": "Singha Park Khon Kaen Golf Club",
+"location": "Tambon Tha Phra, Thailand",
+"lat": 16.319408,
+"lng": 102.825873,
+"km": 378.8,
+"status": "pending"
+},
+{
+"id": "h19/si-borirak-golf-course",
+"name": "Si Borirak Golf Course",
+"location": "Tambon Tha Phra, Thailand",
+"lat": 16.347393,
+"lng": 102.820487,
+"km": 380.8,
+"status": "pending"
+},
+{
+"id": "h19/dancoon-golfclub",
+"name": "Dancoon Golfclub",
+"location": "Tambon Daeng Yai, Thailand",
+"lat": 16.487099,
+"lng": 102.725162,
+"km": 386.2,
+"status": "pending"
+},
+{
+"id": "h19/siharatdechochai-golf-course",
+"name": "Siharatdechochai Golf Course",
+"location": "Tambon Sila, Thailand",
+"lat": 16.478377,
+"lng": 102.791902,
+"km": 389.9,
+"status": "pending"
+},
+{
+"id": "h19/ket-udomsak-golf-club",
+"name": "Ket Udomsak Golf Club",
+"location": "Wang Mai, Thailand",
+"lat": 10.505907,
+"lng": 99.087791,
+"km": 392.7,
+"status": "pending"
+},
+{
+"id": "h19/novotel-chumphon-luxury-beach-resort-golf-club",
+"name": "Novotel Chumphon Luxury Beach Resort & Golf Club",
+"location": "Thailand",
+"lat": 10.425512,
+"lng": 99.264712,
+"km": 394.0,
+"status": "pending"
+},
+{
+"id": "h19/ubolratana-dam-golf-course",
+"name": "Ubolratana Dam Golf Course",
+"location": "Tambon Khuean Ubolratana, Thailand",
+"lat": 16.773298,
+"lng": 102.627463,
+"km": 405.6,
+"status": "pending"
+},
+{
+"id": "h19/bhumibol-dam-golf-course",
+"name": "Bhumibol Dam Golf Course",
+"location": "Tambon Yan Ri, Thailand",
+"lat": 17.238833,
+"lng": 98.999196,
+"km": 419.4,
+"status": "pending"
+},
+{
+"id": "h19/bueng-aram-golf-country-club",
+"name": "Bueng Aram Golf & Country Club",
+"location": "Tambon Yang Talat, Thailand",
+"lat": 16.395362,
+"lng": 103.333679,
+"km": 422.5,
+"status": "pending"
+},
+{
+"id": "h19/roi-et-golf-club-prasert-songkhram-army-golf-course",
+"name": "Roi Et Golf Club - Prasert Songkhram Army Golf Course",
+"location": "Tambon Nuea Mueang, Thailand",
+"lat": 16.065361,
+"lng": 103.638941,
+"km": 423.7,
+"status": "pending"
+},
+{
+"id": "h19/mor-2-golf-course",
+"name": "Mor. 2 Golf Course",
+"location": "Tambon Tha Sao, Thailand",
+"lat": 17.663683,
+"lng": 100.137544,
+"km": 436.2,
+"status": "pending"
+},
+{
+"id": "h19/sirikit-dam-golf-course",
+"name": "Sirikit Dam Golf Course",
+"location": "Tambon Pha Lueat, Thailand",
+"lat": 17.738723,
+"lng": 100.544677,
+"km": 442.8,
+"status": "pending"
+},
+{
+"id": "h19/kamlung-ake-golf-course",
+"name": "Kamlung Ake Golf Course",
+"location": "Tambon Si Song Rak, Thailand",
+"lat": 17.619482,
+"lng": 101.708743,
+"km": 448.6,
+"status": "pending"
+},
+{
+"id": "h19/sri-thani-golf-forest",
+"name": "Sri Thani Golf Forest",
+"location": "Udon Thani, Thailand",
+"lat": 17.326116,
+"lng": 102.797867,
+"km": 467.0,
+"status": "pending"
+},
+{
+"id": "h19/santiburi-samui-country-club",
+"name": "Santiburi Samui Country Club",
+"location": "Ko Samui, Thailand",
+"lat": 9.561482,
+"lng": 99.976382,
+"km": 469.9,
+"status": "pending"
+},
+{
+"id": "h19/wing-23-golf-club",
+"name": "Wing 23 Golf Club",
+"location": "Udon Thani, Thailand",
+"lat": 17.377926,
+"lng": 102.785793,
+"km": 471.2,
+"status": "pending"
+},
+{
+"id": "h19/royal-samui-golf",
+"name": "Royal Samui Golf",
+"location": "Ko Samui, Thailand",
+"lat": 9.483731,
+"lng": 100.058327,
+"km": 477.5,
+"status": "pending"
+},
+{
+"id": "h19/royal-creek-golf-club-resort",
+"name": "Royal Creek Golf Club & Resort",
+"location": "Tambon Sang Paen, Thailand",
+"lat": 17.47491,
+"lng": 102.963636,
+"km": 490.4,
+"status": "pending"
+},
+{
+"id": "h19/suppasit-prasong-golf-course",
+"name": "Suppasit Prasong Golf Course",
+"location": "Tambon Warin Chamrap, Thailand",
+"lat": 15.202361,
+"lng": 104.870698,
+"km": 497.1,
+"status": "pending"
+},
+{
+"id": "h19/wing-21-golf-club",
+"name": "Wing 21 Golf Club",
+"location": "Ubon Ratchathani, Thailand",
+"lat": 15.253098,
+"lng": 104.860526,
+"km": 497.8,
+"status": "pending"
+},
+{
+"id": "h19/victory-park-golf-country-club",
+"name": "Victory Park Golf & Country Club",
+"location": "Tambon Khai Bok Wan, Thailand",
+"lat": 17.777242,
+"lng": 102.827732,
+"km": 511.7,
+"status": "pending"
+},
+{
+"id": "h19/mae-moh-golf-club",
+"name": "Mae Moh Golf Club",
+"location": "Tambon Mae Mo, Thailand",
+"lat": 18.322523,
+"lng": 99.743584,
+"km": 514.2,
+"status": "pending"
+},
+{
+"id": "h19/artitaya-chiang-mai-golf-resort",
+"name": "Artitaya Chiang Mai Golf Resort",
+"location": "Tambon Tha Khum Ngoen, Thailand",
+"lat": 18.447871,
+"lng": 98.983713,
+"km": 546.3,
+"status": "pending"
+},
+{
+"id": "h19/gassan-khuntan-golf-resort",
+"name": "Gassan Khuntan Golf & Resort",
+"location": "Tambon Tha Pla Duk, Thailand",
+"lat": 18.520378,
+"lng": 99.226434,
+"km": 547.0,
+"status": "pending"
+},
+{
+"id": "h19/sirindhorn-dam-golf-course",
+"name": "Sirindhorn Dam Golf Course",
+"location": "Nikhom Lamdom Noi, Thailand",
+"lat": 15.194191,
+"lng": 105.420897,
+"km": 553.2,
+"status": "pending"
+},
+{
+"id": "h19/hariphunchai-golf-club",
+"name": "Hariphunchai Golf Club",
+"location": "Tambon Wiang Yong, Thailand",
+"lat": 18.55182,
+"lng": 99.007062,
+"km": 556.6,
+"status": "pending"
+},
+{
+"id": "h19/chiangmai-inthanon-golf-resort",
+"name": "Chiangmai Inthanon Golf Resort",
+"location": "Tambon Khuang Pao, Thailand",
+"lat": 18.470776,
+"lng": 98.740639,
+"km": 556.9,
+"status": "pending"
+},
+{
+"id": "h19/gassan-panorama-golf-club",
+"name": "Gassan Panorama Golf Club",
+"location": "Tambon Ban Thi, Thailand",
+"lat": 18.64268,
+"lng": 99.086181,
+"km": 564.0,
+"status": "pending"
+},
+{
+"id": "h19/ratchaprapha-dam-golf-course",
+"name": "Ratchaprapha Dam Golf Course",
+"location": "Khao Phang, Thailand",
+"lat": 8.96166,
+"lng": 98.806636,
+"km": 564.2,
+"status": "pending"
+},
+{
+"id": "h19/gassan-legacy-golf-club",
+"name": "Gassan Legacy Golf Club",
+"location": "Ban Thi, Thailand",
+"lat": 18.664126,
+"lng": 99.08682,
+"km": 566.2,
+"status": "pending"
+},
+{
+"id": "h19/alpine-golf-resort",
+"name": "Alpine Golf Resort",
+"location": "Tambon Huai Yap, Thailand",
+"lat": 18.691988,
+"lng": 99.173723,
+"km": 566.8,
+"status": "pending"
+},
+{
+"id": "h19/north-hill-chiang-mai-golf",
+"name": "North Hill Chiang Mai Golf",
+"location": "Tambon Ban Waen, Thailand",
+"lat": 18.696766,
+"lng": 98.958219,
+"km": 573.5,
+"status": "pending"
+},
+{
+"id": "h19/hang-dong-golf-club",
+"name": "Hang Dong Golf Club",
+"location": "Tambon Hang Dong, Thailand",
+"lat": 18.700204,
+"lng": 98.903987,
+"km": 575.6,
+"status": "pending"
+},
+{
+"id": "h19/sand-creek-golf-course-huai-sai-th",
+"name": "Sand Creek Golf Course",
+"location": "Tambon Huai Sai, Thailand",
+"lat": 18.77164,
+"lng": 99.16426,
+"km": 575.7,
+"status": "pending"
+},
+{
+"id": "h19/chiangmai-highlands-golf-spa-resort",
+"name": "Chiangmai Highlands Golf & Spa Resort",
+"location": "Tambon Ban Sa Ha Khon, Thailand",
+"lat": 18.806391,
+"lng": 99.260455,
+"km": 577.0,
+"status": "pending"
+},
+{
+"id": "h19/chiangmai-gymkana-golf-club",
+"name": "Chiangmai Gymkana Golf Club",
+"location": "Chiang Mai, Thailand",
+"lat": 18.774477,
+"lng": 99.009335,
+"km": 580.3,
+"status": "pending"
+},
+{
+"id": "h19/stardome-golf-club",
+"name": "Stardome Golf Club",
+"location": "Chiang Mai, Thailand",
+"lat": 18.782421,
+"lng": 98.974522,
+"km": 582.2,
+"status": "pending"
+},
+{
+"id": "h19/pimantip-golf-club",
+"name": "Pimantip Golf Club",
+"location": "Suthep, Thailand",
+"lat": 18.782439,
+"lng": 98.974552,
+"km": 582.2,
+"status": "pending"
+},
+{
+"id": "h19/lanna-sports-center-chiangmai",
+"name": "Lanna Sports Center Chiangmai",
+"location": "Chiang Mai, Thailand",
+"lat": 18.828181,
+"lng": 98.978233,
+"km": 586.9,
+"status": "pending"
+},
+{
+"id": "h19/royal-thai-air-force-wachirawuth-golf-club",
+"name": "Royal Thai Air Force Wachirawuth Golf Club",
+"location": "Tambon Pak Phun, Thailand",
+"lat": 8.460225,
+"lng": 99.957177,
+"km": 591.9,
+"status": "pending"
+},
+{
+"id": "h19/mae-jo-golf-resort-spa",
+"name": "Mae Jo Golf Resort & Spa",
+"location": "Tambon Nong Han, Thailand",
+"lat": 18.912153,
+"lng": 99.037843,
+"km": 594.2,
+"status": "pending"
+},
+{
+"id": "h19/summit-green-valley-chiangmai-country-club",
+"name": "Summit Green Valley Chiangmai Country Club",
+"location": "Tambon Rim Tai, Thailand",
+"lat": 18.905467,
+"lng": 98.95859,
+"km": 595.8,
+"status": "pending"
+},
+{
+"id": "h19/kirinara-golf-course",
+"name": "Kirinara Golf Course",
+"location": "Tambon Bang Sai, Thailand",
+"lat": 8.803875,
+"lng": 98.346385,
+"km": 598.7,
+"status": "pending"
+},
+{
+"id": "h19/the-royal-chiang-mai-golf-resort",
+"name": "The Royal Chiang Mai Golf Resort",
+"location": "Tambon Mae Faek, Thailand",
+"lat": 19.026377,
+"lng": 98.987802,
+"km": 607.8,
+"status": "pending"
+},
+{
+"id": "h19/katathong-golf-resort",
+"name": "Katathong Golf & Resort",
+"location": "Tambon Thung Kha Ngok, Thailand",
+"lat": 8.558646,
+"lng": 98.482139,
+"km": 618.5,
+"status": "pending"
+},
+{
+"id": "h19/tublamu-royal-navy-golf-course-khao-lak",
+"name": "Tublamu Royal Navy Golf Course Khao Lak",
+"location": "Tambon Lam Kaen, Thailand",
+"lat": 8.587512,
+"lng": 98.241376,
+"km": 625.4,
+"status": "pending"
+},
+{
+"id": "h19/aquella-golf-country-club",
+"name": "Aquella Golf & Country Club",
+"location": "Thai Mueang, Thailand",
+"lat": 8.383211,
+"lng": 98.256722,
+"km": 645.7,
+"status": "pending"
+},
+{
+"id": "h19/hula-hula-golf-club",
+"name": "Hula Hula Golf Club",
+"location": "Tambon Krabi Noi, Thailand",
+"lat": 8.107575,
+"lng": 98.957078,
+"km": 650.3,
+"status": "pending"
+},
+{
+"id": "h19/pakasai-country-club",
+"name": "Pakasai Country Club",
+"location": "Tambon Khlong Khanan, Thailand",
+"lat": 8.001885,
+"lng": 99.034192,
+"km": 659.6,
+"status": "pending"
+},
+{
+"id": "h19/mission-hills-phuket-golf-club-resort",
+"name": "Mission Hills Phuket Golf Club Resort",
+"location": "Tambon Thep Kasattri, Thailand",
+"lat": 8.088081,
+"lng": 98.372762,
+"km": 671.7,
+"status": "pending"
+},
+{
+"id": "h19/blue-canyon-country-club-canyon",
+"name": "Blue Canyon Country Club (Canyon)",
+"location": "Tambon Sa Khu, Thailand",
+"lat": 8.103259,
+"lng": 98.326703,
+"km": 671.9,
+"status": "pending"
+},
+{
+"id": "h19/blue-canyon-country-club-lakes",
+"name": "Blue Canyon Country Club (Lakes)",
+"location": "Tambon Sa Khu, Thailand",
+"lat": 8.099353,
+"lng": 98.329653,
+"km": 672.2,
+"status": "pending"
+},
+{
+"id": "h19/sri-trang-golf-course",
+"name": "Sri Trang Golf Course",
+"location": "Tambon Lam Phura, Thailand",
+"lat": 7.706815,
+"lng": 99.598231,
+"km": 679.9,
+"status": "pending"
+},
+{
+"id": "h19/santiburi-country-club-chiang-rai",
+"name": "Santiburi Country Club - Chiang Rai",
+"location": "Tambon Wiang Chai, Thailand",
+"lat": 19.845534,
+"lng": 99.89762,
+"km": 680.1,
+"status": "pending"
+},
+{
+"id": "h19/laguna-golf-phuket",
+"name": "Laguna Golf Phuket",
+"location": "Tambon Choeng Thale, Thailand",
+"lat": 8.011934,
+"lng": 98.296158,
+"km": 682.6,
+"status": "pending"
+},
+{
+"id": "h19/old-airport-golf-course",
+"name": "Old Airport Golf Course",
+"location": "Mueang Chiang Rai, Thailand",
+"lat": 19.890751,
+"lng": 99.82597,
+"km": 685.9,
+"status": "pending"
+},
+{
+"id": "h19/maekok-golf-course",
+"name": "Maekok Golf Course",
+"location": "Mueang Chiang Rai, Thailand",
+"lat": 19.916107,
+"lng": 99.815191,
+"km": 688.8,
+"status": "pending"
+},
+{
+"id": "h19/loch-palm-golf-course-tinidee-golf-resort",
+"name": "Loch Palm Golf Course - Tinidee Golf Resort",
+"location": "Tambon Kathu, Thailand",
+"lat": 7.926911,
+"lng": 98.34005,
+"km": 689.8,
+"status": "pending"
+},
+{
+"id": "h19/red-mountain-golf-course-tinidee-golf-resort",
+"name": "Red Mountain Golf Course - Tinidee Golf Resort",
+"location": "Kathu, Thailand",
+"lat": 7.923006,
+"lng": 98.348678,
+"km": 689.9,
+"status": "pending"
+},
+{
+"id": "h19/phuket-country-club-country-club",
+"name": "Phuket Country Club (Country Club)",
+"location": "Tambon Kathu, Thailand",
+"lat": 7.902783,
+"lng": 98.34163,
+"km": 692.3,
+"status": "pending"
+},
+{
+"id": "h19/phuket-country-club-old",
+"name": "Phuket Country Club (Old)",
+"location": "Tambon Kathu, Thailand",
+"lat": 7.89387,
+"lng": 98.345968,
+"km": 693.1,
+"status": "pending"
+},
+{
+"id": "h19/waterford-valley-golf-course",
+"name": "Waterford Valley Golf Course",
+"location": "Tambon Pa Sang, Thailand",
+"lat": 20.038693,
+"lng": 100.069387,
+"km": 700.1,
+"status": "pending"
+},
+{
+"id": "h19/songkhla-navy-golf-club",
+"name": "Songkhla Navy Golf Club",
+"location": "Tambon Bo Yang, Thailand",
+"lat": 7.181618,
+"lng": 100.614939,
+"km": 731.2,
+"status": "pending"
+},
+{
+"id": "h19/five-star-korhong-golf-club",
+"name": "Five Star Korhong Golf Club",
+"location": "Hat Yai, Thailand",
+"lat": 7.030098,
+"lng": 100.504131,
+"km": 747.9,
+"status": "pending"
+},
+{
+"id": "h19/hat-yai-resort-golf-club",
+"name": "Hat Yai Resort & Golf Club",
+"location": "Tambon Thung Tam Sao, Thailand",
+"lat": 6.934457,
+"lng": 100.318877,
+"km": 758.8,
+"status": "pending"
+},
+{
+"id": "h19/thong-thai-ban-rai-golf-course",
+"name": "Thong Thai Ban Rai Golf Course",
+"location": "Tambon Ban Phru, Thailand",
+"lat": 6.90094,
+"lng": 100.476505,
+"km": 762.3,
+"status": "pending"
+},
+{
+"id": "h19/southern-hills-golf-country-club-ban-phru-th",
+"name": "Southern Hills Golf & Country Club",
+"location": "Tambon Ban Phru, Thailand",
+"lat": 6.899377,
+"lng": 100.504007,
+"km": 762.5,
+"status": "pending"
+}
+]
