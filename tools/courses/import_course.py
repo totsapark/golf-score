@@ -108,6 +108,7 @@ def check(holes, pars, si, center, want):
     for k, h in holes.items():
         d = dist(h['tee'], h['green'])
         if d > 700 or d < 40: errs.append(f'{k}: tee-green {round(d)} m')
+        if pars.get(k) == 3 and d > 260: errs.append(f'{k}: par 3 but tee-green {round(d)} m (hole positions probably wrong)')
         if dist(h['green'], center) > 3500: errs.append(f'{k}: green {round(dist(h["green"], center))} m from centre')
     if want and dist(center, want) > 4000: errs.append(f'course centre {round(dist(center, want) / 1000, 1)} km from the queued location: probably a different course')
     if si and sorted(si.values()) != list(range(1, n + 1)) and sorted(si.values()) != list(range(1, 2 * n, 2)) and sorted(si.values()) != list(range(2, 2 * n + 1, 2)):
@@ -141,9 +142,13 @@ def main():
     nines = [list(range(k, k + 9)) for k in range(0, n, 9)]
     if n == 18 or n == 9: layouts = [('', list(range(n)))]
     elif n == 27: layouts = [('-ab', nines[0] + nines[1]), ('-bc', nines[1] + nines[2]), ('-ca', nines[2] + nines[0])]
+    elif n >= 36 and all(len(c.get('holeSetIndexes') or []) == 2 for c in club.get('courses') or [None]):
+        # big clubs list their 18-hole combinations; each names its two nines (indexes into the hole list, 9 holes each)
+        layouts = [('-' + slug(c['name']), [9 * k + i for k in c['holeSetIndexes'] for i in range(9)]) for c in club['courses']]
     elif n == 36: layouts = [('-1', list(range(18))), ('-2', list(range(18, 36)))]
     else: raise SystemExit(f'{n} holes: handle by hand')
-    labels = {'-ab': ' (A-B)', '-bc': ' (B-C)', '-ca': ' (C-A)', '-1': ' (Course 1)', '-2': ' (Course 2)', '': ''}
+    labels = {'-ab': ' (A-B)', '-bc': ' (B-C)', '-ca': ' (C-A)', '-1': ' (Course 1)', '-2': ' (Course 2)', '-3': ' (Course 3)', '': ''}
+    labels.update({'-' + slug(c['name']): f" ({c['name']})" for c in club.get('courses') or [] if c.get('name')})
     os.makedirs(OUT, exist_ok=True); results = []
     for suf, idx in layouts:
         holes, pars, si, tees, warn = build_holes(club, idx)

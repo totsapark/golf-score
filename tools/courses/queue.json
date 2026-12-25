@@ -288,7 +288,12 @@
 "lat": 13.968119,
 "lng": 100.59216,
 "km": 25.5,
-"status": "pending"
+"status": "done",
+"cids": [
+"muang-ake-golf-course"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a906da0-86ac-11e4-8c28-020000005b00/muang-ake",
+"when": "2026-12-25"
 },
 {
 "id": "h19/legacy-golf-club-bangkok-th",
@@ -297,7 +302,9 @@
 "lat": 13.876392,
 "lng": 100.703349,
 "km": 25.5,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/bangkok-golf-club",
@@ -334,7 +341,12 @@
 "lat": 13.737989,
 "lng": 100.254954,
 "km": 26.7,
-"status": "pending"
+"status": "done",
+"cids": [
+"sampran-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a3fb590-86ac-11e4-8c28-020000005b00/the-rose-garden-country-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/thana-city-country-club",
@@ -357,7 +369,9 @@
 "lat": 13.608443,
 "lng": 100.729637,
 "km": 29.6,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/thanont-golf-view-sport-club",
@@ -366,7 +380,12 @@
 "lat": 13.850833,
 "lng": 100.76033,
 "km": 29.8,
-"status": "pending"
+"status": "done",
+"cids": [
+"thanont-golf-view-sport-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a7e6c40-86ac-11e4-8c28-020000005b00/thanont-golf-view-sports-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/bangpoo-golf-sports",
@@ -375,7 +394,12 @@
 "lat": 13.540046,
 "lng": 100.670741,
 "km": 30.2,
-"status": "pending"
+"status": "done",
+"cids": [
+"bangpoo-golf-sports"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a7d5ad0-86ac-11e4-8c28-020000005b00/bangpoo-golf-sport-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/thanya-golf-club",
@@ -384,7 +408,9 @@
 "lat": 13.95476,
 "lng": 100.694267,
 "km": 30.3,
-"status": "pending"
+"status": "skipped",
+"note": "18Birdies hole positions don't match the scorecard (e.g. par-3 hole 5 maps at 316 yd)",
+"when": "2026-12-25"
 },
 {
 "id": "h19/best-ocean-golf",
@@ -393,7 +419,12 @@
 "lat": 13.545158,
 "lng": 100.323331,
 "km": 30.4,
-"status": "pending"
+"status": "done",
+"cids": [
+"best-ocean-golf"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a330b60-86ac-11e4-8c28-020000005b00/the-best-ocean-golf-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/silverlake-links-golf-club",
@@ -402,7 +433,12 @@
 "lat": 13.636593,
 "lng": 100.781414,
 "km": 33.0,
-"status": "pending"
+"status": "done",
+"cids": [
+"silverlake-links-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/8a303050-6e7c-11f1-a229-069933b83eb1/silverlake-links-golf-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/lakewood-country-club",
@@ -411,7 +447,14 @@
 "lat": 13.62136,
 "lng": 100.777941,
 "km": 33.4,
-"status": "pending"
+"status": "done",
+"cids": [
+"lakewood-country-club-wood-to-rock",
+"lakewood-country-club-rock-to-lake",
+"lakewood-country-club-wood-to-lake"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a89ddf0-86ac-11e4-8c28-020000005b00/lakewood-country-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/the-royal-golf-country-club",
@@ -420,7 +463,12 @@
 "lat": 13.698641,
 "lng": 100.807738,
 "km": 33.7,
-"status": "pending"
+"status": "done",
+"cids": [
+"the-royal-golf-country-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a689a50-86ac-11e4-8c28-020000005b00/the-royal-golf-country-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/pinehurst-golf-club",
@@ -438,7 +486,12 @@
 "lat": 13.780308,
 "lng": 100.188167,
 "km": 34.0,
-"status": "pending"
+"status": "done",
+"cids": [
+"the-pomelo-golf-club-old-course"
+],
+"b18": "https://18birdies.com/golf-courses/club/532366f0-a1e2-11e8-bbce-0680a328ea36/the-pomelo-golf-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/windsor-park-golf-club",
@@ -465,7 +518,12 @@
 "lat": 13.613333,
 "lng": 100.790916,
 "km": 35.0,
-"status": "pending"
+"status": "done",
+"cids": [
+"siam-country-club-bangkok"
+],
+"b18": "https://18birdies.com/golf-courses/club/901146e0-a490-11ec-b5d7-06780482e2ce/siam-country-club-bangkok-course",
+"when": "2026-12-25"
 },
 {
 "id": "h19/suwan-golf-country-club",
