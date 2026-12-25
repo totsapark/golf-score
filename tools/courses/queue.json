@@ -725,7 +725,13 @@
 "lat": 13.998458,
 "lng": 100.85222,
 "km": 46.4,
-"status": "pending"
+"status": "done",
+"cids": [
+"lam-luk-ka-country-club-west",
+"lam-luk-ka-country-club-east"
+],
+"b18": "https://18birdies.com/golf-courses/club/ccb4a8a0-a0fa-11e8-bbce-0680a328ea36/lam-luk-ka-country-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/rachakram-golf-club",
@@ -734,7 +740,12 @@
 "lat": 14.175134,
 "lng": 100.521445,
 "km": 46.6,
-"status": "pending"
+"status": "partial",
+"cids": [
+"rachakram-golf-club"
+],
+"note": "scorecard only (Golfify); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25"
 },
 {
 "id": "h19/lam-luk-ka-country-club-east",
@@ -743,7 +754,13 @@
 "lat": 13.998202,
 "lng": 100.855194,
 "km": 46.7,
-"status": "pending"
+"status": "done",
+"cids": [
+"lam-luk-ka-country-club-west",
+"lam-luk-ka-country-club-east"
+],
+"note": "same club page as West",
+"when": "2026-12-25"
 },
 {
 "id": "h19/thai-country-club",
@@ -752,7 +769,12 @@
 "lat": 13.585459,
 "lng": 100.916332,
 "km": 48.7,
-"status": "pending"
+"status": "done",
+"cids": [
+"thai-country-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a40ee10-86ac-11e4-8c28-020000005b00/thai-country-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/bangsai-country-club",
@@ -761,7 +783,14 @@
 "lat": 14.206569,
 "lng": 100.464609,
 "km": 50.2,
-"status": "pending"
+"status": "done",
+"cids": [
+"bangsai-country-club-c-to-a",
+"bangsai-country-club-c-to-b",
+"bangsai-country-club-a-to-b"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a28d230-86ac-11e4-8c28-020000005b00/bangsai-country-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/northern-rangsit-golf-club",
@@ -770,7 +799,12 @@
 "lat": 14.183206,
 "lng": 100.673634,
 "km": 51.0,
-"status": "pending"
+"status": "done",
+"cids": [
+"northern-rangsit-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a27e7d0-86ac-11e4-8c28-020000005b00/northern-rangsit-golf-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/uniland-golf-resort",
@@ -779,7 +813,14 @@
 "lat": 13.754551,
 "lng": 100.017848,
 "km": 52.3,
-"status": "pending"
+"status": "done",
+"cids": [
+"uniland-golf-resort-ab",
+"uniland-golf-resort-bc",
+"uniland-golf-resort-ca"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a774050-86ac-11e4-8c28-020000005b00/uniland-golf-country-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/dynasty-golf-and-country-club",
@@ -788,7 +829,12 @@
 "lat": 14.054372,
 "lng": 100.12302,
 "km": 52.6,
-"status": "pending"
+"status": "done",
+"cids": [
+"dynasty-golf-and-country-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/5ed55130-a056-11e8-bbce-0680a328ea36/dynasty-golf-and-country-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/cascata-golf-club",
@@ -797,7 +843,9 @@
 "lat": 13.989187,
 "lng": 100.94652,
 "km": 54.5,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (the 'Cascata' page is in Nevada); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/ayodhya-links",
@@ -806,7 +854,12 @@
 "lat": 14.226298,
 "lng": 100.665159,
 "km": 55.2,
-"status": "pending"
+"status": "done",
+"cids": [
+"ayodhya-links"
+],
+"b18": "https://18birdies.com/golf-courses/club/3be76830-9f88-11e8-bbce-0680a328ea36/ayodhya-links",
+"when": "2026-12-25"
 },
 {
 "id": "h19/wangnoi-prestige-golf-club",
@@ -833,7 +886,12 @@
 "lat": 13.56908,
 "lng": 101.032223,
 "km": 61.0,
-"status": "pending"
+"status": "done",
+"cids": [
+"bangpakong-riverside-country-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a6a20f0-86ac-11e4-8c28-020000005b00/bangpakong-riverside-country-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/royal-lakeside-golf-club",
@@ -1345,7 +1403,12 @@
 "lat": 14.55347,
 "lng": 101.348019,
 "km": 127.2,
-"status": "pending"
+"status": "done",
+"cids": [
+"khao-yai-country-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/6a096bd0-4036-11f1-b66a-06780482e2ce/khao-yai-country-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/blue-sapphire-golf-resort-ocean",

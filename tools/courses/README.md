@@ -7,6 +7,7 @@ Courses are done **nearest to Bangkok first**, then the surrounding provinces, o
 |---|---|
 | `queue.json` | every golf course in Thailand from OpenStreetMap, sorted by distance from Bangkok, with a status per course (`pending` / `done` / `skipped`) |
 | `queue.py` | `next N`, `skip <id> "<reason>"`, `add <id> <name> <lat> <lng>`, `stats`, `build <osm.json>` |
+| `import_scorecard.py` | scorecard-only upload from Golfify when no hole positions exist (queue status `partial`) |
 | `import_course.py` | reads a course's public 18Birdies club page, builds tees/greens/pars/SI, checks it, uploads it, marks the queue |
 | `preview.mjs` | screenshots the app's map tab for that course on satellite imagery (mock store, writes nothing) |
 | `out/` | previews (not committed) |
@@ -30,6 +31,8 @@ For each course, in order, until **10 are uploaded** (or the 20 are used up):
 4. **Upload:** `python3 -I import_course.py <id> <url>` (marks the queue entry `done`).
    For clubs with several 18-hole combinations where only some fail (one nine has a bad hole), add `--partial` to upload the combinations that pass.
 5. Closed courses, driving ranges, pitch-and-putt or duplicates in OSM → `skip` with the reason.
+6. A course with no hole positions anywhere but a Golfify scorecard: `python3 tools/courses/import_scorecard.py <id> <golfify-url> --alias "<Thai name>"`
+   uploads par/SI/tees only and marks it `partial` (it does not count toward the 10).
 
 At the end: `python3 -I queue.py stats`, then commit `tools/courses/queue.json` (message: `Course library: +N courses (…km from Bangkok)`) and push to `main`.
 

@@ -137,20 +137,23 @@ def main():
     Q = json.load(open(QUEUE)); item = next((x for x in Q if x['id'] == qid), None)
     if not item: raise SystemExit(f'{qid} is not in queue.json')
     club = fetch_b18(url); H = club['holes']; n = len(H)
-    base_name = opt('--name') or club.get('name') or item.get('name_en') or item['name']
+    base_name = opt('--name') or club.get('name') or item.get('name_en') or item['name'].strip()
     osm = item['id'].startswith(('way/', 'relation/'))
     # OSM ids let the app add OSM bunkers/water too · Hole19 entries use their directory slug
     base_cid = 'osm-' + item['id'].replace('/', '-') if osm else slug(item['id'][4:]) if item['id'].startswith('h19/') else slug(item['id'])
+    base_cid = opt('--cid') or base_cid  # e.g. one club page covering several queue entries ("... West", "... East")
+    # combination names sometimes repeat the club name: "Lam Luk Ka Country Club ( West )" → "West"
+    cname = lambda c: re.sub(r'^[\s()/-]+|[\s()/-]+$', '', c['name'].replace(club.get('name') or '\0', '')) or c['name']
     nines = [list(range(k, k + 9)) for k in range(0, n, 9)]
     if n == 18 or n == 9: layouts = [('', list(range(n)))]
     elif n == 27: layouts = [('-ab', nines[0] + nines[1]), ('-bc', nines[1] + nines[2]), ('-ca', nines[2] + nines[0])]
     elif n >= 36 and any(len(c.get('holeSetIndexes') or []) == 2 for c in club.get('courses') or []):
         # big clubs list their 18-hole combinations; each names its two nines (indexes into the hole list, 9 holes each)
-        layouts = [('-' + slug(c['name']), [9 * k + i for k in c['holeSetIndexes'] for i in range(9)]) for c in club['courses'] if len(c.get('holeSetIndexes') or []) == 2]
+        layouts = [('-' + slug(cname(c)), [9 * k + i for k in c['holeSetIndexes'] for i in range(9)]) for c in club['courses'] if len(c.get('holeSetIndexes') or []) == 2]
     elif n == 36: layouts = [('-1', list(range(18))), ('-2', list(range(18, 36)))]
     else: raise SystemExit(f'{n} holes: handle by hand')
     labels = {'-ab': ' (A-B)', '-bc': ' (B-C)', '-ca': ' (C-A)', '-1': ' (Course 1)', '-2': ' (Course 2)', '-3': ' (Course 3)', '': ''}
-    labels.update({'-' + slug(c['name']): f" ({c['name']})" for c in club.get('courses') or [] if c.get('name')})
+    labels.update({'-' + slug(cname(c)): f" ({cname(c)})" for c in club.get('courses') or [] if c.get('name')})
     os.makedirs(OUT, exist_ok=True); results = []
     for suf, idx in layouts:
         holes, pars, si, tees, warn = build_holes(club, idx)
