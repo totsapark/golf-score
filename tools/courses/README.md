@@ -28,6 +28,7 @@ For each course, in order, until **10 are uploaded** (or the 20 are used up):
 3. **Look at it:** `cd ../../tests && node ../tools/courses/preview.mjs <cid> 1 9 18` and open the PNGs.
    Tee markers should sit on tee boxes and flags on greens. If the holes are clearly off the course → skip.
 4. **Upload:** `python3 -I import_course.py <id> <url>` (marks the queue entry `done`).
+   For clubs with several 18-hole combinations where only some fail (one nine has a bad hole), add `--partial` to upload the combinations that pass.
 5. Closed courses, driving ranges, pitch-and-putt or duplicates in OSM → `skip` with the reason.
 
 At the end: `python3 -I queue.py stats`, then commit `tools/courses/queue.json` (message: `Course library: +N courses (…km from Bangkok)`) and push to `main`.

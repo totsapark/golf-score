@@ -477,7 +477,9 @@
 "lat": 14.045325,
 "lng": 100.601335,
 "km": 33.9,
-"status": "pending"
+"status": "skipped",
+"note": "18Birdies hole positions wrong on nines A and B (par 4 at 170 m, par 5 at 291 m)",
+"when": "2026-12-25"
 },
 {
 "id": "h19/the-pomelo-golf-club-old-course",
@@ -500,7 +502,9 @@
 "lat": 13.819593,
 "lng": 100.810913,
 "km": 34.1,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (the 'Windsor Park' page is abroad); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/krung-kavee-golf-country-club-estate",
@@ -509,7 +513,12 @@
 "lat": 14.002961,
 "lng": 100.698191,
 "km": 34.7,
-"status": "pending"
+"status": "done",
+"cids": [
+"krung-kavee-golf-country-club-estate"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a350730-86ac-11e4-8c28-020000005b00/krung-kavee-golf-course-country-club-estate",
+"when": "2026-12-25"
 },
 {
 "id": "h19/siam-country-club-bangkok",
@@ -532,7 +541,9 @@
 "lat": 13.816967,
 "lng": 100.163,
 "km": 37.2,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/stonehill-golf-club",
@@ -541,7 +552,12 @@
 "lat": 14.088245,
 "lng": 100.550055,
 "km": 37.3,
-"status": "pending"
+"status": "done",
+"cids": [
+"stonehill-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/c7c03c60-99ec-11ee-a666-06780482e2ce/stonehill-golf-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/ait-golf-club",
@@ -550,7 +566,12 @@
 "lat": 14.078649,
 "lng": 100.615951,
 "km": 37.9,
-"status": "pending"
+"status": "done",
+"cids": [
+"ait-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a6df180-86ac-11e4-8c28-020000005b00/ait-golf-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/the-rg-city-golf-club",
@@ -559,7 +580,12 @@
 "lat": 14.015192,
 "lng": 100.740809,
 "km": 38.7,
-"status": "pending"
+"status": "done",
+"cids": [
+"the-rg-city-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a30c170-86ac-11e4-8c28-020000005b00/the-royal-gems-golf-city",
+"when": "2026-12-25"
 },
 {
 "id": "h19/subhapruek-golf-club",
@@ -568,7 +594,9 @@
 "lat": 13.627588,
 "lng": 100.842812,
 "km": 39.5,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/phoenix-gold-golf-bangkok",
@@ -577,7 +605,15 @@
 "lat": 13.786393,
 "lng": 100.891539,
 "km": 42.2,
-"status": "pending"
+"status": "done",
+"cids": [
+"phoenix-gold-golf-bangkok-north-south",
+"phoenix-gold-golf-bangkok-north-east",
+"phoenix-gold-golf-bangkok-south-east"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a5bf020-86ac-11e4-8c28-020000005b00/phoenix-gold-golf-bangkok",
+"when": "2026-12-25",
+"note": "left out (bad hole data): phoenix-gold-golf-bangkok-north-west, phoenix-gold-golf-bangkok-south-west, phoenix-gold-golf-bangkok-east-west"
 },
 {
 "id": "h19/nikanti-golf-club",
@@ -586,7 +622,12 @@
 "lat": 13.796907,
 "lng": 100.107787,
 "km": 42.8,
-"status": "pending"
+"status": "done",
+"cids": [
+"nikanti-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/f7dd3610-8364-11eb-8e3a-06780482e2ce/nikanti-golf-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/sai-golf-club",
@@ -595,7 +636,12 @@
 "lat": 14.151743,
 "lng": 100.542006,
 "km": 44.2,
-"status": "pending"
+"status": "done",
+"cids": [
+"sai-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/ef5bd150-4258-11ec-8b73-06780482e2ce/sai-golf-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/the-vintage-club",
@@ -604,7 +650,12 @@
 "lat": 13.53603,
 "lng": 100.842519,
 "km": 44.2,
-"status": "pending"
+"status": "done",
+"cids": [
+"the-vintage-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a8ceb30-86ac-11e4-8c28-020000005b00/the-vintage-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/robinswood-golf-club",
@@ -613,7 +664,12 @@
 "lat": 13.969405,
 "lng": 100.847094,
 "km": 44.2,
-"status": "pending"
+"status": "done",
+"cids": [
+"robinswood-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/2a72c510-8595-11ee-b3c3-06780482e2ce/robinswood-golf-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/ballyshear-golf-links-ban-rakat-club",
@@ -622,7 +678,9 @@
 "lat": 13.610509,
 "lng": 100.882788,
 "km": 44.2,
-"status": "pending"
+"status": "skipped",
+"note": "Ballyshear page has a wrong hole (par 4 at 147 m); old Ban Rakat page is the layout before the redesign",
+"when": "2026-12-25"
 },
 {
 "id": "h19/the-pine-golf-lodge",
@@ -631,7 +689,9 @@
 "lat": 13.836033,
 "lng": 100.905116,
 "km": 44.4,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/alpine-golf-club",
@@ -640,7 +700,9 @@
 "lat": 14.108941,
 "lng": 100.710511,
 "km": 45.2,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (the 'Alpine Golf Club' page is abroad); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/royal-bang-pa-in-golf-club",
@@ -649,7 +711,12 @@
 "lat": 14.16919,
 "lng": 100.538431,
 "km": 46.1,
-"status": "pending"
+"status": "done",
+"cids": [
+"royal-bang-pa-in-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/3daf8a70-4328-11ec-80f7-06780482e2ce/royal-bang-pa-in",
+"when": "2026-12-25"
 },
 {
 "id": "h19/lam-luk-ka-country-club-west",

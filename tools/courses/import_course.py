@@ -108,6 +108,8 @@ def check(holes, pars, si, center, want):
     for k, h in holes.items():
         d = dist(h['tee'], h['green'])
         if d > 700 or d < 40: errs.append(f'{k}: tee-green {round(d)} m')
+        if pars.get(k) == 4 and d < 200: errs.append(f'{k}: par 4 but tee-green {round(d)} m (hole positions probably wrong)')
+        if pars.get(k) == 5 and d < 330: errs.append(f'{k}: par 5 but tee-green {round(d)} m (hole positions probably wrong)')
         if pars.get(k) == 3 and d > 260: errs.append(f'{k}: par 3 but tee-green {round(d)} m (hole positions probably wrong)')
         if dist(h['green'], center) > 3500: errs.append(f'{k}: green {round(dist(h["green"], center))} m from centre')
     if want and dist(center, want) > 4000: errs.append(f'course centre {round(dist(center, want) / 1000, 1)} km from the queued location: probably a different course')
@@ -142,9 +144,9 @@ def main():
     nines = [list(range(k, k + 9)) for k in range(0, n, 9)]
     if n == 18 or n == 9: layouts = [('', list(range(n)))]
     elif n == 27: layouts = [('-ab', nines[0] + nines[1]), ('-bc', nines[1] + nines[2]), ('-ca', nines[2] + nines[0])]
-    elif n >= 36 and all(len(c.get('holeSetIndexes') or []) == 2 for c in club.get('courses') or [None]):
+    elif n >= 36 and any(len(c.get('holeSetIndexes') or []) == 2 for c in club.get('courses') or []):
         # big clubs list their 18-hole combinations; each names its two nines (indexes into the hole list, 9 holes each)
-        layouts = [('-' + slug(c['name']), [9 * k + i for k in c['holeSetIndexes'] for i in range(9)]) for c in club['courses']]
+        layouts = [('-' + slug(c['name']), [9 * k + i for k in c['holeSetIndexes'] for i in range(9)]) for c in club['courses'] if len(c.get('holeSetIndexes') or []) == 2]
     elif n == 36: layouts = [('-1', list(range(18))), ('-2', list(range(18, 36)))]
     else: raise SystemExit(f'{n} holes: handle by hand')
     labels = {'-ab': ' (A-B)', '-bc': ' (B-C)', '-ca': ' (C-A)', '-1': ' (Course 1)', '-2': ' (Course 2)', '-3': ' (Course 3)', '': ''}
@@ -165,11 +167,15 @@ def main():
         for e in errs: print('   ERROR', e)
         results.append((cid, course, geo, errs))
     if dry: print('dry run: nothing uploaded'); return
-    if any(r[3] for r in results) and not force: raise SystemExit('not uploaded: fix the errors above or pass --force after checking the preview')
+    bad = [r[0] for r in results if r[3]]
+    if bad and '--partial' in a and len(bad) < len(results):  # big club: upload only the combinations that pass
+        results = [r for r in results if not r[3]]; print('leaving out', ', '.join(bad))
+    elif bad and not force: raise SystemExit('not uploaded: fix the errors above or pass --force after checking the preview (or --partial for clubs with several combinations)')
     t = token()
     for cid, course, geo, _ in results:
         put(t, 'coursegeo/' + cid, geo); put(t, 'courses/' + cid, course); print('uploaded', cid)
     item.update({'status': 'done', 'cids': [r[0] for r in results], 'b18': url, 'when': time.strftime('%Y-%m-%d')})
+    if bad and len(results) < len(bad) + len(results): item['note'] = 'left out (bad hole data): ' + ', '.join(bad)
     json.dump(Q, open(QUEUE, 'w'), ensure_ascii=False, indent=0)
 
 
