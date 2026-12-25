@@ -763,11 +763,11 @@
 "lat": 14.175134,
 "lng": 100.521445,
 "km": 46.6,
-"status": "partial",
+"status": "done",
 "cids": [
 "rachakram-golf-club"
 ],
-"note": "scorecard only (Golfify); no hole positions on 18Birdies or OSM",
+"note": "hand-mapped: official course layout (rachakramgolfclub.com) fitted to satellite greens, tees set from scorecard yardages",
 "when": "2026-12-25"
 },
 {

@@ -33,6 +33,12 @@ For each course, in order, until **10 are uploaded** (or the 20 are used up):
 5. Closed courses, driving ranges, pitch-and-putt or duplicates in OSM → `skip` with the reason.
 6. A course with no hole positions anywhere but a Golfify scorecard: `python3 tools/courses/import_scorecard.py <id> <golfify-url> --alias "<Thai name>"`
    uploads par/SI/tees only and marks it `partial` (it does not count toward the 10).
+7. If one nine or a few holes have wrong positions on 18Birdies (the checks fail on single holes), `import_course.py ... --drop-bad`
+   keeps the scorecard and leaves out only those holes' positions (queue status `partial`); players can set them in the app.
+8. Hand-mapping (only when asked, for a `partial` course): the club's own website often has a course layout picture. Mark each hole's
+   tee and green on it, find the same greens on satellite tiles (server.arcgisonline.com, zoom 18), fit a least-squares affine
+   transform from picture to lat/lng on the greens (mean error should be under ~15 m), then set each tee along the hole line so the
+   distance matches the scorecard. Check every tee is on land and every flag on a green before uploading (done this way: Rachakram).
 
 At the end: `python3 -I queue.py stats`, then commit `tools/courses/queue.json` (message: `Course library: +N courses (…km from Bangkok)`) and push to `main`.
 
