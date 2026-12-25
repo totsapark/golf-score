@@ -8,6 +8,8 @@ Courses are done **nearest to Bangkok first**, then the surrounding provinces, o
 | `queue.json` | every golf course in Thailand from OpenStreetMap, sorted by distance from Bangkok, with a status per course (`pending` / `done` / `skipped`) |
 | `queue.py` | `next N`, `skip <id> "<reason>"`, `add <id> <name> <lat> <lng>`, `stats`, `build <osm.json>` |
 | `import_scorecard.py` | scorecard-only upload from Golfify when no hole positions exist (queue status `partial`) |
+| `b18_crawl.py` | crawls 18Birdies' public nearby-clubs API into `b18_th.json` (every Thai club with id, name, location, URL); pass extra seed club ids to reach new regions |
+| `b18_match.py` | `b18_match.py N` matches the next N pending courses to `b18_th.json` by distance + name, printing the 18Birdies URL for each |
 | `import_course.py` | reads a course's public 18Birdies club page, builds tees/greens/pars/SI, checks it, uploads it, marks the queue |
 | `preview.mjs` | screenshots the app's map tab for that course on satellite imagery (mock store, writes nothing) |
 | `out/` | previews (not committed) |
@@ -20,7 +22,9 @@ cd tools/courses && python3 -I queue.py next 20
 
 For each course, in order, until **10 are uploaded** (or the 20 are used up):
 
-1. **Find the 18Birdies page.** Search the web for `18birdies <course name>` (also try the English/Thai name, or the name without "Golf Club / Country Club"). The page looks like `https://18birdies.com/golf-courses/club/<uuid>/<slug>`.
+1. **Find the 18Birdies page.** First `python3 -I b18_match.py 20`: a match within ~300 m with a similar name is the page (check the name if they differ — clubs get renamed).
+   If a region has no matches, find one club there with a web search and run `b18_crawl.py <its club id>` to add the region.
+   Otherwise search manually: Search the web for `18birdies <course name>` (also try the English/Thai name, or the name without "Golf Club / Country Club"). The page looks like `https://18birdies.com/golf-courses/club/<uuid>/<slug>`.
    No page, or the page has no hole positions → `python3 -I queue.py skip <id> "not mapped on 18Birdies"`.
 2. **Dry run:** `python3 -I import_course.py <id> <url> --dry`
    - `ERROR … km from the queued location` → wrong course; look for the right page or skip.
@@ -33,6 +37,7 @@ For each course, in order, until **10 are uploaded** (or the 20 are used up):
 5. Closed courses, driving ranges, pitch-and-putt or duplicates in OSM → `skip` with the reason.
 6. A course with no hole positions anywhere but a Golfify scorecard: `python3 tools/courses/import_scorecard.py <id> <golfify-url> --alias "<Thai name>"`
    uploads par/SI/tees only and marks it `partial` (it does not count toward the 10).
+   Options: `--only a,b` uploads only those combinations (suffixes as printed), `--cid`/`--name` rename; one club page that covers two queue entries → upload once, then set the other entry `done` with the same `cids`.
 7. If one nine or a few holes have wrong positions on 18Birdies (the checks fail on single holes), `import_course.py ... --drop-bad`
    keeps the scorecard and leaves out only those holes' positions (queue status `partial`); players can set them in the app.
 8. Hand-mapping (only when asked, for a `partial` course): the club's own website often has a course layout picture. Mark each hole's

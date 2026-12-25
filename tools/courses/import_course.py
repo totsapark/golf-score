@@ -61,7 +61,7 @@ def fetch_b18(url):
 def tee_names(club):
     names = []
     for t in club.get('tees') or []:
-        n = (t.get('name') or '').strip() or 'Tee'
+        n = re.sub(r'[.$#\[\]/]', '-', (t.get('name') or '').strip()) or 'Tee'  # Firebase keys cannot contain . $ # [ ] /
         names.append(n)
     return names
 
@@ -153,6 +153,11 @@ def main():
     elif n == 36: layouts = [('-1', list(range(18))), ('-2', list(range(18, 36)))]
     else: raise SystemExit(f'{n} holes: handle by hand')
     if len(layouts) == 1: layouts = [('', layouts[0][1])]  # one listed combination = the course itself
+    if opt('--only'):  # keep only the named combinations (comma-separated suffixes, e.g. --only updated-course)
+        keep = ['-' + k.strip('-') for k in opt('--only').split(',')]
+        layouts = [l for l in layouts if l[0] in keep]
+        if not layouts: raise SystemExit('--only matched no combination')
+        if len(layouts) == 1: layouts = [('', layouts[0][1])]
     labels = {'-ab': ' (A-B)', '-bc': ' (B-C)', '-ca': ' (C-A)', '-1': ' (Course 1)', '-2': ' (Course 2)', '-3': ' (Course 3)', '': ''}
     labels.update({'-' + slug(cname(c)): f" ({cname(c)})" for c in club.get('courses') or [] if c.get('name')})
     os.makedirs(OUT, exist_ok=True); results = []; dropped = []
@@ -166,7 +171,7 @@ def main():
             errs = [e for e in errs if not re.match(r'h\d+:', e)]
             if bad_h: dropped.append(f"{base_cid + suf}: holes {', '.join(str(int(k[1:]) + 1) for k in bad_h)}"); print('   dropped hole positions:', ', '.join(str(int(k[1:]) + 1) for k in bad_h))
         cid = base_cid + suf; name = base_name + labels[suf]
-        aliases = list(dict.fromkeys([x for x in [item.get('name'), item.get('name_en'), item.get('name_th'), club.get('name'), *(item.get('aliases') or []), opt('--alias')] if x and x != name]))
+        aliases = list(dict.fromkeys([x.strip() for x in [item.get('name'), item.get('name_en'), item.get('name_th'), (club.get('name') or '').strip(), *(item.get('aliases') or []), opt('--alias')] if x and x.strip() and x.strip() != name]))
         course = {'name': name, 'aliases': aliases, 'center': cen, 'holes': len(pars), 'pars': pars, 'si': si, 'tees': tees,
                   'src': '18Birdies hole positions + scorecard', 'b18': url, 't': int(time.time() * 1000)}
         geo = {'center': cen, 'holes': holes, 't': course['t']}
