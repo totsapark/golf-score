@@ -868,7 +868,9 @@
 "lat": 14.235913,
 "lng": 100.684919,
 "km": 56.9,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/killien-golf-club",
@@ -877,7 +879,9 @@
 "lat": 14.145267,
 "lng": 100.128971,
 "km": 59.1,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/bangpakong-riverside-country-club",
@@ -900,7 +904,12 @@
 "lat": 13.48079,
 "lng": 100.992115,
 "km": 61.2,
-"status": "pending"
+"status": "done",
+"cids": [
+"royal-lakeside-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a296e70-86ac-11e4-8c28-020000005b00/royal-lakeside-golf-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/ayutthaya-golf-club",
@@ -909,7 +918,9 @@
 "lat": 14.304662,
 "lng": 100.580252,
 "km": 61.6,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/kasetsart-university-kamphaeng-saen-campus-golf-course",
@@ -918,7 +929,9 @@
 "lat": 14.019797,
 "lng": 99.985837,
 "km": 62.9,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/bangpakong-golf-club",
@@ -927,7 +940,12 @@
 "lat": 13.504262,
 "lng": 101.032704,
 "km": 63.9,
-"status": "pending"
+"status": "done",
+"cids": [
+"bangpakong-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7fd3d4b0-a010-11e8-bbce-0680a328ea36/bang-pakong-golf-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/lotus-valley-golf-resort",
@@ -949,7 +967,9 @@
 "lat": 14.138539,
 "lng": 100.949946,
 "km": 64.4,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/artitaya-golf-resort",
@@ -958,7 +978,13 @@
 "lat": 14.170147,
 "lng": 100.922738,
 "km": 64.7,
-"status": "pending"
+"status": "done",
+"cids": [
+"artitaya-golf-resort-1",
+"artitaya-golf-resort-2"
+],
+"b18": "https://18birdies.com/golf-courses/club/4931c970-9f80-11e8-bbce-0680a328ea36/artitaya-country-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/amata-spring-country-club",
@@ -967,7 +993,12 @@
 "lat": 13.418187,
 "lng": 101.01614,
 "km": 67.1,
-"status": "pending"
+"status": "done",
+"cids": [
+"amata-spring-country-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a852300-86ac-11e4-8c28-020000005b00/amata-spring-country-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/watermill-golf-gardens",
@@ -976,7 +1007,12 @@
 "lat": 14.22094,
 "lng": 100.928672,
 "km": 69.2,
-"status": "pending"
+"status": "done",
+"cids": [
+"watermill-golf-gardens"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a74f660-86ac-11e4-8c28-020000005b00/watermill-golf-gardens",
+"when": "2026-12-25"
 },
 {
 "id": "h19/royal-thai-air-force-golf-course-thong-yai",
@@ -985,7 +1021,9 @@
 "lat": 14.102733,
 "lng": 99.940793,
 "km": 71.8,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/crystal-bay-golf-club",
@@ -994,7 +1032,14 @@
 "lat": 13.243459,
 "lng": 100.946809,
 "km": 74.6,
-"status": "pending"
+"status": "done",
+"cids": [
+"crystal-bay-golf-club-ab",
+"crystal-bay-golf-club-bc",
+"crystal-bay-golf-club-ca"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a6c1cc0-86ac-11e4-8c28-020000005b00/crystal-bay",
+"when": "2026-12-25"
 },
 {
 "id": "h19/mountain-shadow-golf-club",
@@ -1016,7 +1061,12 @@
 "lat": 13.226334,
 "lng": 100.966539,
 "km": 77.4,
-"status": "pending"
+"status": "done",
+"cids": [
+"bangpra-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a756b90-86ac-11e4-8c28-020000005b00/bangpra-international-golf-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/pleasant-valley-golf-country-club",
@@ -1025,7 +1075,9 @@
 "lat": 13.236216,
 "lng": 101.01197,
 "km": 79.9,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/sunrise-lagoon-golf-country-club",
@@ -1034,7 +1086,9 @@
 "lat": 13.673416,
 "lng": 101.239743,
 "km": 80.2,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/panurangsi-golf-club",
@@ -1043,7 +1097,9 @@
 "lat": 13.577867,
 "lng": 99.763459,
 "km": 82.2,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/royal-ratchaburi-golf-club",
@@ -1052,7 +1108,9 @@
 "lat": 13.623571,
 "lng": 99.736383,
 "km": 84.0,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/331-golf-club",
@@ -1061,7 +1119,9 @@
 "lat": 13.652711,
 "lng": 101.274997,
 "km": 84.3,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/khao-kheow-country-club",
@@ -1070,7 +1130,9 @@
 "lat": 13.205677,
 "lng": 101.039661,
 "km": 84.4,
-"status": "pending"
+"status": "skipped",
+"note": "no 18Birdies page found (searched English name); try the Thai name later",
+"when": "2026-12-25"
 },
 {
 "id": "h19/the-khao-cha-ngok-golf-country-club",
@@ -1079,7 +1141,12 @@
 "lat": 14.285355,
 "lng": 101.155554,
 "km": 91.8,
-"status": "pending"
+"status": "done",
+"cids": [
+"the-khao-cha-ngok-golf-country-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a470890-86ac-11e4-8c28-020000005b00/the-khao-cha-ngok-golf-country-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/sawang-resort-and-golf-club",
@@ -1088,7 +1155,14 @@
 "lat": 13.255014,
 "lng": 99.788385,
 "km": 95.2,
-"status": "pending"
+"status": "done",
+"cids": [
+"sawang-resort-and-golf-club-ab",
+"sawang-resort-and-golf-club-bc",
+"sawang-resort-and-golf-club-ca"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a5623c0-86ac-11e4-8c28-020000005b00/sawang-resort-golf-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/mission-hills-golf-club-kanchanaburi",
@@ -1097,7 +1171,12 @@
 "lat": 13.798299,
 "lng": 99.615219,
 "km": 95.9,
-"status": "pending"
+"status": "done",
+"cids": [
+"mission-hills-golf-club-kanchanaburi"
+],
+"b18": "https://18birdies.com/golf-courses/club/6bf4fc10-a116-11e8-bbce-0680a328ea36/mission-hills-golf-resort",
+"when": "2026-12-25"
 },
 {
 "id": "h19/adisorn-golf-club",

@@ -152,6 +152,7 @@ def main():
         layouts = [('-' + slug(cname(c)), [9 * k + i for k in c['holeSetIndexes'] for i in range(9)]) for c in club['courses'] if len(c.get('holeSetIndexes') or []) == 2]
     elif n == 36: layouts = [('-1', list(range(18))), ('-2', list(range(18, 36)))]
     else: raise SystemExit(f'{n} holes: handle by hand')
+    if len(layouts) == 1: layouts = [('', layouts[0][1])]  # one listed combination = the course itself
     labels = {'-ab': ' (A-B)', '-bc': ' (B-C)', '-ca': ' (C-A)', '-1': ' (Course 1)', '-2': ' (Course 2)', '-3': ' (Course 3)', '': ''}
     labels.update({'-' + slug(cname(c)): f" ({cname(c)})" for c in club.get('courses') or [] if c.get('name')})
     os.makedirs(OUT, exist_ok=True); results = []
