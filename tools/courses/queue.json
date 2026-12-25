@@ -48,9 +48,13 @@
 "lat": 13.896167,
 "lng": 100.511121,
 "km": 15.6,
-"status": "skipped",
+"status": "done",
 "note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-24"
+"when": "2026-12-25",
+"cids": [
+"royal-irrigation-golf-course-bangkok"
+],
+"b18": "https://18birdies.com/golf-courses/club/a37afe00-b215-11f1-b249-069933b83eb1/royal-irrigation-department-golf-course"
 },
 {
 "id": "h19/royal-thai-army-sports-center-old",
@@ -145,9 +149,13 @@
 "lat": 13.799106,
 "lng": 100.30973,
 "km": 21.3,
-"status": "skipped",
+"status": "done",
 "note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-24"
+"when": "2026-12-25",
+"cids": [
+"salaya-navy-golf-course"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a466c50-86ac-11e4-8c28-020000005b00/salaya-navy-golf-course"
 },
 {
 "id": "h19/panya-indra-golf-club",
@@ -372,8 +380,8 @@
 "lat": 13.608443,
 "lng": 100.729637,
 "km": 29.6,
-"status": "partial",
-"note": "scorecard only (Golfify); no hole positions on 18Birdies or OSM",
+"status": "done",
+"note": "Hole19 scorecard + OpenStreetMap hole positions",
 "when": "2026-12-25",
 "cids": [
 "green-valley-country-club-bang-chalong-th"
@@ -414,9 +422,13 @@
 "lat": 13.95476,
 "lng": 100.694267,
 "km": 30.3,
-"status": "skipped",
-"note": "18Birdies data inconsistent: positions and scorecard disagree (par-4 hole listed 494 yd, par 3 mapped 316 yd); no Golfify page",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"thanya-golf-club"
+],
+"card": "https://www.hole19golf.com/courses/thanya-golf-club"
 },
 {
 "id": "h19/best-ocean-golf",
@@ -483,9 +495,13 @@
 "lat": 14.045325,
 "lng": 100.601335,
 "km": 33.9,
-"status": "skipped",
-"note": "18Birdies data inconsistent (par 4 listed 494 yd, mapped 170 m); Golfify 'Pinehurst' is abroad",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"pinehurst-golf-club"
+],
+"card": "https://www.hole19golf.com/courses/pinehurst-golf-club"
 },
 {
 "id": "h19/the-pomelo-golf-club-old-course",
@@ -508,9 +524,19 @@
 "lat": 13.819593,
 "lng": 100.810913,
 "km": 34.1,
-"status": "skipped",
+"status": "done",
 "note": "no 18Birdies page found (the 'Windsor Park' page is abroad); try the Thai name later",
-"when": "2026-12-25"
+"when": "2026-12-25",
+"cids": [
+"windsor-park-golf-club-a-b",
+"windsor-park-golf-club-b-c",
+"windsor-park-golf-club-c-d",
+"windsor-park-golf-club-a-c",
+"windsor-park-golf-club-a-d",
+"windsor-park-golf-club-b-d",
+"windsor-park-golf-club-b-a"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a3db9c0-86ac-11e4-8c28-020000005b00/windsor-park-golf-club"
 },
 {
 "id": "h19/krung-kavee-golf-country-club-estate",
@@ -866,9 +892,15 @@
 "lat": 13.989187,
 "lng": 100.94652,
 "km": 54.5,
-"status": "skipped",
+"status": "done",
 "note": "no 18Birdies page found (the 'Cascata' page is in Nevada); try the Thai name later",
-"when": "2026-12-25"
+"when": "2026-12-25",
+"cids": [
+"cascata-golf-club-a-b",
+"cascata-golf-club-b-c",
+"cascata-golf-club-a-c"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a33f5c0-86ac-11e4-8c28-020000005b00/cascata-golf-club"
 },
 {
 "id": "h19/ayodhya-links",
@@ -891,9 +923,13 @@
 "lat": 14.235913,
 "lng": 100.684919,
 "km": 56.9,
-"status": "skipped",
+"status": "done",
 "note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"when": "2026-12-25",
+"cids": [
+"wangnoi-prestige-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a5a4270-86ac-11e4-8c28-020000005b00/wang-noi-prestige-golf-country-club"
 },
 {
 "id": "b18/rangsit-sports",
@@ -914,9 +950,13 @@
 "lat": 14.145267,
 "lng": 100.128971,
 "km": 59.1,
-"status": "skipped",
+"status": "done",
 "note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"when": "2026-12-25",
+"cids": [
+"killien-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/e5ab7e70-bcc7-11ef-a2da-06780482e2ce/ncr-golf-club"
 },
 {
 "id": "h19/bangpakong-riverside-country-club",
@@ -967,9 +1007,13 @@
 "lat": 14.019797,
 "lng": 99.985837,
 "km": 62.9,
-"status": "skipped",
-"note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"kasetsart-university-kamphaeng-saen-campus-golf-course"
+],
+"card": "https://www.hole19golf.com/courses/kasetsart-university-kamphaeng-saen-campus-golf-course"
 },
 {
 "id": "h19/bangpakong-golf-club",
@@ -1062,9 +1106,13 @@
 "lat": 14.102733,
 "lng": 99.940793,
 "km": 71.8,
-"status": "skipped",
-"note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"royal-thai-air-force-golf-course-thong-yai"
+],
+"card": "https://www.hole19golf.com/courses/royal-thai-air-force-golf-course-thong-yai"
 },
 {
 "id": "h19/crystal-bay-golf-club",
@@ -1116,9 +1164,13 @@
 "lat": 13.236216,
 "lng": 101.01197,
 "km": 79.9,
-"status": "skipped",
+"status": "done",
 "note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"when": "2026-12-25",
+"cids": [
+"pleasant-valley-golf-country-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a6fed50-86ac-11e4-8c28-020000005b00/pleasant-valley-golf-country-club"
 },
 {
 "id": "h19/sunrise-lagoon-golf-country-club",
@@ -1127,9 +1179,13 @@
 "lat": 13.673416,
 "lng": 101.239743,
 "km": 80.2,
-"status": "skipped",
-"note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"sunrise-lagoon-golf-country-club"
+],
+"card": "https://www.hole19golf.com/courses/sunrise-lagoon-golf-country-club"
 },
 {
 "id": "h19/panurangsi-golf-club",
@@ -1138,9 +1194,13 @@
 "lat": 13.577867,
 "lng": 99.763459,
 "km": 82.2,
-"status": "skipped",
+"status": "done",
 "note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"when": "2026-12-25",
+"cids": [
+"panurangsi-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a62cdf0-86ac-11e4-8c28-020000005b00/royal-thai-army-panurangsi-golf-club"
 },
 {
 "id": "h19/royal-ratchaburi-golf-club",
@@ -1149,9 +1209,13 @@
 "lat": 13.623571,
 "lng": 99.736383,
 "km": 84.0,
-"status": "skipped",
+"status": "done",
 "note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"when": "2026-12-25",
+"cids": [
+"royal-ratchaburi-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a86f7c0-86ac-11e4-8c28-020000005b00/royal-ratchaburi"
 },
 {
 "id": "h19/331-golf-club",
@@ -1160,9 +1224,13 @@
 "lat": 13.652711,
 "lng": 101.274997,
 "km": 84.3,
-"status": "skipped",
-"note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"331-golf-club"
+],
+"card": "https://www.hole19golf.com/courses/331-golf-club"
 },
 {
 "id": "h19/khao-kheow-country-club",
@@ -1171,9 +1239,15 @@
 "lat": 13.205677,
 "lng": 101.039661,
 "km": 84.4,
-"status": "skipped",
+"status": "done",
 "note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"when": "2026-12-25",
+"cids": [
+"khao-kheow-country-club-ab",
+"khao-kheow-country-club-bc",
+"khao-kheow-country-club-ca"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a39c220-86ac-11e4-8c28-020000005b00/khao-kheow-country-club"
 },
 {
 "id": "h19/the-khao-cha-ngok-golf-country-club",
@@ -1240,9 +1314,13 @@
 "lat": 13.662668,
 "lng": 99.611948,
 "km": 96.7,
-"status": "skipped",
-"note": "not on 18Birdies (nearby-club crawl) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"chom-bueng-hills-golf-course"
+],
+"card": "https://www.hole19golf.com/courses/chom-bueng-hills-golf-course"
 },
 {
 "id": "h19/mae-klong-dam-golf-course",
@@ -1644,9 +1722,13 @@
 "lat": 12.729061,
 "lng": 100.98735,
 "km": 125.7,
-"status": "skipped",
-"note": "not on 18Birdies (nearby-club crawl) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"golf-kwan"
+],
+"card": "https://www.hole19golf.com/courses/golf-kwan"
 },
 {
 "id": "h19/plutaluang-royal-thai-navy-golf-course",
@@ -2025,9 +2107,13 @@
 "lat": 12.611981,
 "lng": 99.888612,
 "km": 143.5,
-"status": "skipped",
-"note": "par-3 course, not mapped on 18Birdies",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"black-mountain-golf-club-par-3"
+],
+"card": "https://www.hole19golf.com/courses/black-mountain-golf-club-par-3"
 },
 {
 "id": "h19/narai-hill-golf-resort-country-club",
@@ -2138,9 +2224,13 @@
 "lat": 12.435849,
 "lng": 99.970375,
 "km": 157.7,
-"status": "skipped",
-"note": "18Birdies 'Hua Hin Korea' page is really Royal Hua Hin; no page of its own, not on Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"hua-hin-korea-golf-club"
+],
+"card": "https://www.hole19golf.com/courses/hua-hin-korea-golf-club"
 },
 {
 "id": "h19/river-kwai-golf-country-club",
@@ -2149,9 +2239,13 @@
 "lat": 14.184912,
 "lng": 99.070224,
 "km": 161.7,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"river-kwai-golf-country-club"
+],
+"card": "https://www.hole19golf.com/courses/river-kwai-golf-country-club"
 },
 {
 "id": "h19/fort-thanarat-golf-club",
@@ -2174,9 +2268,13 @@
 "lat": 14.389953,
 "lng": 99.122888,
 "km": 164.6,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"srinakarin-dam-golf-course"
+],
+"card": "https://www.hole19golf.com/courses/srinakarin-dam-golf-course"
 },
 {
 "id": "h19/mountain-creek-golf-resort",
@@ -2229,9 +2327,13 @@
 "lat": 14.908191,
 "lng": 101.940622,
 "km": 201.1,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"crystal-lake-golf-club-khok-kruat-th"
+],
+"card": "https://www.hole19golf.com/courses/crystal-lake-golf-club-khok-kruat-th"
 },
 {
 "id": "h19/chatrium-golf-resort-soi-dao-chanthaburi",
@@ -2268,9 +2370,13 @@
 "lat": 14.625507,
 "lng": 98.716063,
 "km": 215.4,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"green-world-hotspring-resort-golf-club"
+],
+"card": "https://www.hole19golf.com/courses/green-world-hotspring-resort-golf-club"
 },
 {
 "id": "h19/jiraprawat-golf-course",
@@ -2377,9 +2483,13 @@
 "lat": 16.521539,
 "lng": 101.671783,
 "km": 332.1,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"chulabhorn-golf-course"
+],
+"card": "https://www.hole19golf.com/courses/chulabhorn-golf-course"
 },
 {
 "id": "h19/dong-phu-koed-golf-club",
@@ -2402,9 +2512,13 @@
 "lat": 14.871712,
 "lng": 103.483094,
 "km": 344.3,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"surin-army-golf-course"
+],
+"card": "https://www.hole19golf.com/courses/surin-army-golf-course"
 },
 {
 "id": "h19/mahasakdipolsep-camp-golf-club",
@@ -2413,9 +2527,13 @@
 "lat": 16.6057,
 "lng": 101.991489,
 "km": 354.9,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"mahasakdipolsep-camp-golf-club"
+],
+"card": "https://www.hole19golf.com/courses/mahasakdipolsep-camp-golf-club"
 },
 {
 "id": "h19/silver-star-golf-course",
@@ -2424,9 +2542,13 @@
 "lat": 16.940012,
 "lng": 100.212855,
 "km": 355.4,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"silver-star-golf-course"
+],
+"card": "https://www.hole19golf.com/courses/silver-star-golf-course"
 },
 {
 "id": "h19/singha-park-khon-kaen-golf-club",
@@ -2463,9 +2585,13 @@
 "lat": 16.347393,
 "lng": 102.820487,
 "km": 380.8,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"si-borirak-golf-course"
+],
+"card": "https://www.hole19golf.com/courses/si-borirak-golf-course"
 },
 {
 "id": "h19/dancoon-golfclub",
@@ -2516,9 +2642,13 @@
 "lat": 10.425512,
 "lng": 99.264712,
 "km": 394.0,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"novotel-chumphon-luxury-beach-resort-golf-club"
+],
+"card": "https://www.hole19golf.com/courses/novotel-chumphon-luxury-beach-resort-golf-club"
 },
 {
 "id": "h19/ubolratana-dam-golf-course",
@@ -2555,9 +2685,13 @@
 "lat": 16.395362,
 "lng": 103.333679,
 "km": 422.5,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"bueng-aram-golf-country-club"
+],
+"card": "https://www.hole19golf.com/courses/bueng-aram-golf-country-club"
 },
 {
 "id": "h19/roi-et-golf-club-prasert-songkhram-army-golf-course",
@@ -2581,9 +2715,13 @@
 "lat": 17.663683,
 "lng": 100.137544,
 "km": 436.2,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"mor-2-golf-course"
+],
+"card": "https://www.hole19golf.com/courses/mor-2-golf-course"
 },
 {
 "id": "h19/sirikit-dam-golf-course",
@@ -2606,9 +2744,13 @@
 "lat": 17.619482,
 "lng": 101.708743,
 "km": 448.6,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"kamlung-ake-golf-course"
+],
+"card": "https://www.hole19golf.com/courses/kamlung-ake-golf-course"
 },
 {
 "id": "b18/udon-thani-golf-club-and-resort",
@@ -2745,9 +2887,13 @@
 "lat": 15.253098,
 "lng": 104.860526,
 "km": 497.8,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"wing-21-golf-club"
+],
+"card": "https://www.hole19golf.com/courses/wing-21-golf-club"
 },
 {
 "id": "h19/victory-park-golf-country-club",
@@ -3159,9 +3305,13 @@
 "lat": 8.587512,
 "lng": 98.241376,
 "km": 625.4,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"tublamu-royal-navy-golf-course-khao-lak"
+],
+"card": "https://www.hole19golf.com/courses/tublamu-royal-navy-golf-course-khao-lak"
 },
 {
 "id": "h19/aquella-golf-country-club",
@@ -3283,9 +3433,13 @@
 "lat": 7.706815,
 "lng": 99.598231,
 "km": 679.9,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"sri-trang-golf-course"
+],
+"card": "https://www.hole19golf.com/courses/sri-trang-golf-course"
 },
 {
 "id": "h19/santiburi-country-club-chiang-rai",
@@ -3339,9 +3493,13 @@
 "lat": 19.890751,
 "lng": 99.82597,
 "km": 685.9,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"old-airport-golf-course"
+],
+"card": "https://www.hole19golf.com/courses/old-airport-golf-course"
 },
 {
 "id": "h19/maekok-golf-course",
@@ -3350,9 +3508,13 @@
 "lat": 19.916107,
 "lng": 99.815191,
 "km": 688.8,
-"status": "skipped",
-"note": "not on 18Birdies (nearby crawl + search) or Golfify",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"maekok-golf-course"
+],
+"card": "https://www.hole19golf.com/courses/maekok-golf-course"
 },
 {
 "id": "h19/loch-palm-golf-course-tinidee-golf-resort",
