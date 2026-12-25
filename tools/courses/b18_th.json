@@ -1888,5 +1888,212 @@
 "holes": 18,
 "address": "105 Moo 14, Tambon Bang Luang, Bang Len, Nakhon Pathom, 72180, Thailand",
 "url": "https://18birdies.com/golf-courses/club/e5ab7e70-bcc7-11ef-a2da-06780482e2ce/ncr-golf-club"
+},
+{
+"id": "269c04a0-0510-11f0-af15-06780482e2ce",
+"name": "Royal Samui Golf and Country Club",
+"lat": 9.484610071280931,
+"lng": 100.05758112784426,
+"holes": 9,
+"address": "Bo Phut, Ko Samui District, Surat Thani, Thailand",
+"url": "https://18birdies.com/golf-courses/club/269c04a0-0510-11f0-af15-06780482e2ce/royal-samui-golf-and-country-club"
+},
+{
+"id": "1bbacf50-a4df-11e8-afef-0680a328ea36",
+"name": "Thong Tai Ban Rai Golf Course",
+"lat": 6.900626333485444,
+"lng": 100.4765568343239,
+"holes": 18,
+"address": "Ban Phru, Hat Yai District, Songkhla 90250, Thailand",
+"url": "https://18birdies.com/golf-courses/club/1bbacf50-a4df-11e8-afef-0680a328ea36/thong-tai-ban-rai-golf-course"
+},
+{
+"id": "410d23a0-3dae-11f1-b66a-06780482e2ce",
+"name": "Songkhla Navy Golf Club",
+"lat": 7.1816664,
+"lng": 100.6150165,
+"holes": 9,
+"address": "100 Khaosan Rd, Tambon Bo Yang, Mueang Songkhla, Songkhla",
+"url": "https://18birdies.com/golf-courses/club/410d23a0-3dae-11f1-b66a-06780482e2ce/songkhla-navy-golf-club"
+},
+{
+"id": "63faac30-a40e-11e8-afef-0680a328ea36",
+"name": "Southern Hills Golf & Country Club",
+"lat": 6.895877934883641,
+"lng": 100.49686158573104,
+"holes": 18,
+"address": "128 Moo.8 Kanchanavanich Road, Ban Pru, Hatyai, Songkhla 90110",
+"url": "https://18birdies.com/golf-courses/club/63faac30-a40e-11e8-afef-0680a328ea36/southern-hills-golf-country-club"
+},
+{
+"id": "998dbe70-a1eb-11e8-afef-0680a328ea36",
+"name": "Five Star Golf Club Golf Course (Kor Hong Golf Club)",
+"lat": 7.030105101577696,
+"lng": 100.50401517336877,
+"holes": 18,
+"address": "Hat Yai, Hat Yai District, Songkhla 90110, Thailand",
+"url": "https://18birdies.com/golf-courses/club/998dbe70-a1eb-11e8-afef-0680a328ea36/five-star-golf-club-golf-course-kor-hong-golf-club"
+},
+{
+"id": "4611a900-042c-11f0-af15-06780482e2ce",
+"name": "Khamnara Golf Club Chiang Rai",
+"lat": 19.779286623708266,
+"lng": 99.9421129640015,
+"holes": 10,
+"address": "1306, Huai Sak, Mueang Chiang Rai District, Chiang Rai 57000, Thailand",
+"url": "https://18birdies.com/golf-courses/club/4611a900-042c-11f0-af15-06780482e2ce/khamnara-golf-club-chiang-rai"
+},
+{
+"id": "7a4d7130-86ac-11e4-8c28-020000005b00",
+"name": "Happy City Golf and Resort",
+"lat": 19.862580031440668,
+"lng": 99.95568021942677,
+"holes": 27,
+"address": "22 Moo 10 Mueang Chum Sub-District, Wiang Chai District, Chiang Rai",
+"url": "https://18birdies.com/golf-courses/club/7a4d7130-86ac-11e4-8c28-020000005b00/happy-city-golf-and-resort"
+},
+{
+"id": "7a6035e0-86ac-11e4-8c28-020000005b00",
+"name": "Waterford Valley Chiang Rai Golf Club & Resort",
+"lat": 20.039923750974495,
+"lng": 100.06819732239546,
+"holes": 18,
+"address": "333 Moo 5, 57210 Pasasng, Thailand",
+"url": "https://18birdies.com/golf-courses/club/7a6035e0-86ac-11e4-8c28-020000005b00/waterford-valley-chiang-rai-golf-club-resort"
+},
+{
+"id": "cdc9e4c0-7018-11ed-b3ad-06780482e2ce",
+"name": "Chatrium Golf Resort",
+"lat": 12.973293504117091,
+"lng": 102.25213894503173,
+"holes": 18,
+"address": "224 Moo 2, Tubsai, Pong Nam Ron, Chanthaburi, Thailand",
+"url": "https://18birdies.com/golf-courses/club/cdc9e4c0-7018-11ed-b3ad-06780482e2ce/chatrium-golf-resort"
+},
+{
+"id": "7a642d80-86ac-11e4-8c28-020000005b00",
+"name": "Wiang Ko Sai",
+"lat": 17.9769370632,
+"lng": 100.0334358669,
+"holes": 9,
+"address": "Cavalry Battalion No. 12, Camp Road",
+"url": "https://18birdies.com/golf-courses/club/7a642d80-86ac-11e4-8c28-020000005b00/wiang-ko-sai"
+},
+{
+"id": "7a5d4fb0-86ac-11e4-8c28-020000005b00",
+"name": "Royal Thai Army Dongpukurd Golf Club",
+"lat": 16.79734628651785,
+"lng": 100.27796747774278,
+"holes": 18,
+"address": "Aranyik, Mueang Phitsanulok District, Phitsanulok 65000, Thailand",
+"url": "https://18birdies.com/golf-courses/club/7a5d4fb0-86ac-11e4-8c28-020000005b00/royal-thai-army-dongpukurd-golf-club"
+},
+{
+"id": "7a636a30-86ac-11e4-8c28-020000005b00",
+"name": "SriPoonsup Golf Club",
+"lat": 16.4650248607,
+"lng": 99.4974499523,
+"holes": 18,
+"address": "555/2 Paholyothin Road, Thailand",
+"url": "https://18birdies.com/golf-courses/club/7a636a30-86ac-11e4-8c28-020000005b00/sripoonsup-golf-club"
+},
+{
+"id": "7a660240-86ac-11e4-8c28-020000005b00",
+"name": "Battle Horse",
+"lat": 16.4016761367,
+"lng": 101.1373633088,
+"holes": 9,
+"address": "Khotchaseni Rd.",
+"url": "https://18birdies.com/golf-courses/club/7a660240-86ac-11e4-8c28-020000005b00/battle-horse"
+},
+{
+"id": "aec798c0-a11d-11e8-bbce-0680a328ea36",
+"name": "Khao Sai Golf Course",
+"lat": 16.143894575618393,
+"lng": 100.62603054785461,
+"holes": 9,
+"address": "889 Moo 4, Connecticut. He sand. Thap Khlo district., Phichit 66230",
+"url": "https://18birdies.com/golf-courses/club/aec798c0-a11d-11e8-bbce-0680a328ea36/khao-sai-golf-course"
+},
+{
+"id": "7a67d700-86ac-11e4-8c28-020000005b00",
+"name": "Santiburi Samui Country Club",
+"lat": 9.560273929387403,
+"lng": 99.97662667349685,
+"holes": 18,
+"address": "12/15 Moo 4, Baan Donsai, Tambol Mae Nam Amphur Koh Samui, Surat Thani",
+"url": "https://18birdies.com/golf-courses/club/7a67d700-86ac-11e4-8c28-020000005b00/santiburi-samui-country-club"
+},
+{
+"id": "9668a4d0-a0e7-11e8-bbce-0680a328ea36",
+"name": "Hat Yai Resort & Golf Club",
+"lat": 6.938358447322202,
+"lng": 100.3189477632294,
+"holes": 18,
+"address": "Thung Tam Sao, Hat Yai District, Songkhla 90110, Thailand",
+"url": "https://18birdies.com/golf-courses/club/9668a4d0-a0e7-11e8-bbce-0680a328ea36/hat-yai-resort-golf-club"
+},
+{
+"id": "7a612040-86ac-11e4-8c28-020000005b00",
+"name": "Santiburi Country Club",
+"lat": 19.844837565295943,
+"lng": 99.89949165168457,
+"holes": 18,
+"address": "12 Moo 3 Tumbol Wiang-Chai, Wiang-cha District Chiang Rai 57210",
+"url": "https://18birdies.com/golf-courses/club/7a612040-86ac-11e4-8c28-020000005b00/santiburi-country-club"
+},
+{
+"id": "7a7173f0-86ac-11e4-8c28-020000005b00",
+"name": "Chatrium Golf Resort Soi Dao Chanthaburi",
+"lat": 12.972235495941414,
+"lng": 102.25273981999294,
+"holes": 18,
+"address": "224 Moo 2, Tambol Tubsai, Amphoe Pong Nam Ron, Chanthaburi 22140 Thailand",
+"url": "https://18birdies.com/golf-courses/club/7a7173f0-86ac-11e4-8c28-020000005b00/chatrium-golf-resort-soi-dao-chanthaburi"
+},
+{
+"id": "7a8c7600-86ac-11e4-8c28-020000005b00",
+"name": "Mae Moh Golf Course",
+"lat": 18.319785197319497,
+"lng": 99.74349041929315,
+"holes": 18,
+"address": "Golf Course, 52220 Mae Mo, Thailand",
+"url": "https://18birdies.com/golf-courses/club/7a8c7600-86ac-11e4-8c28-020000005b00/mae-moh-golf-course"
+},
+{
+"id": "86368100-ca2e-11ef-b08b-06780482e2ce",
+"name": "Sirikit Dam Golf Course",
+"lat": 17.7384185,
+"lng": 100.5451507,
+"holes": 18,
+"address": "Pha Lueat, Tha Pla District, Uttaradit, Thailand",
+"url": "https://18birdies.com/golf-courses/club/86368100-ca2e-11ef-b08b-06780482e2ce/sirikit-dam-golf-course"
+},
+{
+"id": "de4186b0-a4f1-11e8-afef-0680a328ea36",
+"name": "Water Land Golf Resort & Spa",
+"lat": 17.160694269785242,
+"lng": 100.09541689570915,
+"holes": 18,
+"address": "If Phirom, Phrom Phiram District, Phitsanulok 65180, Thailand",
+"url": "https://18birdies.com/golf-courses/club/de4186b0-a4f1-11e8-afef-0680a328ea36/water-land-golf-resort-spa"
+},
+{
+"id": "7a5cda80-86ac-11e4-8c28-020000005b00",
+"name": "Jiraprawat Golf Course",
+"lat": 15.663455299485001,
+"lng": 100.1249548,
+"holes": 18,
+"address": "8 นครสวรรค์ออก Tambon Klang Daet, Amphoe Mueang Nakhon Sawan, Chang Wat Nakhon Sawan 60000, Thailand",
+"url": "https://18birdies.com/golf-courses/club/7a5cda80-86ac-11e4-8c28-020000005b00/jiraprawat-golf-course"
+},
+{
+"id": "d9e90460-a043-11e8-bbce-0680a328ea36",
+"name": "Bhumibol Dam Golf Club",
+"lat": 17.239096345854428,
+"lng": 98.99863855693889,
+"holes": 18,
+"address": "Bhumibol Yanhee Irrigation Dam, Sam Ngao Tak Thailand",
+"url": "https://18birdies.com/golf-courses/club/d9e90460-a043-11e8-bbce-0680a328ea36/bhumibol-dam-golf-club"
 }
 ]

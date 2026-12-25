@@ -37,6 +37,7 @@ For each course, in order, until **10 are uploaded** (or the 20 are used up):
 5. Closed courses, driving ranges, pitch-and-putt or duplicates in OSM → `skip` with the reason.
 6. A course with no hole positions anywhere but a Golfify scorecard: `python3 tools/courses/import_scorecard.py <id> <golfify-url> --alias "<Thai name>"`
    uploads par/SI/tees only and marks it `partial` (it does not count toward the 10).
+   A combination whose nine has no positions on 18Birdies is skipped automatically (noted in the queue); the others still upload.
    Options: `--only a,b` uploads only those combinations (suffixes as printed), `--cid`/`--name` rename; one club page that covers two queue entries → upload once, then set the other entry `done` with the same `cids`.
 7. If one nine or a few holes have wrong positions on 18Birdies (the checks fail on single holes), `import_course.py ... --drop-bad`
    keeps the scorecard and leaves out only those holes' positions (queue status `partial`); players can set them in the app.

@@ -161,8 +161,12 @@ def main():
     labels = {'-ab': ' (A-B)', '-bc': ' (B-C)', '-ca': ' (C-A)', '-1': ' (Course 1)', '-2': ' (Course 2)', '-3': ' (Course 3)', '': ''}
     labels.update({'-' + slug(cname(c)): f" ({cname(c)})" for c in club.get('courses') or [] if c.get('name')})
     os.makedirs(OUT, exist_ok=True); results = []; dropped = []
+    nopos = []
     for suf, idx in layouts:
-        holes, pars, si, tees, warn = build_holes(club, idx)
+        try: holes, pars, si, tees, warn = build_holes(club, idx)
+        except SystemExit as e:  # a combination whose nine has no positions on 18Birdies: skip it, keep the others
+            if len(layouts) == 1: raise
+            nopos.append(base_cid + suf); print(f'   skipping {base_cid + suf}: {e}'); continue
         cen = [round(sum(h['green'][0] for h in holes.values()) / len(holes), 6), round(sum(h['green'][1] for h in holes.values()) / len(holes), 6)]
         errs = check(holes, pars, si, cen, [item['lat'], item['lng']])
         if '--drop-bad' in a:  # keep the scorecard, leave out only the holes whose positions are wrong
@@ -180,6 +184,7 @@ def main():
         for w in warn: print('   warn', w)
         for e in errs: print('   ERROR', e)
         results.append((cid, course, geo, errs))
+    if not results: raise SystemExit('no combination has hole positions')
     if dry: print('dry run: nothing uploaded'); return
     bad = [r[0] for r in results if r[3]]
     if bad and '--partial' in a and len(bad) < len(results):  # big club: upload only the combinations that pass
@@ -191,6 +196,7 @@ def main():
     item.update({'status': 'done', 'cids': [r[0] for r in results], 'b18': url, 'when': time.strftime('%Y-%m-%d')})
     if dropped: item.update({'status': 'partial', 'note': 'hole positions left out (wrong in source): ' + '; '.join(dropped)})
     if bad and len(results) < len(bad) + len(results): item['note'] = 'left out (bad hole data): ' + ', '.join(bad)
+    if nopos: item['note'] = (item.get('note', '') + '; ' if item.get('note') else '') + 'left out (no hole positions on 18Birdies): ' + ', '.join(nopos)
     json.dump(Q, open(QUEUE, 'w'), ensure_ascii=False, indent=0)
 
 
