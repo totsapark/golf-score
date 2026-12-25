@@ -302,9 +302,12 @@
 "lat": 13.876392,
 "lng": 100.703349,
 "km": 25.5,
-"status": "skipped",
-"note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Golfify); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"legacy-golf-club-bangkok-th"
+]
 },
 {
 "id": "h19/bangkok-golf-club",
@@ -369,9 +372,12 @@
 "lat": 13.608443,
 "lng": 100.729637,
 "km": 29.6,
-"status": "skipped",
-"note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Golfify); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"green-valley-country-club-bang-chalong-th"
+]
 },
 {
 "id": "h19/thanont-golf-view-sport-club",
@@ -409,7 +415,7 @@
 "lng": 100.694267,
 "km": 30.3,
 "status": "skipped",
-"note": "18Birdies hole positions don't match the scorecard (e.g. par-3 hole 5 maps at 316 yd)",
+"note": "18Birdies data inconsistent: positions and scorecard disagree (par-4 hole listed 494 yd, par 3 mapped 316 yd); no Golfify page",
 "when": "2026-12-25"
 },
 {
@@ -478,7 +484,7 @@
 "lng": 100.601335,
 "km": 33.9,
 "status": "skipped",
-"note": "18Birdies hole positions wrong on nines A and B (par 4 at 170 m, par 5 at 291 m)",
+"note": "18Birdies data inconsistent (par 4 listed 494 yd, mapped 170 m); Golfify 'Pinehurst' is abroad",
 "when": "2026-12-25"
 },
 {
@@ -541,9 +547,12 @@
 "lat": 13.816967,
 "lng": 100.163,
 "km": 37.2,
-"status": "skipped",
-"note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Golfify); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"suwan-golf-country-club"
+]
 },
 {
 "id": "h19/stonehill-golf-club",
@@ -594,9 +603,12 @@
 "lat": 13.627588,
 "lng": 100.842812,
 "km": 39.5,
-"status": "skipped",
-"note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Golfify); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"subhapruek-golf-club"
+]
 },
 {
 "id": "h19/phoenix-gold-golf-bangkok",
@@ -678,9 +690,13 @@
 "lat": 13.610509,
 "lng": 100.882788,
 "km": 44.2,
-"status": "skipped",
-"note": "Ballyshear page has a wrong hole (par 4 at 147 m); old Ban Rakat page is the layout before the redesign",
-"when": "2026-12-25"
+"status": "partial",
+"note": "hole positions left out (wrong in source): ballyshear-golf-links-ban-rakat-club: holes 11",
+"when": "2026-12-25",
+"cids": [
+"ballyshear-golf-links-ban-rakat-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/e33b5590-a4c2-11ec-b5d7-06780482e2ce/ballyshear-golf-links"
 },
 {
 "id": "h19/the-pine-golf-lodge",
@@ -689,9 +705,12 @@
 "lat": 13.836033,
 "lng": 100.905116,
 "km": 44.4,
-"status": "skipped",
-"note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Golfify); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"the-pine-golf-lodge"
+]
 },
 {
 "id": "h19/alpine-golf-club",
@@ -700,9 +719,13 @@
 "lat": 14.108941,
 "lng": 100.710511,
 "km": 45.2,
-"status": "skipped",
+"status": "done",
 "note": "no 18Birdies page found (the 'Alpine Golf Club' page is abroad); try the Thai name later",
-"when": "2026-12-25"
+"when": "2026-12-25",
+"cids": [
+"alpine-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a808f20-86ac-11e4-8c28-020000005b00/alpine-golf-club"
 },
 {
 "id": "h19/royal-bang-pa-in-golf-club",
@@ -918,9 +941,12 @@
 "lat": 14.304662,
 "lng": 100.580252,
 "km": 61.6,
-"status": "skipped",
-"note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Golfify); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"ayutthaya-golf-club"
+]
 },
 {
 "id": "h19/kasetsart-university-kamphaeng-saen-campus-golf-course",
@@ -967,9 +993,12 @@
 "lat": 14.138539,
 "lng": 100.949946,
 "km": 64.4,
-"status": "skipped",
-"note": "no 18Birdies page found (searched English name); try the Thai name later",
-"when": "2026-12-25"
+"status": "partial",
+"note": "scorecard only (Golfify); no hole positions on 18Birdies or OSM",
+"when": "2026-12-25",
+"cids": [
+"prime-city-golf-club"
+]
 },
 {
 "id": "h19/artitaya-golf-resort",

@@ -155,18 +155,23 @@ def main():
     if len(layouts) == 1: layouts = [('', layouts[0][1])]  # one listed combination = the course itself
     labels = {'-ab': ' (A-B)', '-bc': ' (B-C)', '-ca': ' (C-A)', '-1': ' (Course 1)', '-2': ' (Course 2)', '-3': ' (Course 3)', '': ''}
     labels.update({'-' + slug(cname(c)): f" ({cname(c)})" for c in club.get('courses') or [] if c.get('name')})
-    os.makedirs(OUT, exist_ok=True); results = []
+    os.makedirs(OUT, exist_ok=True); results = []; dropped = []
     for suf, idx in layouts:
         holes, pars, si, tees, warn = build_holes(club, idx)
         cen = [round(sum(h['green'][0] for h in holes.values()) / len(holes), 6), round(sum(h['green'][1] for h in holes.values()) / len(holes), 6)]
         errs = check(holes, pars, si, cen, [item['lat'], item['lng']])
+        if '--drop-bad' in a:  # keep the scorecard, leave out only the holes whose positions are wrong
+            bad_h = sorted({e.split(':')[0] for e in errs if re.match(r'h\d+:', e)}, key=lambda k: int(k[1:]))
+            for k in bad_h: holes.pop(k, None)
+            errs = [e for e in errs if not re.match(r'h\d+:', e)]
+            if bad_h: dropped.append(f"{base_cid + suf}: holes {', '.join(str(int(k[1:]) + 1) for k in bad_h)}"); print('   dropped hole positions:', ', '.join(str(int(k[1:]) + 1) for k in bad_h))
         cid = base_cid + suf; name = base_name + labels[suf]
         aliases = list(dict.fromkeys([x for x in [item.get('name'), item.get('name_en'), item.get('name_th'), club.get('name'), *(item.get('aliases') or []), opt('--alias')] if x and x != name]))
-        course = {'name': name, 'aliases': aliases, 'center': cen, 'holes': len(holes), 'pars': pars, 'si': si, 'tees': tees,
+        course = {'name': name, 'aliases': aliases, 'center': cen, 'holes': len(pars), 'pars': pars, 'si': si, 'tees': tees,
                   'src': '18Birdies hole positions + scorecard', 'b18': url, 't': int(time.time() * 1000)}
         geo = {'center': cen, 'holes': holes, 't': course['t']}
         json.dump({'cid': cid, 'course': course, 'geo': geo, 'errors': errs, 'warnings': warn}, open(os.path.join(OUT, cid + '.json'), 'w'), ensure_ascii=False, indent=1)
-        print(f'{cid}: {name} · {len(holes)} holes · par {sum(pars.values())} · tees {tees}')
+        print(f'{cid}: {name} · {len(pars)} holes · par {sum(pars.values())} · tees {tees}')
         for w in warn: print('   warn', w)
         for e in errs: print('   ERROR', e)
         results.append((cid, course, geo, errs))
@@ -179,6 +184,7 @@ def main():
     for cid, course, geo, _ in results:
         put(t, 'coursegeo/' + cid, geo); put(t, 'courses/' + cid, course); print('uploaded', cid)
     item.update({'status': 'done', 'cids': [r[0] for r in results], 'b18': url, 'when': time.strftime('%Y-%m-%d')})
+    if dropped: item.update({'status': 'partial', 'note': 'hole positions left out (wrong in source): ' + '; '.join(dropped)})
     if bad and len(results) < len(bad) + len(results): item['note'] = 'left out (bad hole data): ' + ', '.join(bad)
     json.dump(Q, open(QUEUE, 'w'), ensure_ascii=False, indent=0)
 
