@@ -7,7 +7,12 @@ Courses are done **nearest to Bangkok first**, then the surrounding provinces, o
 |---|---|
 | `queue.json` | every golf course in Thailand from OpenStreetMap, sorted by distance from Bangkok, with a status per course (`pending` / `done` / `skipped`) |
 | `queue.py` | `next N`, `skip <id> "<reason>"`, `add <id> <name> <lat> <lng>`, `stats`, `build <osm.json>` |
-| `import_scorecard.py` | scorecard-only upload from Golfify when no hole positions exist (queue status `partial`) |
+| `import_scorecard.py` | scorecard-only upload from a Golfify or Hole19 page when no hole positions exist (queue status `partial`; Hole19 also gives the Thai name and hole lengths in metres, saved to `out/<cid>.card.json`) |
+| `add_geo.py` | adds hole positions (points.json from any source below) to a scorecard-only course; `--fit-card` moves forward tees back to the card length |
+| `osm_golf.py`, `osm_holes.py`, `osm_fairways.py` | OpenStreetMap golf features around a course; numbered `golf=hole` ways or numbered fairways → points.json |
+| `order_holes.py` | tries to number unlabelled OSM fairways from card lengths (beam search). Unreliable on its own: only use when the result is checked hole by hole on a picture |
+| `satgrid.py` | satellite picture with a lat/lng grid (+ OSM greens/fairways, + a points.json) for hand-mapping and checking |
+| `fix_hole.py` | `show`/`put` for holes `--drop-bad` left out: picture of the area with the neighbouring holes, then write one hole into the map |
 | `b18_crawl.py` | crawls 18Birdies' public nearby-clubs API into `b18_th.json` (every Thai club with id, name, location, URL); pass extra seed club ids to reach new regions |
 | `b18_match.py` | `b18_match.py N` matches the next N pending courses to `b18_th.json` by distance + name, printing the 18Birdies URL for each |
 | `import_course.py` | reads a course's public 18Birdies club page, builds tees/greens/pars/SI, checks it, uploads it, marks the queue |
@@ -45,6 +50,16 @@ For each course, in order, until **10 are uploaded** (or the 20 are used up):
    tee and green on it, find the same greens on satellite tiles (server.arcgisonline.com, zoom 18), fit a least-squares affine
    transform from picture to lat/lng on the greens (mean error should be under ~15 m), then set each tee along the hole line so the
    distance matches the scorecard. Check every tee is on land and every flag on a green before uploading (done this way: Rachakram).
+
+9. Courses with no data on 18Birdies or Golfify: `import_scorecard.py <id> https://www.hole19golf.com/courses/<slug>` (the queue slug
+   is the Hole19 slug). Then positions, most reliable first: OSM `golf=hole` ways (`osm_holes.py`) → numbered OSM fairways
+   (`osm_fairways.py`, green end read off a `satgrid.py --osm` picture) → an official layout (step 8). Do not guess the hole numbers
+   from satellite alone: wrong numbers give players wrong distances. Leave the course `partial`; the app's hole setup saves what a
+   group places to the library (`saveCourseGeo`), so the first group there fills it in.
+10. Holes `--drop-bad` left out: run `import_course.py <id> <url> --dry` (no `--drop-bad`) so `out/<cid>.json` holds the 18Birdies points,
+   then `fix_hole.py show <cid> <hole>`. When the card yardage agrees with the map and the tee sits by the previous green and the green
+   by the next tee, the points are right and only the par/straight-line check failed (often a dogleg): `fix_hole.py put ... --force`.
+   Otherwise read the tee/green off the picture; if the green is on another hole's green, leave the hole for players.
 
 At the end: `python3 -I queue.py stats`, then commit `tools/courses/queue.json` (message: `Course library: +N courses (…km from Bangkok)`) and push to `main`.
 

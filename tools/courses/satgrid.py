@@ -11,7 +11,7 @@ picture is a coordinate. --osm draws OSM greens (magenta) and fairways (white). 
 --split 2 writes a 2x2 set of quarter pictures (out-NW.png ...) at zoom+1 for detail.
 Imagery: Esri World Imagery tiles (cached under out/tiles).
 """
-import io, json, math, os, sys, urllib.request
+import io, json, math, os, re, sys, urllib.request
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -43,6 +43,8 @@ def render(s, w, n, e, z, out, feats=(), pts=None):
     for f in feats:
         g = f['tags'].get('golf'); col = {'green': (255, 0, 255), 'fairway': (255, 255, 255), 'tee': (255, 80, 80)}.get(g)
         if col and len(f['pts']) > 1: d.line([P(*p) for p in f['pts']], fill=col, width=2)
+        lab = re.sub(r'\D', '', f['tags'].get('ref') or f['tags'].get('name') or '')
+        if col and lab: cx, cy = P(sum(p[0] for p in f['pts']) / len(f['pts']), sum(p[1] for p in f['pts']) / len(f['pts'])); d.text((cx, cy), lab, fill=(255, 255, 255))
     step = 0.0005 if z >= 18 else 0.001 if z >= 16 else 0.002
     la = math.ceil(s / step) * step
     while la < n:

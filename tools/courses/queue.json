@@ -716,8 +716,8 @@
 "lat": 13.610509,
 "lng": 100.882788,
 "km": 44.2,
-"status": "partial",
-"note": "hole positions left out (wrong in source): ballyshear-golf-links-ban-rakat-club: holes 11",
+"status": "done",
+"note": "missing holes mapped by hand from satellite imagery",
 "when": "2026-12-25",
 "cids": [
 "ballyshear-golf-links-ban-rakat-club"
@@ -1536,13 +1536,13 @@
 "lat": 12.935272,
 "lng": 101.050572,
 "km": 108.9,
-"status": "partial",
+"status": "done",
 "cids": [
 "hermes-golf-club"
 ],
 "b18": "https://18birdies.com/golf-courses/club/7393d010-22a1-11ee-8c96-06780482e2ce/hermes-golf-club",
 "when": "2026-12-25",
-"note": "hole positions left out (wrong in source): hermes-golf-club: holes 1"
+"note": "missing holes mapped by hand from satellite imagery"
 },
 {
 "id": "h19/siam-country-club-plantation",
@@ -1551,7 +1551,7 @@
 "lat": 12.907853,
 "lng": 101.011664,
 "km": 109.3,
-"status": "partial",
+"status": "done",
 "cids": [
 "siam-country-club-plantation-sugarcane-to-tapioca",
 "siam-country-club-plantation-tapioca-to-pineapple",
@@ -1559,7 +1559,7 @@
 ],
 "b18": "https://18birdies.com/golf-courses/club/bdb32950-86b7-11e4-8f92-020000005b00/siam-country-club-pattaya-plantation",
 "when": "2026-12-25",
-"note": "hole positions left out (wrong in source): siam-country-club-plantation-tapioca-to-pineapple: holes 12; siam-country-club-plantation-pineapple-to-sugarcane: holes 3"
+"note": "missing holes mapped by hand from satellite imagery"
 },
 {
 "id": "h19/pattaya-country-club",
@@ -1622,13 +1622,13 @@
 "lat": 14.805486,
 "lng": 100.643937,
 "km": 117.7,
-"status": "partial",
+"status": "done",
 "cids": [
 "jompol-por-golf-course-at-lopburi-army-golf-club"
 ],
 "b18": "https://18birdies.com/golf-courses/club/7a5400e0-86ac-11e4-8c28-020000005b00/field-marshal-plak-piboonsongkram-golf-course",
 "when": "2026-12-25",
-"note": "hole positions left out (wrong in source): jompol-por-golf-course-at-lopburi-army-golf-club: holes 14"
+"note": "missing holes mapped by hand from satellite imagery"
 },
 {
 "id": "h19/forest-hill-country-club-sir-james-resort",
@@ -1693,13 +1693,13 @@
 "lat": 12.812282,
 "lng": 101.071335,
 "km": 121.7,
-"status": "partial",
+"status": "done",
 "cids": [
 "st-andrews-2000-golf-club"
 ],
 "b18": "https://18birdies.com/golf-courses/club/7a7321a0-86ac-11e4-8c28-020000005b00/st-andrews-2000-golf-and-country-club",
 "when": "2026-12-25",
-"note": "hole positions left out (wrong in source): st-andrews-2000-golf-club: holes 13"
+"note": "missing holes mapped by hand from satellite imagery"
 },
 {
 "id": "h19/rayong-green-valley-country-club",
@@ -1912,13 +1912,13 @@
 "lat": 12.655547,
 "lng": 100.923251,
 "km": 130.6,
-"status": "partial",
+"status": "done",
 "cids": [
 "royal-thai-fleet-golf-course-callaway-golf"
 ],
 "b18": "https://18birdies.com/golf-courses/club/abcf4b60-7e62-11f1-a65f-069933b83eb1/royal-fleet-golf-club",
 "when": "2026-12-25",
-"note": "hole positions left out (wrong in source): royal-thai-fleet-golf-course-callaway-golf: holes 6, 15"
+"note": "missing holes mapped by hand from satellite imagery"
 },
 {
 "id": "h19/hillside-country-home-golf-resort",
@@ -2152,13 +2152,13 @@
 "lat": 14.735696,
 "lng": 101.411673,
 "km": 146.5,
-"status": "partial",
+"status": "done",
 "cids": [
 "pak-chong-highland-golf-club"
 ],
 "b18": "https://18birdies.com/golf-courses/club/2905c050-a428-11e8-afef-0680a328ea36/seoul-siam-resort-and-country-club",
 "when": "2026-12-25",
-"note": "hole positions left out (wrong in source): pak-chong-highland-golf-club: holes 13"
+"note": "missing holes mapped by hand from satellite imagery"
 },
 {
 "id": "h19/seapine-golf-resort-army-suan-son-pradipat",
@@ -2224,8 +2224,8 @@
 "lat": 12.435849,
 "lng": 99.970375,
 "km": 157.7,
-"status": "partial",
-"note": "scorecard only (Hole19); no hole positions on 18Birdies or OSM",
+"status": "done",
+"note": "Hole19 scorecard + hole positions from numbered OpenStreetMap fairways",
 "when": "2026-12-25",
 "cids": [
 "hua-hin-korea-golf-club"
@@ -2427,13 +2427,13 @@
 "lat": 16.143894575618393,
 "lng": 100.62603054785461,
 "km": 265.4,
-"status": "partial",
+"status": "done",
 "b18": "https://18birdies.com/golf-courses/club/aec798c0-a11d-11e8-bbce-0680a328ea36/khao-sai-golf-course",
 "cids": [
 "khao-sai-golf-course"
 ],
 "when": "2026-12-25",
-"note": "hole positions left out (wrong in source): khao-sai-golf-course: holes 8"
+"note": "missing holes mapped by hand from satellite imagery"
 },
 {
 "id": "h19/battle-horse-golf-club",
@@ -2700,13 +2700,13 @@
 "lat": 16.065361,
 "lng": 103.638941,
 "km": 423.7,
-"status": "partial",
+"status": "done",
 "cids": [
 "roi-et-golf-club-prasert-songkhram-army-golf-course"
 ],
 "b18": "https://18birdies.com/golf-courses/club/428b6250-a1df-11e8-bbce-0680a328ea36/roi-et-golf-club",
 "when": "2026-12-25",
-"note": "hole positions left out (wrong in source): roi-et-golf-club-prasert-songkhram-army-golf-course: holes 8"
+"note": "missing holes mapped by hand from satellite imagery"
 },
 {
 "id": "h19/mor-2-golf-course",
@@ -2830,13 +2830,13 @@
 "lat": 9.483731,
 "lng": 100.058327,
 "km": 477.5,
-"status": "partial",
+"status": "done",
 "cids": [
 "royal-samui-golf"
 ],
 "b18": "https://18birdies.com/golf-courses/club/269c04a0-0510-11f0-af15-06780482e2ce/royal-samui-golf-and-country-club",
 "when": "2026-12-25",
-"note": "hole positions left out (wrong in source): royal-samui-golf: holes 1"
+"note": "missing holes mapped by hand from satellite imagery"
 },
 {
 "id": "b18/nong-samrong-golf-course",
@@ -2916,13 +2916,13 @@
 "lat": 18.322523,
 "lng": 99.743584,
 "km": 514.2,
-"status": "partial",
+"status": "done",
 "cids": [
 "mae-moh-golf-club"
 ],
 "b18": "https://18birdies.com/golf-courses/club/7a8c7600-86ac-11e4-8c28-020000005b00/mae-moh-golf-course",
 "when": "2026-12-25",
-"note": "hole positions left out (wrong in source): mae-moh-golf-club: holes 12"
+"note": "missing holes mapped by hand from satellite imagery"
 },
 {
 "id": "b18/nong-khai-golf-club",
@@ -2974,13 +2974,13 @@
 "lat": 18.520378,
 "lng": 99.226434,
 "km": 547.0,
-"status": "partial",
+"status": "done",
 "cids": [
 "gassan-khuntan-golf-resort"
 ],
 "b18": "https://18birdies.com/golf-courses/club/16a23f10-a036-11e8-bbce-0680a328ea36/gassan-khuntan-golf-resort",
 "when": "2026-12-25",
-"note": "hole positions left out (wrong in source): gassan-khuntan-golf-resort: holes 7"
+"note": "missing holes mapped by hand from satellite imagery"
 },
 {
 "id": "h19/sirindhorn-dam-golf-course",
@@ -3567,13 +3567,13 @@
 "lat": 7.89387,
 "lng": 98.345968,
 "km": 693.1,
-"status": "partial",
+"status": "done",
 "cids": [
 "phuket-country-club-old"
 ],
 "b18": "https://18birdies.com/golf-courses/club/7a832730-86ac-11e4-8c28-020000005b00/phuket",
 "when": "2026-12-25",
-"note": "hole positions left out (wrong in source): phuket-country-club-old: holes 3, 10"
+"note": "missing holes mapped by hand from satellite imagery"
 },
 {
 "id": "h19/waterford-valley-golf-course",
@@ -3610,13 +3610,13 @@
 "lat": 7.030098,
 "lng": 100.504131,
 "km": 747.9,
-"status": "partial",
+"status": "done",
 "cids": [
 "five-star-korhong-golf-club"
 ],
 "b18": "https://18birdies.com/golf-courses/club/998dbe70-a1eb-11e8-afef-0680a328ea36/five-star-golf-club-golf-course-kor-hong-golf-club",
 "when": "2026-12-25",
-"note": "hole positions left out (wrong in source): five-star-korhong-golf-club: holes 15"
+"note": "missing holes mapped by hand from satellite imagery"
 },
 {
 "id": "h19/hat-yai-resort-golf-club",
