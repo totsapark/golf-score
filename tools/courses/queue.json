@@ -188,7 +188,12 @@
 "lat": 13.824963,
 "lng": 100.306174,
 "km": 22.5,
-"status": "pending"
+"status": "done",
+"cids": [
+"the-royal-gems-golf-and-sports-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a315db0-86ac-11e4-8c28-020000005b00/the-royal-gems-golf-sports-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/muang-kaew-golf-course",
@@ -197,7 +202,12 @@
 "lat": 13.626031,
 "lng": 100.672692,
 "km": 23.5,
-"status": "pending"
+"status": "done",
+"cids": [
+"muang-kaew-golf-course"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a2f88f0-86ac-11e4-8c28-020000005b00/muang-kaew-golf-course",
+"when": "2026-12-25"
 },
 {
 "id": "h19/chuan-chuen-flora-ville-golf-country-club",
@@ -206,7 +216,12 @@
 "lat": 13.972783,
 "lng": 100.502918,
 "km": 24.1,
-"status": "pending"
+"status": "done",
+"cids": [
+"chuan-chuen-flora-ville-golf-country-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a2d8d20-86ac-11e4-8c28-020000005b00/flora-ville-golf-and-country-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/summit-windmill-golf-club-le-meridien-suvarnabhumi",
@@ -215,7 +230,12 @@
 "lat": 13.657569,
 "lng": 100.704194,
 "km": 24.5,
-"status": "pending"
+"status": "done",
+"cids": [
+"summit-windmill-golf-club-le-meridien-suvarnabhumi"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a71e920-86ac-11e4-8c28-020000005b00/summit-windmill-golf-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/rsu-vista-golf-course",
@@ -224,7 +244,12 @@
 "lat": 13.963946,
 "lng": 100.578096,
 "km": 24.5,
-"status": "pending"
+"status": "done",
+"cids": [
+"rsu-vista-golf-course"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a37ed60-86ac-11e4-8c28-020000005b00/rsu-vista-golf-course",
+"when": "2026-12-25"
 },
 {
 "id": "h19/riverdale-golf-country-club",
@@ -233,7 +258,14 @@
 "lat": 13.979703,
 "lng": 100.540955,
 "km": 25.2,
-"status": "pending"
+"status": "done",
+"cids": [
+"riverdale-golf-country-club-ab",
+"riverdale-golf-country-club-bc",
+"riverdale-golf-country-club-ca"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a684c30-86ac-11e4-8c28-020000005b00/riverdale-golf-and-country-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/kamphaeng-phet-akarayothin-golf-club",
@@ -242,7 +274,12 @@
 "lat": 13.656652,
 "lng": 100.292698,
 "km": 25.2,
-"status": "pending"
+"status": "done",
+"cids": [
+"kamphaeng-phet-akarayothin-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a4533d0-86ac-11e4-8c28-020000005b00/kamphaeng-phet-akarayothin-golf-course",
+"when": "2026-12-25"
 },
 {
 "id": "h19/muang-ake-golf-course",
@@ -269,7 +306,12 @@
 "lat": 13.983333,
 "lng": 100.54131,
 "km": 25.6,
-"status": "pending"
+"status": "done",
+"cids": [
+"bangkok-golf-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a75b9b0-86ac-11e4-8c28-020000005b00/bangkok-golf-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/royal-thai-air-force-dhupatemiya-thupatemi-golf-course",
@@ -278,7 +320,12 @@
 "lat": 13.960281,
 "lng": 100.629562,
 "km": 26.5,
-"status": "pending"
+"status": "done",
+"cids": [
+"royal-thai-air-force-dhupatemiya-thupatemi-golf-course"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a6e8dc0-86ac-11e4-8c28-020000005b00/royal-thai-air-force-golf-course-dhupatemiya",
+"when": "2026-12-25"
 },
 {
 "id": "h19/sampran-golf-club",
@@ -296,7 +343,12 @@
 "lat": 13.640711,
 "lng": 100.732516,
 "km": 28.0,
-"status": "pending"
+"status": "done",
+"cids": [
+"thana-city-country-club"
+],
+"b18": "https://18birdies.com/golf-courses/club/7a6b0b50-86ac-11e4-8c28-020000005b00/thana-city-golf-sports-club",
+"when": "2026-12-25"
 },
 {
 "id": "h19/green-valley-country-club-bang-chalong-th",
