@@ -65,6 +65,10 @@ For each course, in order, until **10 are uploaded** (or the 20 are used up):
    walk from green to next tee. Upload (add_geo.py) only when the result matches the layout. Without a layout the numbering is not
    decided: on Legacy (13 of 18 holes read off the picture) the best and runner-up numberings differed on 15 holes, and numbering
    Wing 21's 18 OSM greens by card distance alone came out wrong. Leave those courses for players (saveCourseGeo).
+12. Someone played the course with a GPS watch: `track_holes.py <cid> <round.fit> points.json --start 1` (and `--start 10`;
+   the lower cost wins) numbers the tee and putting stops of the round by time order and the card lengths. Check the picture,
+   then `add_geo.py <queue-id> points.json --fit-card --src "... + hole positions from a played round (GPS track)"`.
+   For one missing hole, find the stops between the neighbouring holes and use `fix_hole.py put`.
 
 At the end: `python3 -I queue.py stats`, then commit `tools/courses/queue.json` (message: `Course library: +N courses (…km from Bangkok)`) and push to `main`.
 

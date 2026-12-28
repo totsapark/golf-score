@@ -629,9 +629,9 @@
 "lat": 13.627588,
 "lng": 100.842812,
 "km": 39.5,
-"status": "partial",
-"note": "scorecard only (Golfify); no hole positions on 18Birdies or OSM",
-"when": "2026-12-25",
+"status": "done",
+"note": "Hole19 scorecard + hole positions from a played round (GPS track)",
+"when": "2026-12-28",
 "cids": [
 "subhapruek-golf-club"
 ]
@@ -731,9 +731,9 @@
 "lat": 13.836033,
 "lng": 100.905116,
 "km": 44.4,
-"status": "partial",
-"note": "scorecard only (Golfify); no hole positions on 18Birdies or OSM",
-"when": "2026-12-25",
+"status": "done",
+"note": "Golfify scorecard + hole positions from a played round (GPS track)",
+"when": "2026-12-28",
 "cids": [
 "the-pine-golf-lodge"
 ]
@@ -2989,13 +2989,13 @@
 "lat": 15.194191,
 "lng": 105.420897,
 "km": 553.2,
-"status": "partial",
+"status": "done",
 "cids": [
 "sirindhorn-dam-golf-course"
 ],
 "b18": "https://18birdies.com/golf-courses/club/31515b10-3164-11ee-af3b-06780482e2ce/sirindhorn-dam-golf-course",
 "when": "2026-12-25",
-"note": "hole positions left out (wrong in source): sirindhorn-dam-golf-course: holes 17"
+"note": "18Birdies positions; hole 17 checked against a played round (GPS track)"
 },
 {
 "id": "h19/hariphunchai-golf-club",
