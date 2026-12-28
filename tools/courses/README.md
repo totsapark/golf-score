@@ -60,6 +60,11 @@ For each course, in order, until **10 are uploaded** (or the 20 are used up):
    then `fix_hole.py show <cid> <hole>`. When the card yardage agrees with the map and the tee sits by the previous green and the green
    by the next tee, the points are right and only the par/straight-line check failed (often a dogleg): `fix_hole.py put ... --force`.
    Otherwise read the tee/green off the picture; if the green is on another hole's green, leave the hole for players.
+11. Scorecard-only courses with a numbered layout (club website, back of the scorecard): read each hole's tee and green off satgrid
+   pictures into a segs.json, then `route_holes.py <cid> segs.json points.json --club lat,lng` numbers them from the card and the
+   walk from green to next tee. Upload (add_geo.py) only when the result matches the layout. Without a layout the numbering is not
+   decided: on Legacy (13 of 18 holes read off the picture) the best and runner-up numberings differed on 15 holes, and numbering
+   Wing 21's 18 OSM greens by card distance alone came out wrong. Leave those courses for players (saveCourseGeo).
 
 At the end: `python3 -I queue.py stats`, then commit `tools/courses/queue.json` (message: `Course library: +N courses (…km from Bangkok)`) and push to `main`.
 
