@@ -115,6 +115,14 @@
             ".validate": false
           }
         }
+      },
+      "rooms": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('fspt/key').exists() && root.child('fspt/admins/' + auth.uid).val() === root.child('fspt/key').val()"
+      },
+      "prizes": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('fspt/key').exists() && root.child('fspt/admins/' + auth.uid).val() === root.child('fspt/key').val()"
       }
     }
   }

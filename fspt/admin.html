@@ -54,8 +54,18 @@
     </section>
 
     <section class="card">
+      <h2>วันแข่ง (30 ม.ค.)</h2>
+      <p class="mut">แต่ละกลุ่มเปิดก๊วนในแอป Golf Live ตามปกติ (สนาม Lotus Valley, 18 หลุม) แล้วใส่รหัสก๊วนหรือวางลิงก์ก๊วนที่นี่ หน้าอันดับรวมจะดึงสกอร์สดจากทุกก๊วน
+        · หลุม 1–9 ทุกคนจดสกอร์ตัวเอง · หลุม 10–18 (Scramble) จดสกอร์ทีม จะจดแค่ Captain คนเดียวหรือจดทุกคนก็ได้</p>
+      <div id="rooms"></div>
+      <h3 style="margin:18px 0 6px">ผู้ชนะ Near Pin (Par 3) และ Long Drive (Par 5)</h3>
+      <div id="prizes" class="mut">ใส่รหัสก๊วนก่อน</div>
+      <p style="margin-top:14px"><a id="boardLink" class="btn inline" target="_blank">🏆 เปิดหน้าอันดับรวม</a> <button class="btn inline sec" id="copyBoard">คัดลอกลิงก์อันดับรวม</button></p>
+    </section>
+
+    <section class="card">
       <h2>หลังงานเสร็จ</h2>
-      <p class="mut">ลบคะแนนเฉลี่ยทุกคน ก๊วนที่ประกาศ และร่างการจัดก๊วนออกจากระบบ (ย้อนกลับไม่ได้)</p>
+      <p class="mut">ลบคะแนนเฉลี่ยทุกคน ก๊วนที่ประกาศ ร่างการจัดก๊วน รหัสก๊วนวันแข่ง และผู้ชนะรางวัลออกจากระบบ (ย้อนกลับไม่ได้ ควรเก็บภาพหน้าอันดับรวมไว้ก่อน)</p>
       <button class="btn inline red" id="wipe">🗑 ลบข้อมูลทั้งหมด</button>
     </section>
   </div>
@@ -87,7 +97,7 @@ db.on('fspt/open', v => { open = v !== false; $('openState').textContent = open 
 $('toggleOpen').onclick = () => db.set('fspt/open', !open);
 db.on('fspt/entries', v => { entries = v || {}; renderList(); renderBoard(); });
 db.on('fspt/draft', v => { draft = v; renderBoard(); });
-db.on('fspt/groups', v => { published = v; $('pubState').textContent = v ? `ประกาศแล้วเมื่อ ${new Date(v.t).toLocaleString('th-TH')} · ผู้เล่นเห็นชื่อในก๊วน แต่ไม่เห็นคะแนน` : 'ยังไม่ได้ประกาศ'; $('publish').textContent = v ? '📣 ประกาศใหม่ (อัปเดต)' : '📣 ประกาศก๊วนในหน้าผู้เล่น'; });
+db.on('fspt/groups', v => { published = v; $('pubState').textContent = v ? `ประกาศแล้วเมื่อ ${new Date(v.t).toLocaleString('th-TH')} · ผู้เล่นเห็นชื่อในก๊วน แต่ไม่เห็นคะแนน` : 'ยังไม่ได้ประกาศ'; $('publish').textContent = v ? '📣 ประกาศใหม่ (อัปเดต)' : '📣 ประกาศก๊วนในหน้าผู้เล่น'; if (typeof renderRooms === 'function') setTimeout(renderRooms); });
 
 function renderList() {
   const P = players().sort((a, b) => a.name.localeCompare(b.name));
@@ -152,9 +162,61 @@ $('csv').onclick = () => {
   const blob = new Blob(['\ufeff' + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fspt-golf-2027.csv'; a.click();
 };
+// ---- Event day: room codes, branches of room players, prize winners ----
+const boardUrl = new URL('board.html', location.href).href.split('#')[0];
+$('boardLink').href = boardUrl;
+$('copyBoard').onclick = () => navigator.clipboard.writeText(boardUrl).then(() => toast('คัดลอกลิงก์แล้ว'));
+let rooms = {}, roomData = {}, roomSubs = {}, prizes = {};
+const keyName = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const rosterBr = () => { const m = {}; (published?.list || []).forEach(g => g.players.forEach(p => m[keyName(p.name)] = p.branch)); return m; };
+const groupNames = () => (published?.list?.map(g => g.name)) || (draft?.groups?.map((_, i) => NAMES[i])) || ['A', 'B', 'C', 'D'];
+db.on('fspt/rooms', v => {
+  rooms = v || {};
+  for (const [g, r] of Object.entries(rooms)) if (r?.code && !roomSubs[r.code]) roomSubs[r.code] = db.on(`games/${r.code}`, d => { roomData[r.code] = d; renderRooms(); renderPrizes(); });
+  renderRooms(); renderPrizes();
+});
+db.on('fspt/prizes', v => { prizes = v || {}; renderPrizes(); });
+function renderRooms() {
+  const br = rosterBr();
+  $('rooms').innerHTML = groupNames().map(g => {
+    const r = rooms[g] || {}, d = r.code && roomData[r.code];
+    const ps = d?.players ? Object.entries(d.players).filter(([, p]) => p.role !== 'watch') : [];
+    const n = d ? Object.keys(d.holes || {}).length : 0;
+    return `<div class="card" style="margin:10px 0;box-shadow:none;border:1px solid var(--line)"><div class="row"><b style="min-width:80px">Group ${esc(g)}</b>
+      <input type="text" data-room="${esc(g)}" value="${esc(r.code || '')}" placeholder="รหัสก๊วน หรือวางลิงก์" style="flex:1;min-width:160px;font-size:16px;padding:8px 10px">
+      <span class="mut">${!r.code ? '' : d === undefined ? 'กำลังโหลด…' : !d ? '❌ ไม่พบก๊วนนี้' : `✅ ${esc(d.meta?.course || '')} · ${ps.length} คน${n && n !== 18 ? ` · ⚠️ ${n} หลุม` : ''}`}</span></div>
+      ${ps.map(([pid, p]) => { const auto = br[keyName(p.name)], cur = r.br?.[pid] || auto || '';
+        return `<div class="row" style="margin-top:6px"><span style="flex:1">${esc(p.name)}</span><select data-br="${esc(g)}/${esc(pid)}">${['', 'BP', 'SSK'].map(b => `<option value="${b}" ${b === cur ? 'selected' : ''}>${b || '— สาขา? —'}</option>`).join('')}</select>${!cur ? ' <span class="err">ไม่รู้สาขา</span>' : ''}</div>`; }).join('')}</div>`;
+  }).join('');
+}
+$('rooms').onchange = e => {
+  const t = e.target;
+  if (t.dataset.room) {
+    const v = t.value.trim(), m = v.match(/[?&]g=([A-Za-z0-9]+)/), code = (m ? m[1] : v).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    db.set(`fspt/rooms/${t.dataset.room}`, code ? { code } : null);
+  } else if (t.dataset.br) { const [g, pid] = t.dataset.br.split('/'); db.set(`fspt/rooms/${g}/br/${pid}`, t.value || null); }
+};
+function renderPrizes() {
+  const all = [];
+  for (const [g, r] of Object.entries(rooms)) { const d = r?.code && roomData[r.code]; if (d?.players) Object.values(d.players).filter(p => p.role !== 'watch').forEach(p => all.push({ g, name: p.name })); }
+  const d0 = Object.values(rooms).map(r => roomData[r?.code]).find(d => d?.holes);
+  if (!d0) { $('prizes').innerHTML = 'ใส่รหัสก๊วนก่อน'; return; }
+  const pars = Object.keys(d0.holes).map(k => [+k.slice(1), +d0.holes[k].par]).sort((a, b) => a[0] - b[0]);
+  const row = (kind, i) => { const w = prizes[kind]?.['h' + i] || {};
+    return `<div class="row" style="margin:6px 0"><b style="min-width:110px">${kind === 'np' ? '📍 Near Pin' : '💥 Long Drive'} หลุม ${i + 1}</b><select data-pz="${kind}/h${i}"><option value="">— ผู้ชนะ —</option>${all.map(p => `<option ${p.name === w.name ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+      <input type="text" data-pzd="${kind}/h${i}" value="${esc(w.d || '')}" placeholder="${kind === 'np' ? 'ระยะ เช่น 1.2 ม.' : 'ระยะ เช่น 245 หลา'}" style="width:150px;font-size:15px;padding:7px 10px"></div>`; };
+  $('prizes').innerHTML = pars.filter(([, p]) => p === 3).map(([i]) => row('np', i)).join('') + pars.filter(([, p]) => p === 5).map(([i]) => row('ld', i)).join('');
+}
+$('prizes').onchange = e => {
+  const t = e.target, k = t.dataset.pz || t.dataset.pzd; if (!k) return;
+  const [kind, h] = k.split('/'), cur = prizes[kind]?.[h] || {};
+  const v = t.dataset.pz ? { ...cur, name: t.value } : { ...cur, d: t.value.trim() };
+  db.set(`fspt/prizes/${kind}/${h}`, v.name ? v : null);
+};
+
 $('wipe').onclick = async () => {
   if (!confirm('ลบคะแนนเฉลี่ยทุกคนและข้อมูลก๊วนทั้งหมด? ย้อนกลับไม่ได้')) return;
-  await Promise.all(['entries', 'groups', 'draft', 'open'].map(p => db.set(`fspt/${p}`, null)));
+  await Promise.all(['entries', 'groups', 'draft', 'open', 'rooms', 'prizes'].map(p => db.set(`fspt/${p}`, null)));
   toast('ลบแล้ว');
 };
 </script>
