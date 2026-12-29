@@ -1,14 +1,14 @@
 // FSPT Golf 2027 results from the groups' ordinary Golf Live rooms.
 // Format: holes 1-9 individual stroke play; holes 10-18 team scramble, where every member of a group gets the team's score.
-// Ranking: System 36 net on those actual scores (hole at par or better = 2 points, bogey = 1, worse = 0;
-// HDC = 36 - points; net = gross - HDC). Ties: lower HDC ranks higher. Groups and branches rank by their members' average net.
+// Ranking: System 36 net on those actual scores, with extra points under par (hole in one 6, albatross 5, eagle 4,
+// birdie 3, par 2, bogey 1, worse 0); HDC = 36 - points, never below 0; net = gross - HDC. Ties: lower HDC ranks higher. Groups and branches rank by their members' average net.
 import * as K from '../golf.js';
 
 export const OUT = 9; // hole index where the scramble starts (hole 10)
-export const pts = (s, par) => s <= par ? 2 : s === par + 1 ? 1 : 0;
-// Score types from best to worst, with their System 36 points.
-export const KINDS = [['HIO', 2], ['Albatross', 2], ['Eagle', 2], ['Birdie', 2], ['Par', 2], ['Bogey', 1], ['Double+', 0]];
+// Score types from best to worst, with their points.
+export const KINDS = [['HIO', 6], ['Albatross', 5], ['Eagle', 4], ['Birdie', 3], ['Par', 2], ['Bogey', 1], ['Double+', 0]];
 export const kind = (s, par) => s === 1 ? 0 : Math.min(6, Math.max(1, s - par + 4));
+export const pts = (s, par) => KINDS[kind(s, par)][1];
 
 // Team score on a scramble hole: the value most members entered (one entry is enough, so the captain can enter it alone);
 // on a tie between different values, the lower one. `conflict` lists holes where members entered different numbers.
@@ -34,12 +34,14 @@ export function results(rooms, roster) {
     const mine = [];
     for (const p of ps) {
       const holes = Array.from({ length: N }, (_, i) => i < OUT ? K.score(G, p.id, i) : team[i].s);
-      let gross = 0, out = 0, inn = 0, pt = 0, thru = 0, toPar = 0; const kinds = KINDS.map(() => 0);
-      holes.forEach((s, i) => { if (s == null) return; thru++; kinds[kind(s, par(i))]++; gross += s; (i < OUT ? (out += s) : (inn += s)); const q = pts(s, par(i)); pt += q; toPar += s - par(i) - (2 - q); });
+      let gross = 0, out = 0, inn = 0, pt = 0, thru = 0, parSum = 0; const kinds = KINDS.map(() => 0);
+      holes.forEach((s, i) => { if (s == null) return; thru++; kinds[kind(s, par(i))]++; gross += s; (i < OUT ? (out += s) : (inn += s)); pt += pts(s, par(i)); parSum += par(i); });
+      // HDC over the holes played (2 points a hole is level); over 18 holes this is 36 - points.
+      const hdc = Math.max(0, 2 * thru - pt);
       const branch = r.br?.[p.id] || brOf[keyName(p.name)] || null;
       if (!branch) warn.push(`Group ${r.name}: ไม่รู้สาขาของ ${p.name} (ตั้งในหน้าผู้จัด)`);
       const e = { id: `${r.code}/${p.id}`, name: p.name, group: r.name, branch, holes, kinds, gross, out, inn, pts: pt, thru, done: thru === N,
-        hdc: 2 * thru - pt, net: gross - (2 * thru - pt), netToPar: toPar };
+        hdc, net: gross - hdc, netToPar: gross - parSum - hdc };
       mine.push(e); players.push(e);
     }
     groups.push({ name: r.name, code: r.code, players: mine, pars: Array.from({ length: N }, (_, i) => par(i)) });

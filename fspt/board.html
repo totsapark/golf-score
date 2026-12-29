@@ -109,7 +109,7 @@ function rules() {
   return `<section class="card why"><h2>กติกา</h2><ul>
     <li><b>หลุม 1–9:</b> ตีของใครของมัน (Individual)</li>
     <li><b>หลุม 10–18:</b> Team Scramble ทุกคนตี เลือกลูกที่ดีที่สุด บนกรีนใครพัตต์ลงก่อนจบหลุม ทุกคนในทีมได้สกอร์เท่ากัน</li>
-    <li><b>System 36:</b> แต้มต่อหลุมจากสกอร์จริง<table style="max-width:360px;margin:6px 0"><tbody>${KINDS.map(([k, p]) => `<tr><td>${k === 'Double+' ? 'Double Bogey ขึ้นไป' : k === 'HIO' ? 'Hole in One' : k}</td><td class="num"><b>${p}</b> แต้ม</td></tr>`).join('')}</tbody></table>HDC = 36 − แต้มรวม 18 หลุม · Net = สกอร์รวม − HDC</li>
+    <li><b>System 36:</b> แต้มต่อหลุมจากสกอร์จริง<table style="max-width:360px;margin:6px 0"><tbody>${KINDS.map(([k, p]) => `<tr><td>${k === 'Double+' ? 'Double Bogey ขึ้นไป' : k === 'HIO' ? 'Hole in One' : k}</td><td class="num"><b>${p}</b> แต้ม</td></tr>`).join('')}</tbody></table>HDC = 36 − แต้มรวม 18 หลุม (ต่ำสุด 0 ถ้าได้แต้มเกิน 36) · Net = สกอร์รวม − HDC</li>
     <li><b>รายบุคคล:</b> Net ต่ำสุดชนะ เรียงรวมทุกคนทุกทีม · เท่ากันตัดที่ HDC น้อยกว่า</li>
     <li><b>รายทีม (อันดับ 1–3):</b> Net เฉลี่ยของสมาชิกในทีม</li>
     <li><b>BP vs SSK:</b> Net เฉลี่ยต่อคนของแต่ละสาขา</li>
