@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<meta name="robots" content="noindex">
+<title>FSPT Golf 2027 · ผู้จัดงาน</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>⛳ FSPT Golf 2027 · ผู้จัดงาน</h1>
+  <p id="when"></p>
+</header>
+<main class="wide">
+  <section class="card" id="denied" hidden>
+    <h2>เปิดหน้านี้ไม่ได้</h2>
+    <p>หน้านี้สำหรับผู้จัดงานเท่านั้น ต้องเปิดจากลิงก์ผู้จัดงานที่มีรหัสต่อท้าย</p>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">ผู้ลงทะเบียน <span class="pill" id="count">0</span></h2>
+        <div class="row">
+          <span id="openState" class="mut"></span>
+          <button class="btn inline sec" id="toggleOpen"></button>
+        </div>
+      </div>
+      <p class="mut">ลิงก์สำหรับผู้เล่น: <a id="playerLink" target="_blank"></a> <button class="btn inline sec" id="copyLink">คัดลอก</button></p>
+      <div id="dups" class="err"></div>
+      <table><thead><tr><th>ชื่อ</th><th>สาขา</th><th class="num">เฉลี่ย</th><th>ส่งเมื่อ</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    </section>
+
+    <section class="card">
+      <h2>จัดก๊วน</h2>
+      <div class="row">
+        <label style="margin:0">จำนวนกลุ่ม <select id="ng"></select></label>
+        <button class="btn inline" id="drawBtn">🎲 จัดก๊วนอัตโนมัติ</button>
+        <label style="margin:0;font-weight:400"><input type="checkbox" id="hideAvg"> ซ่อนคะแนน (สำหรับแคปหน้าจอส่งกลุ่ม)</label>
+      </div>
+      <p class="mut">จัดให้ค่าเฉลี่ยของแต่ละกลุ่มใกล้กันที่สุด และกระจาย SSK ไปทุกกลุ่ม · กดจัดอีกครั้งได้แบบอื่นที่สมดุลพอๆ กัน · แตะชื่อ 2 คนเพื่อสลับกลุ่ม · แตะ 👑 เพื่อเปลี่ยน Captain</p>
+      <div id="missing" class="err"></div>
+      <div id="vs"></div>
+      <div id="board" class="grid" style="margin-top:12px"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn inline" id="publish">📣 ประกาศก๊วนในหน้าผู้เล่น</button>
+        <button class="btn inline sec" id="copyText">📋 คัดลอกข้อความส่ง LINE</button>
+        <button class="btn inline sec" id="csv">⬇️ ดาวน์โหลด CSV</button>
+      </div>
+      <p class="mut" id="pubState"></p>
+    </section>
+
+    <section class="card">
+      <h2>หลังงานเสร็จ</h2>
+      <p class="mut">ลบคะแนนเฉลี่ยทุกคน ก๊วนที่ประกาศ และร่างการจัดก๊วนออกจากระบบ (ย้อนกลับไม่ได้)</p>
+      <button class="btn inline red" id="wipe">🗑 ลบข้อมูลทั้งหมด</button>
+    </section>
+  </div>
+</main>
+<script type="module">
+import { EVENT, connect, esc, draw, stats, mean } from './common.js';
+const $ = id => document.getElementById(id);
+$('when').textContent = `${EVENT.date} · ${EVENT.course}`;
+const NAMES = 'ABCDEFGHIJ';
+const { db, uid } = await connect();
+
+// Organiser access: the link carries a key; the database lets this browser read the entries once it has written the right key.
+const k = new URLSearchParams(location.hash.slice(1)).get('k') || localStorage.getItem('fspt_key');
+let ok = false;
+if (k) { try { await db.set(`fspt/admins/${uid}`, k); await db.get('fspt/entries'); ok = true; localStorage.setItem('fspt_key', k); } catch (e) {} }
+if (!ok) { $('denied').hidden = false; throw new Error('not organiser'); }
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+$('app').hidden = false;
+
+const link = new URL('./', location.href).href + location.search;
+$('playerLink').href = link; $('playerLink').textContent = link;
+$('copyLink').onclick = () => navigator.clipboard.writeText(link).then(() => toast('คัดลอกลิงก์แล้ว'));
+
+let entries = {}, draft = null, open = true, published = null, sel = null;
+const players = () => Object.entries(entries).map(([id, e]) => ({ id, ...e }));
+const toast = m => { const t = document.createElement('div'); t.textContent = m; t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17261a;color:#fff;padding:10px 16px;border-radius:12px;z-index:9'; document.body.append(t); setTimeout(() => t.remove(), 1800); };
+
+db.on('fspt/open', v => { open = v !== false; $('openState').textContent = open ? '🟢 เปิดรับอยู่' : '🔴 ปิดรับแล้ว'; $('toggleOpen').textContent = open ? 'ปิดรับข้อมูล' : 'เปิดรับอีกครั้ง'; });
+$('toggleOpen').onclick = () => db.set('fspt/open', !open);
+db.on('fspt/entries', v => { entries = v || {}; renderList(); renderBoard(); });
+db.on('fspt/draft', v => { draft = v; renderBoard(); });
+db.on('fspt/groups', v => { published = v; $('pubState').textContent = v ? `ประกาศแล้วเมื่อ ${new Date(v.t).toLocaleString('th-TH')} · ผู้เล่นเห็นชื่อในก๊วน แต่ไม่เห็นคะแนน` : 'ยังไม่ได้ประกาศ'; $('publish').textContent = v ? '📣 ประกาศใหม่ (อัปเดต)' : '📣 ประกาศก๊วนในหน้าผู้เล่น'; });
+
+function renderList() {
+  const P = players().sort((a, b) => a.name.localeCompare(b.name));
+  $('count').textContent = P.length;
+  $('rows').innerHTML = P.map(p => `<tr><td>${esc(p.name)}</td><td><span class="tag ${esc(p.branch)}">${esc(p.branch)}</span></td><td class="num">${esc(p.avg)}</td><td class="mut">${p.t ? new Date(p.t).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : ''}</td><td><button class="btn inline red" data-del="${esc(p.id)}">ลบ</button></td></tr>`).join('') || '<tr><td colspan="5" class="mut">ยังไม่มีใครกรอก</td></tr>';
+  const seen = {}, d = [];
+  P.forEach(p => { const n = p.name.trim().toLowerCase(); if (seen[n]) d.push(p.name); seen[n] = 1; });
+  $('dups').textContent = d.length ? `⚠️ ชื่อซ้ำ: ${[...new Set(d)].join(', ')} (อาจกรอกจากหลายเครื่อง ลบอันที่ไม่ใช้ออก)` : '';
+  const ng = $('ng'), cur = +ng.value || (draft?.groups?.length) || Math.max(1, Math.ceil(P.length / 5));
+  ng.innerHTML = Array.from({ length: Math.max(1, Math.min(10, Math.ceil(P.length / 2))) }, (_, i) => `<option ${i + 1 === cur ? 'selected' : ''}>${i + 1}</option>`).join('');
+}
+$('rows').onclick = e => {
+  const id = e.target.dataset?.del; if (!id) return;
+  if (confirm(`ลบข้อมูลของ ${entries[id]?.name}?`)) db.set(`fspt/entries/${id}`, null);
+};
+
+$('drawBtn').onclick = () => {
+  const P = players(); if (P.length < 2) return toast('ต้องมีผู้เล่นอย่างน้อย 2 คน');
+  const seed = ((draft?.seed || 0) + 1) % 100000 || 1;
+  const G = draw(P, +$('ng').value, seed);
+  db.set('fspt/draft', { seed, groups: G.map(g => g.map(p => p.id)) });
+};
+
+function groupsNow() {
+  if (!draft?.groups) return null;
+  return draft.groups.map(g => (g || []).map(id => entries[id] && { id, ...entries[id] }).filter(Boolean));
+}
+function renderBoard() {
+  const G = groupsNow(), hide = $('hideAvg').checked;
+  if (!G) { $('board').innerHTML = '<p class="mut">ยังไม่ได้จัดก๊วน กด “จัดก๊วนอัตโนมัติ” เมื่อคนกรอกครบ</p>'; $('vs').innerHTML = ''; $('missing').textContent = ''; return; }
+  const inDraw = new Set(G.flat().map(p => p.id)), out = players().filter(p => !inDraw.has(p.id));
+  $('missing').textContent = out.length ? `⚠️ ยังไม่อยู่ในก๊วน (กรอกหลังจัด): ${out.map(p => p.name).join(', ')} · กดจัดก๊วนใหม่` : '';
+  const ms = G.map(g => stats(g).avg);
+  $('board').innerHTML = G.map((g, gi) => { const s = stats(g); return `<div class="card grp" style="margin:0"><h3>Group ${NAMES[gi]} <small>${g.length} คน · SSK ${s.ssk}</small></h3>${
+    g.map((p, i) => `<div class="pl ${sel === p.id ? 'sel' : ''}" data-id="${esc(p.id)}"><span class="crown" data-cap="${esc(p.id)}" title="ตั้งเป็น Captain">${i === 0 ? '👑' : '👤'}</span><span class="nm">${esc(p.name)}${i === 0 ? '<span class="cap">Captain</span>' : ''}</span><span class="tag ${esc(p.branch)}">${esc(p.branch)}</span>${hide ? '' : `<span class="av">${esc(p.avg)}</span>`}</div>`).join('')
+  }${hide ? '' : `<div class="sum">Average Gross Score<b>${s.avg.toFixed(2)}</b>Average HDC: ${s.hdc.toFixed(2)}</div>`}</div>`; }).join('');
+  const t = b => { const a = players().filter(p => p.branch === b); return a.length ? mean(a.map(p => p.avg)) : null; };
+  $('vs').innerHTML = hide ? '' : `<p class="mut">ค่าเฉลี่ยกลุ่มห่างกันสูงสุด <b>${(Math.max(...ms) - Math.min(...ms)).toFixed(2)}</b> สโตรก</p><div class="vs">${['BP', 'SSK'].map(b => `<div class="${b}">ทีม ${b} · ${players().filter(p => p.branch === b).length} คน<b>${t(b)?.toFixed(2) ?? '-'}</b>เฉลี่ยต่อคน</div>`).join('')}</div>`;
+}
+$('hideAvg').onchange = renderBoard;
+$('board').onclick = e => {
+  const cap = e.target.closest('[data-cap]'), pl = e.target.closest('.pl'); if (!pl) return;
+  const G = draft.groups.map(g => [...(g || [])]);
+  const where = id => { for (let gi = 0; gi < G.length; gi++) { const i = G[gi].indexOf(id); if (i >= 0) return [gi, i]; } };
+  if (cap) { const [gi, i] = where(cap.dataset.cap); G[gi].unshift(...G[gi].splice(i, 1)); sel = null; db.set('fspt/draft', { ...draft, groups: G }); return; }
+  const id = pl.dataset.id;
+  if (!sel) { sel = id; renderBoard(); return; }
+  if (sel === id) { sel = null; renderBoard(); return; }
+  const [ga, ia] = where(sel), [gb, ib] = where(id); [G[ga][ia], G[gb][ib]] = [G[gb][ib], G[ga][ia]]; sel = null;
+  db.set('fspt/draft', { ...draft, groups: G });
+};
+
+const text = () => groupsNow().map((g, gi) => `Group ${NAMES[gi]}\n` + g.map((p, i) => `${i === 0 ? '👑' : '•'} ${p.name} (${p.branch})${i === 0 ? ' Captain' : ''}`).join('\n')).join('\n\n');
+$('publish').onclick = () => {
+  const G = groupsNow(); if (!G) return toast('ยังไม่ได้จัดก๊วน');
+  db.set('fspt/groups', { t: Date.now(), list: G.map((g, gi) => ({ name: NAMES[gi], players: g.map(p => ({ name: p.name, branch: p.branch })) })) }).then(() => toast('ประกาศแล้ว'));
+};
+$('copyText').onclick = () => { if (!groupsNow()) return toast('ยังไม่ได้จัดก๊วน'); navigator.clipboard.writeText(`⛳ ${EVENT.title} · ${EVENT.date}\n${EVENT.course}\n\n` + text()).then(() => toast('คัดลอกแล้ว (ไม่มีคะแนน)')); };
+$('csv').onclick = () => {
+  const G = groupsNow() || [], gOf = {}; G.forEach((g, gi) => g.forEach((p, i) => gOf[p.id] = [NAMES[gi], i === 0 ? 'Captain' : '']));
+  const rows = [['name', 'branch', 'average', 'group', 'role'], ...players().map(p => [p.name, p.branch, p.avg, ...(gOf[p.id] || ['', ''])])];
+  const blob = new Blob(['\ufeff' + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fspt-golf-2027.csv'; a.click();
+};
+$('wipe').onclick = async () => {
+  if (!confirm('ลบคะแนนเฉลี่ยทุกคนและข้อมูลก๊วนทั้งหมด? ย้อนกลับไม่ได้')) return;
+  await Promise.all(['entries', 'groups', 'draft', 'open'].map(p => db.set(`fspt/${p}`, null)));
+  toast('ลบแล้ว');
+};
+</script>
+</body>
+</html>

@@ -68,6 +68,54 @@
         ".read": "auth != null",
         ".write": "auth != null"
       }
+    },
+    "fspt": {
+      "key": {
+        ".write": "auth != null && !data.exists() && newData.isString() && newData.val().length >= 16"
+      },
+      "admins": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.val() === root.child('fspt/key').val()"
+        }
+      },
+      "open": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('fspt/key').exists() && root.child('fspt/admins/' + auth.uid).val() === root.child('fspt/key').val()",
+        ".validate": "newData.isBoolean()"
+      },
+      "groups": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('fspt/key').exists() && root.child('fspt/admins/' + auth.uid).val() === root.child('fspt/key').val()"
+      },
+      "draft": {
+        ".read": "auth != null && root.child('fspt/key').exists() && root.child('fspt/admins/' + auth.uid).val() === root.child('fspt/key').val()",
+        ".write": "auth != null && root.child('fspt/key').exists() && root.child('fspt/admins/' + auth.uid).val() === root.child('fspt/key').val()"
+      },
+      "entries": {
+        ".read": "auth != null && root.child('fspt/key').exists() && root.child('fspt/admins/' + auth.uid).val() === root.child('fspt/key').val()",
+        ".write": "auth != null && root.child('fspt/key').exists() && root.child('fspt/admins/' + auth.uid).val() === root.child('fspt/key').val()",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && root.child('fspt/open').val() !== false",
+          ".validate": "newData.hasChildren(['name', 'branch', 'avg'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          },
+          "branch": {
+            ".validate": "newData.val() === 'BP' || newData.val() === 'SSK'"
+          },
+          "avg": {
+            ".validate": "newData.isNumber() && newData.val() >= 60 && newData.val() <= 160"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
