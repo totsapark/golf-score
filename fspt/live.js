@@ -9,7 +9,8 @@ const thru = p => p.done ? 'F' : p.thru ? `${p.thru}` : '-';
 const tag = b => b ? `<span class="tag ${esc(b)}">${esc(b)}</span>` : '';
 const medal = i => ['🥇', '🥈', '🥉'][i] || '';
 
-export const SUBS = [['sum', 'สรุป', 'Summary'], ['ind', 'รายบุคคล', 'Individual'], ['team', 'รายทีม', 'Groups'], ['br', 'BP vs SSK', 'BP vs SSK'], ['card', 'สกอร์การ์ด', 'Scorecards']];
+export const SUBS = [['sum', 'สรุป', 'Summary'], ['ind', 'รายบุคคล', 'Individual'], ['team', 'รายทีม', 'Groups'], ['br', 'BP vs SSK', 'BP vs SSK'], ['map', '🗺️ แผนที่สด', '🗺️ Live map'], ['perf', '📊 วิเคราะห์', '📊 Analysis'], ['card', 'สกอร์การ์ด', 'Scorecards']];
+export const PERF = [['ind', 'รายบุคคล', 'Individual'], ['team', 'รายทีม', 'Groups'], ['br', 'สาขา', 'Branches'], ['holes', 'หลุม', 'Holes']];
 
 export function warnings(R) { return R?.warn?.length ? `<div class="warn">⚠️ ${R.warn.map(esc).join('<br>⚠️ ')}</div>` : ''; }
 
@@ -22,7 +23,7 @@ export function liveView(R, prizes, sub, L) {
     const w = (lab, v, s = '') => `<div><small>${lab}</small><b>${v || `<span class="mut">${x('รอผล', 'Pending')}</span>`}</b>${s ? `<small>${s}</small>` : ''}</div>`;
     const pr = (kind, i) => { const p = prizes[kind]?.['h' + i]; return w(`${kind === 'np' ? '📍 Near Pin' : '💥 Long Drive'} · ${hole(i + 1)}`, p?.name && esc(p.name), p?.d ? esc(p.d) : ''); };
     const live = over ? '' : ` <span class="mut" style="font-size:13px;font-weight:400">${x('(สด · ยังเปลี่ยนได้)', '(live · may change)')}</span>`;
-    const top = R.players.filter(p => p.thru).slice(0, 5), B = R.branches;
+    const top = R.players.filter(p => p.thru), B = R.branches;
     return `<section class="card"><h2>${over ? x('🏁 ผลการแข่งขัน', '🏁 Final results') : x('⛳ ระหว่างเล่น', '⛳ In play')} <span class="pill">${x('จบแล้ว', 'Finished')} ${fin.length}/${all}</span></h2>
       <h3 style="margin:14px 0 6px">🏅 ${x('รายบุคคล', 'Individual')}${live}</h3>
       <table><tbody>${top.map((p, i) => `<tr><td class="rk">${medal(i) || i + 1}</td><td>${esc(p.name)} ${tag(p.branch)} <span class="mut">G.${esc(p.group)}</span></td><td class="mut">${over ? '' : hole(thru(p))}</td><td class="num">${over ? `Net <b>${p.net}</b>` : `<b>${sgn(p.netToPar)}</b>`}</td><td class="num mut">HDC ${p.hdc}</td></tr>`).join('') || `<tr><td class="mut">${x('ยังไม่มีสกอร์', 'No scores yet')}</td></tr>`}</tbody></table>
@@ -75,3 +76,55 @@ export function rulesView(L) {
     <li>${x('<b>Near Pin:</b> Par 3 ทั้ง 4 หลุม (3, 8, 12, 17) · <b>Long Drive:</b> Par 5 ทั้ง 4 หลุม (2, 7, 11, 18)', '<b>Near pin:</b> the four par 3s (3, 8, 12, 17) · <b>Long drive:</b> the four par 5s (2, 7, 11, 18)')}</li>
   </ul></section>`;
 }
+
+// ---- performance analysis (perf.js) ----
+const YD = 1.0936;
+export function perfView(P, L, mode) {
+  const x = (th, en) => L === 'th' ? th : en;
+  if (!P || !P.players.length) return `<section class="card"><p class="mut">${x('ยังไม่มีสกอร์ให้วิเคราะห์', 'No scores to analyse yet')}</p></section>`;
+  const tp = v => v == null ? '-' : sgn(Math.round(v * 100) / 100);
+  const n1 = v => v == null ? '-' : v.toFixed(1), pc = v => v == null ? '-' : Math.round(v) + '%', yd = v => v == null ? '-' : Math.round(v * YD);
+  // Best value of each column in bold green (lower is better unless `hi`).
+  const best = (rows, f, hi) => { const v = rows.map(f).filter(z => z != null); return v.length ? (hi ? Math.max(...v) : Math.min(...v)) : null; };
+  const cell = (v, fmt, b) => `<td class="num"${v != null && b != null && Math.abs(v - b) < 1e-9 ? ' style="color:#1b7a3a;font-weight:800"' : ''}>${fmt(v)}</td>`;
+  const COLS = [
+    [x('±/หลุม', '±/hole'), r => r.toParPH, tp], ['Par 3', r => r.p3, tp], ['Par 4', r => r.p4, tp], ['Par 5', r => r.p5, tp],
+    [x('พัตต์/หลุม', 'Putts/hole'), r => r.puttsPH, n1], ['GIR', r => r.girPct, pc, true], [x('โทษ/หลุม', 'Pen/hole'), r => r.penPH, n1],
+    [x('เบอร์ดี้-', 'Birdie-'), r => r.birdies, v => v ?? '-', true], [x('ไดรฟ์เฉลี่ย', 'Avg drive'), r => r.drive, yd, true], [x('ไกลสุด', 'Longest'), r => r.longest, yd, true],
+  ];
+  const table = (rows, first, extra = []) => { const cols = [...extra, ...COLS], B = cols.map(c => best(rows, c[1], c[3]));
+    return `<div style="overflow-x:auto"><table style="min-width:760px;font-size:14px"><thead><tr><th>${first}</th>${cols.map(c => `<th class="num">${c[0]}</th>`).join('')}</tr></thead><tbody>${
+      rows.map(r => `<tr><td>${r.label}</td>${cols.map((c, k) => cell(c[1](r), c[2], B[k])).join('')}</tr>`).join('')}</tbody></table></div>`; };
+  const note = `<p class="mut">${x('±/หลุม, Par 3/4/5, พัตต์, GIR และโทษ คิดจากหลุม 1–9 (ตีเดี่ยว) · ไดรฟ์จากคนที่เลือกโหมดบันทึกช็อต (หลา) · ตัวเขียว = ดีที่สุด', '±/hole, par 3/4/5, putts, GIR and penalties use holes 1–9 (individual) · drives come from players who record shots (yards) · green = best')}</p>`;
+  if (mode === 'ind') {
+    const rows = P.players.slice().sort((a, b) => (a.toParPH ?? 99) - (b.toParPH ?? 99)).map(p => ({ ...p, label: `${esc(p.name)} ${tag(p.branch)} <span class="mut">${esc(p.group)}</span>` }));
+    const pick = (f, hi, fmt, lab) => { const r = P.players.filter(p => f(p) != null && p.holes).sort((a, b) => hi ? f(b) - f(a) : f(a) - f(b))[0]; return r ? `<div><small>${lab}</small><b>${esc(r.name)}</b><small>${fmt(f(r))}</small></div>` : ''; };
+    return `<section class="card"><h2>${x('ไฮไลต์', 'Highlights')}</h2><div class="pz">
+      ${pick(p => p.puttsPH, false, v => x(`${n1(v)} พัตต์/หลุม`, `${n1(v)} putts/hole`), x('🎯 พัตต์น้อยสุด', '🎯 Fewest putts'))}
+      ${pick(p => p.girPct, true, v => `GIR ${pc(v)}`, x('🟢 ออนกรีนตามเรกูเลชั่นมากสุด', '🟢 Most greens in regulation'))}
+      ${pick(p => p.birdies, true, v => x(`${v} หลุม`, `${v} holes`), x('🐦 เบอร์ดี้มากสุด (หลุม 1–9)', '🐦 Most birdies (holes 1–9)'))}
+      ${pick(p => p.p3, false, tp, x('⛳ เก่ง Par 3 สุด', '⛳ Best on par 3s'))}
+      ${pick(p => p.p5, false, tp, x('💪 เก่ง Par 5 สุด', '💪 Best on par 5s'))}
+      ${pick(p => p.longest, true, v => `${yd(v)} ${x('หลา', 'yd')}`, x('💥 ไดรฟ์ไกลสุด (ที่บันทึก)', '💥 Longest recorded drive'))}
+    </div></section><section class="card"><h2>${x('รายบุคคล', 'Individual')}</h2>${table(rows, x('ชื่อ', 'Name'))}${note}</section>`;
+  }
+  if (mode === 'team') {
+    const rows = P.groups.map(g => ({ ...g, label: `Group ${esc(g.name)}` }));
+    const scr = [[x('Scramble ±', 'Scramble ±'), r => r.scrHoles ? r.scrToPar : null, tp], [x('เบอร์ดี้ทีม', 'Team birdies'), r => r.scrHoles ? r.scrBirdies : null, v => v ?? '-', true]];
+    return `<section class="card"><h2>${x('รายทีม', 'Groups')}</h2>${table(rows, x('ทีม', 'Group'), scr)}<p class="mut">${x('Scramble = สกอร์ทีมหลุม 10–18 เทียบพาร์ · คอลัมน์อื่นเป็นค่าเฉลี่ยของสมาชิก หลุม 1–9', 'Scramble = team score on holes 10–18 to par · other columns average the members on holes 1–9')}</p></section>`;
+  }
+  if (mode === 'br') {
+    const B = P.branches; if (B.length < 2) return `<section class="card"><p class="mut">${x('ยังมีข้อมูลไม่ครบทั้งสองสาขา', 'Not enough data for both branches yet')}</p></section>`;
+    const R = [[x('Net เฉลี่ย เทียบพาร์ (System 36)', 'Average net to par (System 36)'), b => b.netToPar, v => v == null ? '-' : sgn(Math.round(v * 100) / 100)], [x('±/หลุม (หลุม 1–9)', '±/hole (holes 1–9)'), b => b.toParPH, tp], ['Par 3', b => b.p3, tp], ['Par 4', b => b.p4, tp], ['Par 5', b => b.p5, tp],
+      [x('พัตต์/หลุม', 'Putts/hole'), b => b.puttsPH, n1], ['GIR', b => b.girPct, pc, true], [x('โทษ/หลุม', 'Penalties/hole'), b => b.penPH, n1], [x('ไดรฟ์เฉลี่ย (หลา)', 'Average drive (yd)'), b => b.drive, yd, true]];
+    return `<section class="card"><h2>BP vs SSK</h2><table><thead><tr><th></th>${B.map(b => `<th class="num">${tag(b.name)} <span class="mut">${b.n}</span></th>`).join('')}</tr></thead><tbody>${
+      R.map(([lab, f, fmt, hi]) => { const v = B.map(f), ok = v.every(z => z != null) && fmt(v[0]) !== fmt(v[1]), w = ok ? ((hi ? v[0] > v[1] : v[0] < v[1]) ? 0 : 1) : -1;
+        return `<tr><td>${lab}</td>${v.map((z, k) => `<td class="num"${k === w ? ' style="color:#1b7a3a;font-weight:800"' : ''}>${fmt(z)}${k === w ? ' ✓' : ''}</td>`).join('')}</tr>`; }).join('')}</tbody></table>
+      <p class="mut">${x('ค่าเฉลี่ยต่อคน จึงเทียบได้แม้จำนวนคนไม่เท่ากัน · ✓ = ฝั่งที่ดีกว่า', 'Averages per player, so the branches compare fairly despite different sizes · ✓ = better side')}</p></section>`;
+  }
+  const H = P.holes.filter(h => h.n), rank = H.slice().sort((a, b) => b.avg - a.avg).map(h => h.i);
+  return `<section class="card"><h2>${x('ความยากของแต่ละหลุม', 'Hole difficulty')}</h2><table><thead><tr><th>${x('หลุม', 'Hole')}</th><th class="num">Par</th><th class="num">${x('เฉลี่ย ±', 'Avg ±')}</th><th class="num">${x('เบอร์ดี้-', 'Birdie-')}</th><th class="num">${x('ดับเบิล+', 'Double+')}</th><th class="num">${x('ยากอันดับ', 'Hardest #')}</th></tr></thead><tbody>${
+    H.map(h => `<tr><td>${h.i + 1}${h.i >= OUT_ ? ' <span class="mut">S</span>' : ''}</td><td class="num">${h.par}</td><td class="num"><b>${tp(h.avg)}</b></td><td class="num">${h.birdies}</td><td class="num">${h.doubles}</td><td class="num">${rank.indexOf(h.i) + 1}</td></tr>`).join('')
+  }</tbody></table><p class="mut">${x('หลุม 1–9 จากทุกคน · หลุม 10–18 (S) จากสกอร์ Scramble ของแต่ละทีม', 'Holes 1–9 from every player · holes 10–18 (S) from each group\'s scramble score')}</p></section>`;
+}
+const OUT_ = 9;

@@ -7,7 +7,9 @@
 <meta name="robots" content="noindex">
 <title>FSPT Golf 2027</title>
 <link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="../vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
+<script src="../vendor/leaflet.js"></script>
 <style>
 header{position:relative;padding-bottom:18px}
 .lang{position:absolute;top:16px;right:14px;display:flex;background:#ffffff26;border-radius:999px;padding:3px}
@@ -30,6 +32,12 @@ td.rk{font-weight:800;width:34px}
 body.play header{display:none}body.play main{max-width:none;margin:0;padding:0}
 .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);font-size:14px}
 .bar b{flex:1}.bar button,.bar a{border:0;background:var(--gl);color:var(--g);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;text-decoration:none}
+#fmap{height:68vh;border-radius:16px;overflow:hidden;background:#22332a}
+.pp{display:flex;align-items:center;transform:translate(-17px,-17px);pointer-events:auto}
+.pp b{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 2px 6px #0006;flex:none}
+.pp span{background:#fff;color:#1c2b1c;font-size:12px;font-weight:700;padding:2px 7px;border-radius:8px;margin-left:3px;white-space:nowrap;box-shadow:0 1px 4px #0005}
+.pp.stale{opacity:.55}.flag{background:#fff;color:#1b5e20;font-size:11px;font-weight:800;padding:1px 5px;border-radius:6px;transform:translate(-50%,-50%);display:inline-block;box-shadow:0 1px 3px #0005}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;font-size:14px}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
 #room{display:block;width:100%;border:0;height:calc(100dvh - 104px);background:#eef3ee}
 </style>
 </head>
@@ -67,13 +75,16 @@ body.play header{display:none}body.play main{max-width:none;margin:0;padding:0}
   </div>
   <div id="v-groups" hidden></div>
   <div id="v-play" hidden></div>
-  <div id="v-live" hidden><div class="subs" id="subs"></div><div id="warn"></div><div id="liveBody"></div></div>
+  <div id="v-live" hidden><div class="subs" id="subs"></div><div id="warn"></div><div class="subs" id="psubs"></div><div id="liveBody"></div>
+    <section class="card" id="mapCard" hidden><div id="fmap"></div><div class="legend" id="legend"></div><p class="mut" id="mapNote"></p></section></div>
   <div id="v-rules" hidden></div>
 </main>
 <script type="module">
 import { EVENT, connect, esc } from './common.js';
 import { results } from './score.js';
-import { liveView, rulesView, warnings, SUBS } from './live.js';
+import { liveView, rulesView, warnings, perfView, SUBS, PERF } from './live.js';
+import { perf } from './perf.js';
+import { satLayer, personIcon } from '../map.js';
 const $ = id => document.getElementById(id);
 const T = {
   th: {
@@ -127,6 +138,9 @@ let L = localStorage.getItem('fspt_lang') || (/^th/i.test(navigator.language) ? 
 const t = k => T[L][k];
 let tab = null, sub = 'sum', branch = null, open = true, mine = null, groups = null, rooms = {}, data = {}, subsOn = {}, prizes = {}, R = null;
 let myGroup = localStorage.getItem('fspt_group');
+let locs = {}, geos = {}, psub = 'ind', P = null, fmap = null;
+const LF = window.L;
+const GCOL = ['#1565c0', '#c2410c', '#6a1b9a', '#00897b', '#ad1457', '#5d4037', '#283593', '#827717'];
 
 // ---- tabs ----
 const TABS = ['signup', 'groups', 'play', 'live', 'rules'];
@@ -141,6 +155,7 @@ function show(name, user) {
 }
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.t, true); };
 $('subs').onclick = e => { const b = e.target.closest('button'); if (!b) return; sub = b.dataset.s; renderLive(); };
+$('psubs').onclick = e => { const b = e.target.closest('button'); if (!b) return; psub = b.dataset.p; renderLive(); };
 $('lang').onclick = e => { const b = e.target.closest('button'); if (!b) return; L = b.dataset.l; localStorage.setItem('fspt_lang', L); applyLang(); if (tab === 'play') renderPlay(true); };
 
 function applyLang() {
@@ -194,6 +209,8 @@ function renderPlay(force) {
   // The app is on the same site: start it in this page's language.
   try { const p = JSON.parse(localStorage.getItem('golf2_prefs') || '{}'); if (p.lang !== L) localStorage.setItem('golf2_prefs', JSON.stringify({ ...p, lang: L })); } catch (e) {}
   // The room's PIN from the organiser, so players go straight to picking their name (app.js reads golf2_pin_<code>).
+  // Ask once on this device how the player wants to score (scores only with a golf watch, or shots with distance + club).
+  if (!localStorage.getItem('fspt_askshots')) try { const p = JSON.parse(localStorage.getItem('golf2_prefs') || '{}'); delete p.shotsAsked; localStorage.setItem('golf2_prefs', JSON.stringify(p)); localStorage.setItem('fspt_askshots', '1'); } catch (e) {}
   const pin = rooms[myGroup]?.pin, dev = new URLSearchParams(location.search).has('mock') ? sessionStorage : localStorage;
   if (pin) try { dev.setItem('golf2_pin_' + code, JSON.stringify(pin)); } catch (e) {}
   const src = `../?g=${encodeURIComponent(code)}${new URLSearchParams(location.search).has('mock') ? '&mock=1' : ''}`;
@@ -209,13 +226,49 @@ $('v-play').onclick = e => {
 
 // ---- live results ----
 function calc() {
-  const list = Object.entries(rooms).filter(([, r]) => r?.code).sort((a, b) => a[0].localeCompare(b[0])).map(([name, r]) => ({ name, code: r.code, br: r.br || {}, G: data[r.code] }));
-  R = list.length ? results(list, groups) : null; if (tab === 'live') renderLive();
+  const list = Object.entries(rooms).filter(([, r]) => r?.code).sort((a, b) => a[0].localeCompare(b[0])).map(([name, r]) => ({ name, code: r.code, br: r.br || {}, G: data[r.code], geo: geos[r.code] }));
+  R = list.length ? results(list, groups) : null;
+  try { P = R ? perf(list, R) : null; } catch (e) { P = null; console.warn(e); }
+  if (tab === 'live') renderLive();
 }
 function renderLive() {
   $('subs').innerHTML = R ? SUBS.map(([k, th, en]) => `<button data-s="${k}" class="${k === sub ? 'on' : ''}">${L === 'th' ? th : en}</button>`).join('') : '';
   $('warn').innerHTML = warnings(R);
-  $('liveBody').innerHTML = liveView(R, prizes, sub, L);
+  $('psubs').innerHTML = R && sub === 'perf' ? PERF.map(([k, th, en]) => `<button data-p="${k}" class="${k === psub ? 'on' : ''}">${L === 'th' ? th : en}</button>`).join('') : '';
+  $('mapCard').hidden = !(R && sub === 'map');
+  $('liveBody').innerHTML = !R ? liveView(R, prizes, sub, L) : sub === 'map' ? '' : sub === 'perf' ? perfView(P, L, psub) : liveView(R, prizes, sub, L);
+  if (R && sub === 'map') drawMap();
+}
+// ---- live map: everyone from every group on one map ----
+function drawMap() {
+  if (!fmap) {
+    const m = LF.map('fmap', { zoomControl: true, maxZoom: 20 }); m.attributionControl.setPrefix(false);
+    const sat = satLayer({ maxZoom: 20, attribution: 'Imagery © Esri' }).addTo(m); m.setView([13.9610, 101.0594], 16);
+    fmap = { m, sat, flags: LF.layerGroup().addTo(m), ppl: LF.layerGroup().addTo(m), fitted: false };
+  }
+  setTimeout(() => fmap.m.invalidateSize(), 50);
+  const names = Object.keys(rooms).sort(), now = Date.now(), pts = [];
+  const geo = names.map(g => geos[rooms[g]?.code]).find(x => x?.holes);
+  fmap.flags.clearLayers();
+  if (geo) {
+    const c = geo.center || Object.values(geo.holes).map(h => h.green).find(Boolean); if (c) fmap.sat.tune(c[0], c[1]);
+    Object.entries(geo.holes).forEach(([h, x]) => { if (!x.green) return; LF.marker(x.green, { interactive: false, icon: LF.divIcon({ className: '', iconSize: [0, 0], html: `<span class="flag">⛳${+h.slice(1) + 1}</span>` }) }).addTo(fmap.flags); if (!fmap.fitted) pts.push(x.green); });
+  }
+  fmap.ppl.clearLayers(); let seen = 0, all = 0;
+  names.forEach((g, gi) => {
+    const code = rooms[g]?.code, G = data[code], lc = locs[code] || {}; if (!G?.players) return;
+    Object.entries(G.players).filter(([, p]) => p.role !== 'watch').forEach(([pid, p]) => {
+      all++; const l = lc[pid]; if (!l || l.lat == null || now - (l.gt || 0) > 6 * 3600e3) return; seen++;
+      const hole = G.pos?.[pid]?.hole, me = R.players.find(x => x.id === `${code}/${pid}`);
+      LF.marker([l.lat, l.lng], { icon: personIcon(p.name, GCOL[gi % GCOL.length], hole, now - l.gt > 3 * 60e3) }).addTo(fmap.ppl)
+        .bindPopup(`<b>${esc(p.name)}</b> · Group ${esc(g)}<br>${L === 'th' ? 'หลุม' : 'Hole'} ${(hole ?? 0) + 1}${me?.thru ? ` · Net ${me.netToPar > 0 ? '+' : ''}${me.netToPar || 'E'}` : ''}<br>${Math.round((now - l.gt) / 60000)} ${L === 'th' ? 'นาทีที่แล้ว' : 'min ago'}`);
+      pts.push([l.lat, l.lng]);
+    });
+  });
+  if (!fmap.fitted && pts.length) { fmap.m.fitBounds(LF.latLngBounds(pts), { padding: [30, 30], maxZoom: 18 }); fmap.fitted = true; }
+  $('legend').innerHTML = names.map((g, gi) => `<span><i style="background:${GCOL[gi % GCOL.length]}"></i>Group ${esc(g)}</span>`).join('');
+  $('mapNote').textContent = L === 'th' ? `เห็นตำแหน่ง ${seen}/${all} คน · ขึ้นเฉพาะคนที่เปิดก๊วนในแท็บ ⛳ และอนุญาต GPS · จางลง = ไม่อัปเดตเกิน 3 นาที`
+    : `Showing ${seen}/${all} players · only players with their group open in the ⛳ tab and GPS allowed · faded = no update for 3+ min`;
 }
 
 applyLang();
@@ -242,7 +295,7 @@ db.on('fspt/groups', g => { groups = g; first.groups = true; settle(); calc(); r
 db.on('fspt/prizes', v => { prizes = v || {}; calc(); });
 db.on('fspt/rooms', v => {
   rooms = v || {}; first.rooms = true;
-  for (const r of Object.values(rooms)) if (r?.code && !subsOn[r.code]) subsOn[r.code] = db.on(`games/${r.code}`, d => { data[r.code] = d; calc(); });
+  for (const r of Object.values(rooms)) if (r?.code && !subsOn[r.code]) { subsOn[r.code] = db.on(`games/${r.code}`, d => { data[r.code] = d; calc(); }); db.on(`locs/${r.code}`, v => { locs[r.code] = v || {}; if (tab === 'live' && sub === 'map') drawMap(); }); db.on(`geos/${r.code}`, v => { geos[r.code] = v; calc(); }); }
   if (myGroup && !rooms[myGroup]) { myGroup = null; localStorage.removeItem('fspt_group'); }
   settle(); calc(); if (tab === 'play') renderPlay();
 });
