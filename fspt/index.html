@@ -5,55 +5,114 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14532d">
 <meta name="robots" content="noindex">
-<title>FSPT Golf 2027 · กรอกคะแนนเฉลี่ย</title>
+<title>FSPT Golf 2027</title>
 <link rel="icon" href="../icon-192.png">
 <link rel="stylesheet" href="style.css">
+<style>
+header{position:relative}
+.lang{position:absolute;top:16px;right:14px;display:flex;background:#ffffff26;border-radius:999px;padding:3px}
+.lang button{border:0;background:none;color:#fff;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px}
+.lang button.on{background:#fff;color:var(--g)}
+</style>
 </head>
 <body>
 <header>
+  <div class="lang" id="lang"><button data-l="th">ไทย</button><button data-l="en">EN</button></div>
   <h1>⛳ FSPT Golf 2027</h1>
-  <p id="when"></p>
+  <p data-t="when"></p>
 </header>
 <main>
   <section class="card why">
-    <h2>ขอคะแนนเฉลี่ยไปทำอะไร</h2>
+    <h2 data-t="whyT"></h2>
     <ul>
-      <li><b>ใช้จัดก๊วนเท่านั้น</b> ให้แต่ละกลุ่ม (A, B, C, D) มีฝีมือเฉลี่ยรวมใกล้เคียงกันมากที่สุด และกระจายเพื่อนจาก SSK ไปอยู่ทุกกลุ่ม</li>
-      <li><b>เห็นแค่ผู้จัดงาน</b> คนอื่นที่เปิดลิงก์นี้ไม่เห็นคะแนนของคุณ และตอนประกาศก๊วนจะไม่แสดงคะแนนของใคร</li>
-      <li><b>ไม่ใช้คิดแต้มต่อหรือรางวัล</b> วันแข่งคิดแต้มต่อด้วย System 36 จากสกอร์ที่ตีจริงในวันนั้น ใส่ตามจริงจึงได้ก๊วนที่สูสีที่สุด</li>
-      <li><b>ลบทิ้งหลังงาน</b> ข้อมูลและหน้านี้ใช้ครั้งเดียว จะลบออกหลังจัดก๊วนเสร็จ</li>
+      <li data-t="why1"></li>
+      <li data-t="why2"></li>
+      <li data-t="why3"></li>
+      <li data-t="why4"></li>
     </ul>
   </section>
 
   <section class="card" id="formCard">
-    <h2 id="formTitle">กรอกข้อมูลของคุณ</h2>
-    <div id="closed" class="err" hidden>ปิดรับข้อมูลแล้ว ติดต่อผู้จัดงานถ้าต้องการแก้ไข</div>
-    <label for="name">ชื่อเล่น <small>(ชื่อที่เพื่อนๆ ในงานรู้จัก)</small></label>
-    <input id="name" type="text" maxlength="40" autocomplete="nickname" placeholder="เช่น Satang">
-    <label>สาขา</label>
+    <h2 id="formTitle"></h2>
+    <div id="closed" class="err" data-t="closed" hidden></div>
+    <label for="name" data-t="nameL"></label>
+    <input id="name" type="text" maxlength="40" autocomplete="nickname" placeholder="Satang">
+    <label data-t="branchL"></label>
     <div class="seg" id="branch">
       <button type="button" data-b="BP" class="bp">BP</button>
       <button type="button" data-b="SSK" class="ssk">SSK</button>
     </div>
-    <label for="avg">คะแนนเฉลี่ยล่าสุด <small>(สกอร์รวม 18 หลุม ไม่หักแต้มต่อ)</small></label>
-    <input id="avg" type="number" inputmode="numeric" min="60" max="160" step="1" placeholder="เช่น 98">
-    <p class="mut">เฉลี่ยจากประมาณ 5 รอบหลังสุด ถ้าไม่แน่ใจใส่ค่าประมาณได้</p>
+    <label for="avg" data-t="avgL"></label>
+    <input id="avg" type="number" inputmode="numeric" min="60" max="160" step="1" placeholder="98">
+    <p class="mut" data-t="avgHelp"></p>
     <div id="err" class="err"></div>
-    <button class="btn" id="save" disabled>ส่งข้อมูล</button>
+    <button class="btn" id="save" disabled></button>
     <div id="done" class="ok" hidden></div>
   </section>
 
   <section class="card" id="groupsCard" hidden>
-    <h2>ประกาศก๊วน</h2>
+    <h2 data-t="groupsT"></h2>
     <div id="groups"></div>
   </section>
-  <p class="mut" style="text-align:center">ข้อมูลอยู่ในระบบของแอป Golf Live · แก้ไขได้จากเครื่องเดิมจนกว่าจะปิดรับ</p>
+  <p class="mut" style="text-align:center" data-t="foot"></p>
 </main>
 <script type="module">
 import { EVENT, connect, esc } from './common.js';
 const $ = id => document.getElementById(id);
-$('when').textContent = `งานกอล์ฟประจำปี · ${EVENT.date} · ${EVENT.course}`;
-let branch = null, open = true;
+const T = {
+  th: {
+    when: `งานกอล์ฟประจำปี · ${EVENT.date} · ${EVENT.course}`,
+    whyT: 'ขอคะแนนเฉลี่ยไปทำอะไร',
+    why1: '<b>ใช้จัดก๊วนเท่านั้น</b> ให้แต่ละกลุ่ม (A, B, C, D) มีฝีมือเฉลี่ยรวมใกล้เคียงกันมากที่สุด และกระจายเพื่อนจาก SSK ไปอยู่ทุกกลุ่ม',
+    why2: '<b>เห็นแค่ผู้จัดงาน</b> คนอื่นที่เปิดลิงก์นี้ไม่เห็นคะแนนของคุณ และตอนประกาศก๊วนจะไม่แสดงคะแนนของใคร',
+    why3: '<b>ไม่ใช้คิดแต้มต่อหรือรางวัล</b> วันแข่งคิดแต้มต่อด้วย System 36 จากสกอร์ที่ตีจริงในวันนั้น ใส่ตามจริงจึงได้ก๊วนที่สูสีที่สุด',
+    why4: '<b>ลบทิ้งหลังงาน</b> ข้อมูลและหน้านี้ใช้ครั้งเดียว จะลบออกหลังจัดก๊วนเสร็จ',
+    formNew: 'กรอกข้อมูลของคุณ', formEdit: 'ข้อมูลของคุณ (แก้ไขได้)',
+    closed: 'ปิดรับข้อมูลแล้ว ติดต่อผู้จัดงานถ้าต้องการแก้ไข',
+    nameL: 'ชื่อเล่น <small>(ชื่อที่เพื่อนๆ ในงานรู้จัก)</small>', namePh: 'เช่น Satang',
+    branchL: 'สาขา',
+    avgL: 'คะแนนเฉลี่ยล่าสุด <small>(สกอร์รวม 18 หลุม ไม่หักแต้มต่อ)</small>', avgPh: 'เช่น 98',
+    avgHelp: 'เฉลี่ยจากประมาณ 5 รอบหลังสุด ถ้าไม่แน่ใจใส่ค่าประมาณได้',
+    send: 'ส่งข้อมูล', update: 'บันทึกการแก้ไข',
+    sent: v => `✅ ส่งแล้ว ขอบคุณครับ: ${v.name} · ${v.branch} · ${v.avg} (แก้ได้จากเครื่องนี้จนกว่าจะปิดรับ)`,
+    bad: 'กรอกชื่อ เลือกสาขา และใส่คะแนนเฉลี่ย 60–160', fail: 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง',
+    groupsT: 'ประกาศก๊วน', ppl: n => `${n} คน`,
+    foot: 'ข้อมูลอยู่ในระบบของแอป Golf Live · แก้ไขได้จากเครื่องเดิมจนกว่าจะปิดรับ',
+  },
+  en: {
+    when: `Annual golf day · Sat 30 January 2027 · ${EVENT.course}`,
+    whyT: 'Why we ask for your average score',
+    why1: '<b>Only to arrange the groups</b>, so that groups A, B, C and D have averages as close as possible, with SSK players spread across every group.',
+    why2: '<b>Only the organiser sees it.</b> Others who open this link cannot see your score, and the group announcement shows no scores.',
+    why3: '<b>Not used for handicaps or prizes.</b> On the day, handicaps are worked out with System 36 from the scores actually played. An honest number gives the fairest groups.',
+    why4: '<b>Deleted after the event.</b> This page and the data are for one use only and will be removed once the groups are set.',
+    formNew: 'Your details', formEdit: 'Your details (you can edit)',
+    closed: 'Sign-up is closed. Contact the organiser if you need a change.',
+    nameL: 'Nickname <small>(the name people at the event know you by)</small>', namePh: 'e.g. Satang',
+    branchL: 'Branch',
+    avgL: 'Recent average score <small>(18-hole gross, no handicap taken off)</small>', avgPh: 'e.g. 98',
+    avgHelp: 'Average of about your last 5 rounds. An estimate is fine if you are not sure.',
+    send: 'Submit', update: 'Save changes',
+    sent: v => `✅ Received, thank you: ${v.name} · ${v.branch} · ${v.avg} (you can edit it from this device until sign-up closes)`,
+    bad: 'Enter your name, choose a branch, and enter an average between 60 and 160.', fail: 'Could not send. Please try again.',
+    groupsT: 'Groups', ppl: n => `${n} players`,
+    foot: 'Stored in the Golf Live app · editable from the same device until sign-up closes',
+  },
+};
+let L = localStorage.getItem('fspt_lang') || (/^th/i.test(navigator.language) ? 'th' : 'en');
+let branch = null, open = true, mine = null, groups = null;
+const t = k => T[L][k];
+function applyLang() {
+  document.documentElement.lang = L;
+  document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = t(el.dataset.t));
+  [...$('lang').children].forEach(b => b.classList.toggle('on', b.dataset.l === L));
+  $('name').placeholder = t('namePh'); $('avg').placeholder = t('avgPh');
+  $('formTitle').textContent = t(mine ? 'formEdit' : 'formNew'); $('save').textContent = t(mine ? 'update' : 'send');
+  if (mine) { $('done').hidden = false; $('done').textContent = t('sent')(mine); }
+  if ($('err').textContent) $('err').textContent = t('bad');
+  renderGroups();
+}
+$('lang').onclick = e => { const b = e.target.closest('button'); if (!b) return; L = b.dataset.l; localStorage.setItem('fspt_lang', L); applyLang(); };
 const valid = () => {
   const n = $('name').value.trim(), a = Number($('avg').value);
   $('save').disabled = !open || !n || !branch || !$('avg').value;
@@ -64,36 +123,33 @@ $('branch').onclick = e => {
   branch = b.dataset.b; [...$('branch').children].forEach(x => x.classList.toggle('on', x === b)); valid();
 };
 $('name').oninput = $('avg').oninput = valid;
+function renderGroups() {
+  $('groupsCard').hidden = !groups; if (!groups) return;
+  $('groups').innerHTML = `<div class="grid">${groups.list.map(grp => `<div class="grp"><h3>Group ${esc(grp.name)} <small>${t('ppl')(grp.players.length)}</small></h3>${
+    grp.players.map((p, i) => `<div class="pl"><span class="crown">${i === 0 ? '👑' : '👤'}</span><span class="nm">${esc(p.name)}${i === 0 ? '<span class="cap">Captain</span>' : ''}</span><span class="tag ${esc(p.branch)}">${esc(p.branch)}</span></div>`).join('')}</div>`).join('')}</div>`;
+}
+applyLang();
 
 const { db, uid } = await connect();
 const me = `fspt/entries/${uid}`;
-const mine = await db.get(me).catch(() => null);
+mine = await db.get(me).catch(() => null);
 if (mine) {
   $('name').value = mine.name; $('avg').value = mine.avg; branch = mine.branch;
   [...$('branch').children].forEach(x => x.classList.toggle('on', x.dataset.b === branch));
-  $('formTitle').textContent = 'ข้อมูลของคุณ (แก้ไขได้)'; $('save').textContent = 'บันทึกการแก้ไข';
-  $('done').hidden = false; $('done').textContent = `✅ ส่งแล้ว: ${mine.name} · ${mine.branch} · ${mine.avg}`;
+  applyLang();
 }
 valid();
 db.on('fspt/open', v => {
   open = v !== false; $('closed').hidden = open;
   ['name', 'avg'].forEach(i => $(i).disabled = !open); [...$('branch').children].forEach(b => b.disabled = !open); valid();
 });
-db.on('fspt/groups', g => {
-  $('groupsCard').hidden = !g;
-  if (!g) return;
-  $('groups').innerHTML = `<div class="grid">${g.list.map(grp => `<div class="grp"><h3>Group ${esc(grp.name)} <small>${grp.players.length} คน</small></h3>${
-    grp.players.map((p, i) => `<div class="pl"><span class="crown">${i === 0 ? '👑' : '👤'}</span><span class="nm">${esc(p.name)}${i === 0 ? '<span class="cap">Captain</span>' : ''}</span><span class="tag ${esc(p.branch)}">${esc(p.branch)}</span></div>`).join('')}</div>`).join('')}</div>`;
-});
+db.on('fspt/groups', g => { groups = g; renderGroups(); });
 $('save').onclick = async () => {
-  if (!valid()) { $('err').textContent = 'กรอกชื่อ เลือกสาขา และใส่คะแนนเฉลี่ย 60–160'; return; }
+  if (!valid()) { $('err').textContent = t('bad'); return; }
   $('err').textContent = ''; $('save').disabled = true;
   const v = { name: $('name').value.trim(), branch, avg: Math.round(Number($('avg').value) * 10) / 10, t: Date.now() };
-  try {
-    await db.set(me, v);
-    $('done').hidden = false; $('done').textContent = `✅ ส่งแล้ว ขอบคุณครับ: ${v.name} · ${v.branch} · ${v.avg} (แก้ได้จากเครื่องนี้จนกว่าจะปิดรับ)`;
-    $('formTitle').textContent = 'ข้อมูลของคุณ (แก้ไขได้)'; $('save').textContent = 'บันทึกการแก้ไข';
-  } catch (e) { $('err').textContent = open ? 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง' : 'ปิดรับข้อมูลแล้ว'; }
+  try { await db.set(me, v); mine = v; applyLang(); }
+  catch (e) { $('err').textContent = open ? t('fail') : t('closed'); }
   valid();
 };
 </script>
