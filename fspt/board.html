@@ -33,7 +33,8 @@ td.rk{font-weight:800;width:34px}.me{background:#fff9e0}
 </main>
 <script type="module">
 import { EVENT, connect, esc } from './common.js';
-import { results, OUT } from './score.js';
+import { results, OUT, KINDS } from './score.js';
+const KS = { HIO: 'HIO', Albatross: 'Alb', Eagle: 'Eag', Birdie: 'Bir', Par: 'Par', Bogey: 'Bog', 'Double+': 'D+' };
 const $ = id => document.getElementById(id);
 $('when').textContent = `${EVENT.date} · ${EVENT.course} · อัปเดตสด`;
 const { db } = await connect();
@@ -64,22 +65,28 @@ function render() {
   $('view').innerHTML = ({ sum, ind, team, br, card })[tab]();
 }
 function sum() {
-  const fin = R.players.filter(p => p.done), all = R.players.length;
+  const fin = R.players.filter(p => p.done), all = R.players.length, over = all > 0 && fin.length === all;
   const w = (lab, v, sub = '') => `<div><small>${lab}</small><b>${v || '<span class="mut">รอผล</span>'}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
-  const p1 = fin.length === all && all ? R.players[0] : null;
-  const tDone = R.teams.every(t => t.done), bDone = R.branches.every(b => b.done);
   const pr = (kind, i) => { const x = prizes[kind]?.['h' + i]; return w(`${kind === 'np' ? '📍 Near Pin' : '💥 Long Drive'} · หลุม ${i + 1}`, x?.name && esc(x.name), x?.d ? esc(x.d) : ''); };
-  return `<section class="card"><h2>ผู้ชนะ <span class="pill">จบแล้ว ${fin.length}/${all} คน</span></h2><div class="pz">
-    ${w('🏅 Individual (System 36 Net ต่ำสุด)', p1 && `${esc(p1.name)} ${tag(p1.branch)}`, p1 ? `Net ${p1.net} · Gross ${p1.gross} · HDC ${p1.hdc}` : '')}
-    ${[0, 1, 2].map(i => { const t = tDone ? R.teams[i] : null; return w(`${medal(i)} ทีมอันดับ ${i + 1}`, t && `Group ${esc(t.name)}`, t ? `Net เฉลี่ย ${f2(t.net)}` : ''); }).join('')}
-    ${w('🏆 สาขาชนะ (Net เฉลี่ย)', bDone && R.branches[0] && `${tag(R.branches[0].name)}`, bDone && R.branches.length === 2 ? R.branches.map(b => `${b.name} ${f2(b.net)}`).join(' · ') : '')}
-    ${w('🐢 Booby (สกอร์จริงมากสุด)', fin.length === all && R.booby && `${esc(R.booby.name)} ${tag(R.booby.branch)}`, fin.length === all && R.booby ? `Gross ${R.booby.gross}` : '')}
+  const live = over ? '' : ' <span class="mut" style="font-size:13px;font-weight:400">(สด · ยังเปลี่ยนได้)</span>';
+  const top = R.players.filter(p => p.thru).slice(0, 5);
+  const B = R.branches;
+  return `<section class="card"><h2>${over ? '🏁 ผลการแข่งขัน' : '⛳ ระหว่างเล่น'} <span class="pill">จบแล้ว ${fin.length}/${all} คน</span></h2>
+    <h3 style="margin:14px 0 6px">🏅 รายบุคคล${live}</h3>
+    <table><tbody>${top.map((p, i) => `<tr><td class="rk">${medal(i) || i + 1}</td><td>${esc(p.name)} ${tag(p.branch)} <span class="mut">G.${esc(p.group)}</span></td><td class="mut">${over ? '' : `หลุม ${thru(p)}`}</td><td class="num">${over ? `Net <b>${p.net}</b>` : `<b>${sgn(p.netToPar)}</b>`}</td><td class="num mut">HDC ${p.hdc}</td></tr>`).join('') || '<tr><td class="mut">ยังไม่มีสกอร์</td></tr>'}</tbody></table>
+    <h3 style="margin:16px 0 6px">👥 รายทีม${live}</h3>
+    <table><tbody>${R.teams.map((t, i) => `<tr><td class="rk">${medal(i) || i + 1}</td><td>Group ${esc(t.name)}</td><td class="num">${over ? `Net เฉลี่ย <b>${f2(t.net)}</b>` : `<b>${sgn(t.netToPar)}</b>`}</td><td class="num mut">HDC ${f2(t.hdc)}</td></tr>`).join('')}</tbody></table>
+    <h3 style="margin:16px 0 6px">🏆 BP vs SSK${live}</h3>
+    <div class="vs">${B.map((b, i) => `<div class="${esc(b.name)}">${i === 0 && B.length === 2 ? (over ? '🏆 ' : '▲ ') : ''}${esc(b.name)} · ${b.n} คน<b>${over ? f2(b.net) : sgn(b.netToPar)}</b>${over ? 'Net เฉลี่ย' : 'Net เฉลี่ย เทียบพาร์'}</div>`).join('')}</div>
+    <p class="mut">ระหว่างเล่นเทียบ Net กับพาร์ของหลุมที่เล่นแล้ว (−2 = ดีกว่าพาร์ 2) จึงเทียบคนที่เล่นไม่เท่ากันได้</p></section>
+  <section class="card"><h2>รางวัลอื่น</h2><div class="pz">
+    ${w('🐢 Booby (สกอร์จริงมากสุด)', over && R.booby && `${esc(R.booby.name)} ${tag(R.booby.branch)}`, over && R.booby ? `Gross ${R.booby.gross}` : 'ประกาศเมื่อทุกคนจบ')}
     ${R.nearPin.map(i => pr('np', i)).join('')}${R.longDrive.map(i => pr('ld', i)).join('')}
-  </div><p class="mut">ผลแสดงเมื่อทุกคนจบ 18 หลุม · ดูอันดับระหว่างเล่นได้ที่แท็บรายบุคคล/รายทีม</p></section>`;
+  </div></section>`;
 }
 function ind() {
-  return `<section class="card"><h2>รายบุคคล · ${R.players.length} คน</h2><div style="overflow-x:auto"><table style="min-width:600px;font-size:14px"><thead><tr><th>#</th><th>ชื่อ</th><th>ทีม</th><th>หลุม</th><th class="num">Out</th><th class="num">In</th><th class="num">Gross</th><th class="num">HDC</th><th class="num">Net</th><th class="num">±Par</th></tr></thead><tbody>${
-    R.players.map(p => `<tr><td class="rk">${p.rank}</td><td>${esc(p.name)} ${tag(p.branch)}</td><td>${esc(p.group)}</td><td>${thru(p)}</td><td class="num">${p.out || '-'}</td><td class="num">${p.inn || '-'}</td><td class="num"><b>${p.gross || '-'}</b></td><td class="num">${p.thru ? p.hdc : '-'}</td><td class="num"><b>${p.thru ? p.net : '-'}</b></td><td class="num">${p.thru ? sgn(p.netToPar) : '-'}</td></tr>`).join('')
+  return `<section class="card"><h2>รายบุคคล · ${R.players.length} คน</h2><div style="overflow-x:auto"><table style="min-width:860px;font-size:14px"><thead><tr><th>#</th><th>ชื่อ</th><th>ทีม</th><th>หลุม</th><th class="num">Out</th><th class="num">In</th><th class="num">Gross</th>${KINDS.map(k => `<th class="num" title="${k[0]} = ${k[1]} แต้ม">${KS[k[0]]}</th>`).join('')}<th class="num">แต้ม</th><th class="num">HDC</th><th class="num">Net</th><th class="num">±Par</th></tr></thead><tbody>${
+    R.players.map(p => `<tr><td class="rk">${p.rank}</td><td>${esc(p.name)} ${tag(p.branch)}</td><td>${esc(p.group)}</td><td>${thru(p)}</td><td class="num">${p.out || '-'}</td><td class="num">${p.inn || '-'}</td><td class="num"><b>${p.gross || '-'}</b></td>${p.kinds.map(n => `<td class="num${n ? '' : ' mut'}">${n || '·'}</td>`).join('')}<td class="num">${p.pts}</td><td class="num">${p.thru ? p.hdc : '-'}</td><td class="num"><b>${p.thru ? p.net : '-'}</b></td><td class="num">${p.thru ? sgn(p.netToPar) : '-'}</td></tr>`).join('')
   }</tbody></table></div><p class="mut">เรียงตาม Net (System 36) เทียบพาร์ของหลุมที่เล่นแล้ว · เท่ากันตัดที่ HDC น้อยกว่า · หลุม 10–18 ทุกคนในทีมได้สกอร์ Scramble เท่ากัน</p></section>`;
 }
 function team() {
@@ -102,7 +109,7 @@ function rules() {
   return `<section class="card why"><h2>กติกา</h2><ul>
     <li><b>หลุม 1–9:</b> ตีของใครของมัน (Individual)</li>
     <li><b>หลุม 10–18:</b> Team Scramble ทุกคนตี เลือกลูกที่ดีที่สุด บนกรีนใครพัตต์ลงก่อนจบหลุม ทุกคนในทีมได้สกอร์เท่ากัน</li>
-    <li><b>System 36:</b> แต่ละหลุม พาร์หรือดีกว่า = 2 แต้ม, โบกี้ = 1, ดับเบิลขึ้นไป = 0 · HDC = 36 − แต้มรวม · Net = สกอร์รวม − HDC</li>
+    <li><b>System 36:</b> แต้มต่อหลุมจากสกอร์จริง<table style="max-width:360px;margin:6px 0"><tbody>${KINDS.map(([k, p]) => `<tr><td>${k === 'Double+' ? 'Double Bogey ขึ้นไป' : k === 'HIO' ? 'Hole in One' : k}</td><td class="num"><b>${p}</b> แต้ม</td></tr>`).join('')}</tbody></table>HDC = 36 − แต้มรวม 18 หลุม · Net = สกอร์รวม − HDC</li>
     <li><b>รายบุคคล:</b> Net ต่ำสุดชนะ เรียงรวมทุกคนทุกทีม · เท่ากันตัดที่ HDC น้อยกว่า</li>
     <li><b>รายทีม (อันดับ 1–3):</b> Net เฉลี่ยของสมาชิกในทีม</li>
     <li><b>BP vs SSK:</b> Net เฉลี่ยต่อคนของแต่ละสาขา</li>
