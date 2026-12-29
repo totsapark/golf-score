@@ -155,6 +155,7 @@ function show(name, user) {
 }
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.t, true); };
 $('subs').onclick = e => { const b = e.target.closest('button'); if (!b) return; sub = b.dataset.s; renderLive(); };
+$('warn').onclick = e => { if (e.target.id === 'peek') { peek = !peek; calc(); } };
 $('psubs').onclick = e => { const b = e.target.closest('button'); if (!b) return; psub = b.dataset.p; renderLive(); };
 $('lang').onclick = e => { const b = e.target.closest('button'); if (!b) return; L = b.dataset.l; localStorage.setItem('fspt_lang', L); applyLang(); if (tab === 'play') renderPlay(true); };
 
@@ -204,7 +205,7 @@ function renderPlay(force) {
       names.map(g => `<button class="gbtn" data-g="${esc(g)}"><b>Group ${esc(g)}</b><span>${esc(members(g))}</span></button>`).join('')}<p class="mut">${t('playRule')}</p>` : `<p class="mut">${t('noRooms')}</p>`}</section>`;
     return;
   }
-  if (shownRoom === code && !force) return;
+  if (shownRoom === code && !force) { const c = $('chg'); if (c) c.hidden = locked; return; }
   shownRoom = code;
   // The app is on the same site: start it in this page's language.
   try { const p = JSON.parse(localStorage.getItem('golf2_prefs') || '{}'); if (p.lang !== L) localStorage.setItem('golf2_prefs', JSON.stringify({ ...p, lang: L })); } catch (e) {}
@@ -214,7 +215,7 @@ function renderPlay(force) {
   const pin = rooms[myGroup]?.pin, dev = new URLSearchParams(location.search).has('mock') ? sessionStorage : localStorage;
   if (pin) try { dev.setItem('golf2_pin_' + code, JSON.stringify(pin)); } catch (e) {}
   const src = `../?g=${encodeURIComponent(code)}${new URLSearchParams(location.search).has('mock') ? '&mock=1' : ''}`;
-  $('v-play').innerHTML = `<div class="bar"><b>⛳ Group ${esc(myGroup)}</b><button id="chg">${t('change')}</button><button id="plang">${L === 'th' ? 'EN' : 'ไทย'}</button><a href="${src}" target="_blank">${t('full')}</a></div>
+  $('v-play').innerHTML = `<div class="bar"><b>⛳ Group ${esc(myGroup)}</b><button id="chg" ${locked ? 'hidden' : ''}>${t('change')}</button><button id="plang">${L === 'th' ? 'EN' : 'ไทย'}</button><a href="${src}" target="_blank">${t('full')}</a></div>
     <iframe id="room" src="${src}" allow="geolocation; screen-wake-lock; clipboard-write" title="Group ${esc(myGroup)}"></iframe>`;
 }
 $('v-play').onclick = e => {
@@ -225,18 +226,49 @@ $('v-play').onclick = e => {
 };
 
 // ---- live results ----
+// Suspense: everyone sees every group only up to hole CUT; after that only their own group, until the organiser
+// reveals the results (at dinner). The organiser's device can peek at the real standings.
+const CUT = () => +prizes.cut || 12;
+let blind = false, locked = false, peek = false, Rown = null;
+const isOrg = () => !!localStorage.getItem('fspt_key');
+function cutG(G, n) {
+  if (!G) return G;
+  const keep = o => Object.fromEntries(Object.entries(o || {}).map(([pid, hs]) => [pid, Object.fromEntries(Object.entries(hs || {}).filter(([h]) => +h.slice(1) < n))]));
+  return { ...G, scores: keep(G.scores), shots: keep(G.shots) };
+}
 function calc() {
   const list = Object.entries(rooms).filter(([, r]) => r?.code).sort((a, b) => a[0].localeCompare(b[0])).map(([name, r]) => ({ name, code: r.code, br: r.br || {}, G: data[r.code], geo: geos[r.code] }));
-  R = list.length ? results(list, groups) : null;
-  try { P = R ? perf(list, R) : null; } catch (e) { P = null; console.warn(e); }
+  const n = CUT();
+  blind = !prizes.reveal && !(isOrg() && peek);
+  locked = !prizes.reveal && list.some(r => Object.values(r.G?.scores || {}).some(hs => Object.keys(hs || {}).some(h => +h.slice(1) >= n)));
+  const use = blind ? list.map(r => ({ ...r, G: cutG(r.G, n) })) : list;
+  R = list.length ? results(use, groups) : null;
+  try { P = R ? perf(use, R) : null; } catch (e) { P = null; console.warn(e); }
+  const own = blind && myGroup && list.find(r => r.name === myGroup);
+  Rown = own ? results([own], groups) : null;
   if (tab === 'live') renderLive();
+  if (tab === 'play') renderPlay();
+}
+function banner() {
+  if (!R || prizes.reveal) return prizes.reveal && R ? `<div class="ok" style="margin:0 0 12px">${L === 'th' ? '🎉 ประกาศผลแล้ว · เห็นสกอร์ครบทุกหลุม' : '🎉 Results revealed · all holes shown'}</div>` : '';
+  const n = CUT(), org = isOrg() ? ` <button class="btn inline sec" id="peek" style="margin:6px 0 0">${peek ? (L === 'th' ? '🙈 กลับไปมุมมองผู้เล่น' : '🙈 Back to player view') : (L === 'th' ? '👁 ผู้จัด: ดูผลจริง' : '👁 Organiser: see real standings')}</button>` : '';
+  return `<div class="warn" style="background:#ede7f6;color:#4527a0">${peek ? (L === 'th' ? '👁 มุมมองผู้จัด: ผลจริงครบทุกหลุม (ผู้เล่นยังไม่เห็น)' : '👁 Organiser view: real standings, all holes (players cannot see this)')
+    : (L === 'th' ? `🙈 โหมดลุ้น: อันดับรวมของทุกก๊วนแสดงถึงหลุม ${n} · หลังจากนั้นเห็นเฉพาะก๊วนของตัวเอง · ประกาศผลที่ห้องอาหาร` : `🙈 Suspense mode: everyone's standings show up to hole ${n}; after that you see only your own group. Results are announced at dinner.`)}${org}</div>`;
+}
+function ownView() {
+  if (!Rown) return '';
+  const x = (th, en) => L === 'th' ? th : en, sg = v => !v ? 'E' : (v > 0 ? '+' : '') + v;
+  return `<section class="card" style="border:2px solid #b39ddb"><h2>👥 ${x('ก๊วนของคุณ', 'Your group')} · Group ${esc(myGroup)} <small class="mut">${x('สดครบทุกหลุม', 'live, all holes')}</small></h2>
+    <table><tbody>${Rown.players.map((p, i) => `<tr><td class="rk">${i + 1}</td><td>${esc(p.name)} <span class="tag ${esc(p.branch || '')}">${esc(p.branch || '')}</span></td><td class="mut">${x('หลุม', 'Thru')} ${p.done ? 'F' : p.thru}</td><td class="num">Gross <b>${p.gross || '-'}</b></td><td class="num">Net <b>${p.thru ? sg(p.netToPar) : '-'}</b></td></tr>`).join('')}</tbody></table></section>
+    ${liveView(Rown, {}, 'card', L)}`;
 }
 function renderLive() {
   $('subs').innerHTML = R ? SUBS.map(([k, th, en]) => `<button data-s="${k}" class="${k === sub ? 'on' : ''}">${L === 'th' ? th : en}</button>`).join('') : '';
-  $('warn').innerHTML = warnings(R);
+  $('warn').innerHTML = banner() + warnings(R);
   $('psubs').innerHTML = R && sub === 'perf' ? PERF.map(([k, th, en]) => `<button data-p="${k}" class="${k === psub ? 'on' : ''}">${L === 'th' ? th : en}</button>`).join('') : '';
   $('mapCard').hidden = !(R && sub === 'map');
-  $('liveBody').innerHTML = !R ? liveView(R, prizes, sub, L) : sub === 'map' ? '' : sub === 'perf' ? perfView(P, L, psub) : liveView(R, prizes, sub, L);
+  const pz = blind ? {} : prizes;
+  $('liveBody').innerHTML = !R ? liveView(R, pz, sub, L) : sub === 'map' ? '' : sub === 'perf' ? perfView(P, L, psub) : (sub === 'sum' ? ownView() : '') + liveView(R, pz, sub, L);
   if (R && sub === 'map') drawMap();
 }
 // ---- live map: everyone from every group on one map ----

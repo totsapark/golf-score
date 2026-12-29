@@ -60,6 +60,9 @@
       <div id="rooms"></div>
       <h3 style="margin:18px 0 6px">ผู้ชนะ Near Pin (Par 3) และ Long Drive (Par 5)</h3>
       <div id="prizes" class="mut">ใส่รหัสก๊วนก่อน</div>
+      <h3 style="margin:18px 0 6px">🙈 โหมดลุ้น</h3>
+      <p class="mut">ทุกคนเห็นอันดับของทุกก๊วนถึงหลุมที่ <input type="number" id="cut" min="1" max="18" style="width:64px;font-size:16px;padding:6px 8px"> หลังจากนั้นเห็นเฉพาะก๊วนของตัวเอง จนกว่าผู้จัดจะกดประกาศผล · เครื่องผู้จัดกด “👁 ผู้จัด: ดูผลจริง” ในหน้าอันดับสดได้</p>
+      <button class="btn inline" id="reveal"></button>
       <p style="margin-top:14px"><a id="boardLink" class="btn inline" target="_blank">🏆 เปิดหน้าอันดับรวม</a> <button class="btn inline sec" id="copyBoard">คัดลอกลิงก์อันดับรวม</button></p>
     </section>
 
@@ -175,7 +178,11 @@ db.on('fspt/rooms', v => {
   for (const [g, r] of Object.entries(rooms)) if (r?.code && !roomSubs[r.code]) roomSubs[r.code] = db.on(`games/${r.code}`, d => { roomData[r.code] = d; renderRooms(); renderPrizes(); });
   renderRooms(); renderPrizes();
 });
-db.on('fspt/prizes', v => { prizes = v || {}; renderPrizes(); });
+db.on('fspt/prizes', v => { prizes = v || {}; renderPrizes();
+  if (document.activeElement !== $('cut')) $('cut').value = prizes.cut || 12;
+  $('reveal').textContent = prizes.reveal ? '🙈 ซ่อนผลอีกครั้ง' : '🎉 ประกาศผล (เปิดสกอร์ครบทุกก๊วน)'; $('reveal').className = prizes.reveal ? 'btn inline sec' : 'btn inline'; });
+$('cut').onchange = () => { const n = Math.round(+$('cut').value); db.set('fspt/prizes/cut', n >= 1 && n <= 18 ? n : null); };
+$('reveal').onclick = () => { if (prizes.reveal || confirm('ประกาศผล? ทุกคนจะเห็นสกอร์ครบทุกหลุมของทุกก๊วนทันที')) db.set('fspt/prizes/reveal', prizes.reveal ? null : true); };
 function renderRooms() {
   const br = rosterBr();
   $('rooms').innerHTML = groupNames().map(g => {
