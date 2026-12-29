@@ -183,7 +183,10 @@ async function route() {
     UI.view = 'loading'; render();
     let meta = null, err = null; try { meta = await withTimeout(ST.get('games/' + CODE + '/meta'), 12000); } catch (e) { err = e; }
     if (!meta) { UI.view = err ? 'nonet' : 'notfound'; render(); return; }
-    if (!id) { UI.view = 'join'; UI.joinMeta = meta; UI.pinOk = false; render(); return; }
+    if (!id) { // PIN already on this device (e.g. put there by an event page on this site) → skip asking for it
+      const sp = jget(DEV, 'golf2_pin_' + CODE, null);
+      UI.view = 'join'; UI.joinMeta = meta; UI.pinOk = !!sp && (await sha(CODE + ':' + sp)) === meta.pinHash; render(); return;
+    }
     ME = id.pid; UI.editPid = ME; UI.view = 'game'; UI.tab = jget(DEV, 'golf2_tab', 'hole');
     UI.cur = jget(DEV, 'golf2_cur_' + CODE, 0); setActive(CODE);
   }

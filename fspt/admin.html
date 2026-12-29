@@ -55,7 +55,7 @@
 
     <section class="card">
       <h2>วันแข่ง (30 ม.ค.)</h2>
-      <p class="mut">แต่ละกลุ่มเปิดก๊วนในแอป Golf Live ตามปกติ (สนาม Lotus Valley, 18 หลุม) แล้วใส่รหัสก๊วนหรือวางลิงก์ก๊วนที่นี่ หน้าอันดับรวมจะดึงสกอร์สดจากทุกก๊วน
+      <p class="mut">สร้างก๊วนในแอป Golf Live ก๊วนละห้อง (สนาม Lotus Valley, 18 หลุม) แล้วใส่รหัสก๊วน (หรือวางลิงก์) กับ PIN ก๊วนที่นี่ ผู้เล่นจะจดสกอร์และดู GPS ผ่านลิงก์ผู้เล่นได้เลย (แท็บ ⛳) และหน้าอันดับจะดึงสกอร์สดจากทุกก๊วน
         · หลุม 1–9 ทุกคนจดสกอร์ตัวเอง · หลุม 10–18 (Scramble) จดสกอร์ทีม จะจดแค่ Captain คนเดียวหรือจดทุกคนก็ได้</p>
       <div id="rooms"></div>
       <h3 style="margin:18px 0 6px">ผู้ชนะ Near Pin (Par 3) และ Long Drive (Par 5)</h3>
@@ -163,7 +163,7 @@ $('csv').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fspt-golf-2027.csv'; a.click();
 };
 // ---- Event day: room codes, branches of room players, prize winners ----
-const boardUrl = new URL('board.html', location.href).href.split('#')[0];
+const boardUrl = new URL('./', location.href).href.split('#')[0] + '#live';
 $('boardLink').href = boardUrl;
 $('copyBoard').onclick = () => navigator.clipboard.writeText(boardUrl).then(() => toast('คัดลอกลิงก์แล้ว'));
 let rooms = {}, roomData = {}, roomSubs = {}, prizes = {};
@@ -184,6 +184,7 @@ function renderRooms() {
     const n = d ? Object.keys(d.holes || {}).length : 0;
     return `<div class="card" style="margin:10px 0;box-shadow:none;border:1px solid var(--line)"><div class="row"><b style="min-width:80px">Group ${esc(g)}</b>
       <input type="text" data-room="${esc(g)}" value="${esc(r.code || '')}" placeholder="รหัสก๊วน หรือวางลิงก์" style="flex:1;min-width:160px;font-size:16px;padding:8px 10px">
+      <input type="tel" inputmode="numeric" maxlength="4" data-pin="${esc(g)}" value="${esc(r.pin || '')}" placeholder="PIN" style="width:80px;font-size:16px;padding:8px 10px">
       <span class="mut">${!r.code ? '' : d === undefined ? 'กำลังโหลด…' : !d ? '❌ ไม่พบก๊วนนี้' : `✅ ${esc(d.meta?.course || '')} · ${ps.length} คน${n && n !== 18 ? ` · ⚠️ ${n} หลุม` : ''}`}</span></div>
       ${ps.map(([pid, p]) => { const auto = br[keyName(p.name)], cur = r.br?.[pid] || auto || '';
         return `<div class="row" style="margin-top:6px"><span style="flex:1">${esc(p.name)}</span><select data-br="${esc(g)}/${esc(pid)}">${['', 'BP', 'SSK'].map(b => `<option value="${b}" ${b === cur ? 'selected' : ''}>${b || '— สาขา? —'}</option>`).join('')}</select>${!cur ? ' <span class="err">ไม่รู้สาขา</span>' : ''}</div>`; }).join('')}</div>`;
@@ -193,7 +194,8 @@ $('rooms').onchange = e => {
   const t = e.target;
   if (t.dataset.room) {
     const v = t.value.trim(), m = v.match(/[?&]g=([A-Za-z0-9]+)/), code = (m ? m[1] : v).toUpperCase().replace(/[^A-Z0-9]/g, '');
-    db.set(`fspt/rooms/${t.dataset.room}`, code ? { code } : null);
+    db.set(code ? `fspt/rooms/${t.dataset.room}/code` : `fspt/rooms/${t.dataset.room}`, code || null);
+  } else if (t.dataset.pin) { const v = t.value.trim(); db.set(`fspt/rooms/${t.dataset.pin}/pin`, /^\d{4}$/.test(v) ? v : null);
   } else if (t.dataset.br) { const [g, pid] = t.dataset.br.split('/'); db.set(`fspt/rooms/${g}/br/${pid}`, t.value || null); }
 };
 function renderPrizes() {

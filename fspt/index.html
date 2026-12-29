@@ -9,10 +9,28 @@
 <link rel="icon" href="../icon-192.png">
 <link rel="stylesheet" href="style.css">
 <style>
-header{position:relative}
+header{position:relative;padding-bottom:18px}
 .lang{position:absolute;top:16px;right:14px;display:flex;background:#ffffff26;border-radius:999px;padding:3px}
 .lang button{border:0;background:none;color:#fff;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px}
 .lang button.on{background:#fff;color:var(--g)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 12px;box-shadow:0 1px 0 var(--line)}
+nav button{flex:none;border:0;border-radius:999px;padding:9px 14px;background:#fff;color:var(--mut);font-weight:700;font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+nav button.on{background:var(--g);color:#fff}
+main{margin-top:14px}
+.subs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px}.subs button{flex:none;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;background:#fff;color:var(--mut);font-weight:600;font-size:14px}
+.subs button.on{border-color:var(--g2);color:var(--g);background:var(--gl)}
+.pz{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pz>div{border:1px solid var(--line);border-radius:14px;padding:10px 12px}.pz small{color:var(--mut);display:block}.pz b{font-size:17px}
+td.rk{font-weight:800;width:34px}
+.sc{overflow-x:auto}.sc table{font-size:13px;min-width:720px}.sc td,.sc th{text-align:center;padding:5px 3px}.sc td:first-child,.sc th:first-child{text-align:left}
+.b{background:#ffebee}.bi{background:#e3f2fd}.e{background:#ffcdd2;font-weight:700}
+.warn{background:#fff4e5;color:#8a4b00;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.gbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;margin:8px 0;font-size:16px}
+.gbtn b{font-size:20px;color:#1f5f8b;min-width:84px}.gbtn span{color:var(--mut);font-size:14px}
+body.play header{display:none}body.play main{max-width:none;margin:0;padding:0}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);font-size:14px}
+.bar b{flex:1}.bar button,.bar a{border:0;background:var(--gl);color:var(--g);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;text-decoration:none}
+#room{display:block;width:100%;border:0;height:calc(100dvh - 104px);background:#eef3ee}
 </style>
 </head>
 <body>
@@ -21,52 +39,51 @@ header{position:relative}
   <h1>⛳ FSPT Golf 2027</h1>
   <p data-t="when"></p>
 </header>
-<main>
-  <section class="card why">
-    <h2 data-t="whyT"></h2>
-    <ul>
-      <li data-t="why1"></li>
-      <li data-t="why2"></li>
-      <li data-t="why3"></li>
-      <li data-t="why4"></li>
-    </ul>
-  </section>
-
-  <section class="card" id="formCard">
-    <h2 id="formTitle"></h2>
-    <div id="closed" class="err" data-t="closed" hidden></div>
-    <label for="name" data-t="nameL"></label>
-    <input id="name" type="text" maxlength="40" autocomplete="nickname" placeholder="Satang">
-    <label data-t="branchL"></label>
-    <div class="seg" id="branch">
-      <button type="button" data-b="BP" class="bp">BP</button>
-      <button type="button" data-b="SSK" class="ssk">SSK</button>
-    </div>
-    <label for="avg" data-t="avgL"></label>
-    <input id="avg" type="number" inputmode="numeric" min="60" max="160" step="1" placeholder="98">
-    <p class="mut" data-t="avgHelp"></p>
-    <div id="err" class="err"></div>
-    <button class="btn" id="save" disabled></button>
-    <div id="done" class="ok" hidden></div>
-  </section>
-
-  <section class="card" id="groupsCard" hidden>
-    <h2 data-t="groupsT"></h2>
-    <div id="groups"></div>
-  </section>
-  <p class="mut" style="text-align:center" data-t="foot"></p>
+<nav id="tabs"></nav>
+<main id="main">
+  <div id="v-signup" hidden>
+    <section class="card why">
+      <h2 data-t="whyT"></h2>
+      <ul><li data-t="why1"></li><li data-t="why2"></li><li data-t="why3"></li><li data-t="why4"></li></ul>
+    </section>
+    <section class="card" id="formCard">
+      <h2 id="formTitle"></h2>
+      <div id="closed" class="err" data-t="closed" hidden></div>
+      <label for="name" data-t="nameL"></label>
+      <input id="name" type="text" maxlength="40" autocomplete="nickname" placeholder="Satang">
+      <label data-t="branchL"></label>
+      <div class="seg" id="branch">
+        <button type="button" data-b="BP" class="bp">BP</button>
+        <button type="button" data-b="SSK" class="ssk">SSK</button>
+      </div>
+      <label for="avg" data-t="avgL"></label>
+      <input id="avg" type="number" inputmode="numeric" min="60" max="160" step="1" placeholder="98">
+      <p class="mut" data-t="avgHelp"></p>
+      <div id="err" class="err"></div>
+      <button class="btn" id="save" disabled></button>
+      <div id="done" class="ok" hidden></div>
+    </section>
+    <p class="mut" style="text-align:center" data-t="foot"></p>
+  </div>
+  <div id="v-groups" hidden></div>
+  <div id="v-play" hidden></div>
+  <div id="v-live" hidden><div class="subs" id="subs"></div><div id="warn"></div><div id="liveBody"></div></div>
+  <div id="v-rules" hidden></div>
 </main>
 <script type="module">
 import { EVENT, connect, esc } from './common.js';
+import { results } from './score.js';
+import { liveView, rulesView, warnings, SUBS } from './live.js';
 const $ = id => document.getElementById(id);
 const T = {
   th: {
+    tabs: { signup: '📝 ลงทะเบียน', groups: '👥 ก๊วน', play: '⛳ จดสกอร์ · GPS', live: '🏆 อันดับสด', rules: '📖 กติกา' },
     when: `งานกอล์ฟประจำปี · ${EVENT.date} · ${EVENT.course}`,
     whyT: 'ขอคะแนนเฉลี่ยไปทำอะไร',
     why1: '<b>ใช้จัดก๊วนเท่านั้น</b> ให้แต่ละกลุ่ม (A, B, C, D) มีฝีมือเฉลี่ยรวมใกล้เคียงกันมากที่สุด และกระจายเพื่อนจาก SSK ไปอยู่ทุกกลุ่ม',
     why2: '<b>เห็นแค่ผู้จัดงาน</b> คนอื่นที่เปิดลิงก์นี้ไม่เห็นคะแนนของคุณ และตอนประกาศก๊วนจะไม่แสดงคะแนนของใคร',
     why3: '<b>ไม่ใช้คิดแต้มต่อหรือรางวัล</b> วันแข่งคิดแต้มต่อด้วย System 36 จากสกอร์ที่ตีจริงในวันนั้น ใส่ตามจริงจึงได้ก๊วนที่สูสีที่สุด',
-    why4: '<b>ลบทิ้งหลังงาน</b> ข้อมูลและหน้านี้ใช้ครั้งเดียว จะลบออกหลังจัดก๊วนเสร็จ',
+    why4: '<b>ลบทิ้งหลังงาน</b> ข้อมูลและหน้านี้ใช้ครั้งเดียว จะลบออกหลังจบงาน',
     formNew: 'กรอกข้อมูลของคุณ', formEdit: 'ข้อมูลของคุณ (แก้ไขได้)',
     closed: 'ปิดรับข้อมูลแล้ว ติดต่อผู้จัดงานถ้าต้องการแก้ไข',
     nameL: 'ชื่อเล่น <small>(ชื่อที่เพื่อนๆ ในงานรู้จัก)</small>', namePh: 'เช่น Satang',
@@ -76,16 +93,20 @@ const T = {
     send: 'ส่งข้อมูล', update: 'บันทึกการแก้ไข',
     sent: v => `✅ ส่งแล้ว ขอบคุณครับ: ${v.name} · ${v.branch} · ${v.avg} (แก้ได้จากเครื่องนี้จนกว่าจะปิดรับ)`,
     bad: 'กรอกชื่อ เลือกสาขา และใส่คะแนนเฉลี่ย 60–160', fail: 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง',
-    groupsT: 'ประกาศก๊วน', ppl: n => `${n} คน`,
     foot: 'ข้อมูลอยู่ในระบบของแอป Golf Live · แก้ไขได้จากเครื่องเดิมจนกว่าจะปิดรับ',
+    groupsT: 'ประกาศก๊วน', noGroups: 'ผู้จัดยังไม่ได้ประกาศก๊วน', ppl: n => `${n} คน`,
+    playT: 'เลือกก๊วนของคุณ', playHelp: 'เปิดสกอร์การ์ดของก๊วนในหน้านี้ เลือกชื่อตัวเองแล้วจดสกอร์ ดูระยะและแผนที่ GPS ได้เลย · คนที่ไม่ได้ตีเลือก “ผู้ชม” เพื่อดูสด',
+    playRule: 'หลุม 1–9 จดสกอร์ของตัวเอง · หลุม 10–18 (Scramble) จดสกอร์ทีม จะจดแค่ Captain หรือทุกคนก็ได้',
+    noRooms: 'จะเปิดในวันแข่ง 30 ม.ค. เมื่อผู้จัดสร้างก๊วนครบ', change: 'เปลี่ยนก๊วน', full: 'เต็มจอ ↗',
   },
   en: {
+    tabs: { signup: '📝 Sign up', groups: '👥 Groups', play: '⛳ Score · GPS', live: '🏆 Live results', rules: '📖 Rules' },
     when: `Annual golf day · Sat 30 January 2027 · ${EVENT.course}`,
     whyT: 'Why we ask for your average score',
     why1: '<b>Only to arrange the groups</b>, so that groups A, B, C and D have averages as close as possible, with SSK players spread across every group.',
     why2: '<b>Only the organiser sees it.</b> Others who open this link cannot see your score, and the group announcement shows no scores.',
     why3: '<b>Not used for handicaps or prizes.</b> On the day, handicaps are worked out with System 36 from the scores actually played. An honest number gives the fairest groups.',
-    why4: '<b>Deleted after the event.</b> This page and the data are for one use only and will be removed once the groups are set.',
+    why4: '<b>Deleted after the event.</b> This page and the data are for one use only and will be removed after the event.',
     formNew: 'Your details', formEdit: 'Your details (you can edit)',
     closed: 'Sign-up is closed. Contact the organiser if you need a change.',
     nameL: 'Nickname <small>(the name people at the event know you by)</small>', namePh: 'e.g. Satang',
@@ -95,24 +116,47 @@ const T = {
     send: 'Submit', update: 'Save changes',
     sent: v => `✅ Received, thank you: ${v.name} · ${v.branch} · ${v.avg} (you can edit it from this device until sign-up closes)`,
     bad: 'Enter your name, choose a branch, and enter an average between 60 and 160.', fail: 'Could not send. Please try again.',
-    groupsT: 'Groups', ppl: n => `${n} players`,
     foot: 'Stored in the Golf Live app · editable from the same device until sign-up closes',
+    groupsT: 'Groups', noGroups: 'The organiser has not announced the groups yet.', ppl: n => `${n} players`,
+    playT: 'Choose your group', playHelp: 'Opens your group\'s scorecard on this page: pick your name, then enter scores and see distances and the GPS map. Not playing? Choose “spectator” to follow live.',
+    playRule: 'Holes 1–9: enter your own score · holes 10–18 (scramble): enter the team score, by the captain alone or by everyone',
+    noRooms: 'Opens on the day (30 Jan) once the organiser has set up the groups.', change: 'Change group', full: 'Full screen ↗',
   },
 };
 let L = localStorage.getItem('fspt_lang') || (/^th/i.test(navigator.language) ? 'th' : 'en');
-let branch = null, open = true, mine = null, groups = null;
 const t = k => T[L][k];
+let tab = null, sub = 'sum', branch = null, open = true, mine = null, groups = null, rooms = {}, data = {}, subsOn = {}, prizes = {}, R = null;
+let myGroup = localStorage.getItem('fspt_group');
+
+// ---- tabs ----
+const TABS = ['signup', 'groups', 'play', 'live', 'rules'];
+function pickDefault() { return Object.keys(rooms).length ? 'live' : groups ? 'groups' : 'signup'; }
+function show(name, user) {
+  tab = name; if (user) sessionStorage.setItem('fspt_tab', name);
+  TABS.forEach(n => $('v-' + n).hidden = n !== name);
+  [...$('tabs').children].forEach(b => b.classList.toggle('on', b.dataset.t === name));
+  document.body.classList.toggle('play', name === 'play' && !!roomOf(myGroup));
+  $('main').className = name === 'live' || name === 'groups' ? 'wide' : '';
+  render();
+}
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.t, true); };
+$('subs').onclick = e => { const b = e.target.closest('button'); if (!b) return; sub = b.dataset.s; renderLive(); };
+$('lang').onclick = e => { const b = e.target.closest('button'); if (!b) return; L = b.dataset.l; localStorage.setItem('fspt_lang', L); applyLang(); if (tab === 'play') renderPlay(true); };
+
 function applyLang() {
   document.documentElement.lang = L;
   document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = t(el.dataset.t));
   [...$('lang').children].forEach(b => b.classList.toggle('on', b.dataset.l === L));
+  $('tabs').innerHTML = TABS.map(n => `<button data-t="${n}" class="${n === tab ? 'on' : ''}">${t('tabs')[n]}</button>`).join('');
   $('name').placeholder = t('namePh'); $('avg').placeholder = t('avgPh');
   $('formTitle').textContent = t(mine ? 'formEdit' : 'formNew'); $('save').textContent = t(mine ? 'update' : 'send');
   if (mine) { $('done').hidden = false; $('done').textContent = t('sent')(mine); }
   if ($('err').textContent) $('err').textContent = t('bad');
-  renderGroups();
+  render();
 }
-$('lang').onclick = e => { const b = e.target.closest('button'); if (!b) return; L = b.dataset.l; localStorage.setItem('fspt_lang', L); applyLang(); };
+function render() { if (tab === 'groups') renderGroups(); if (tab === 'play') renderPlay(); if (tab === 'live') renderLive(); if (tab === 'rules') $('v-rules').innerHTML = rulesView(L); }
+
+// ---- sign-up ----
 const valid = () => {
   const n = $('name').value.trim(), a = Number($('avg').value);
   $('save').disabled = !open || !n || !branch || !$('avg').value;
@@ -123,12 +167,61 @@ $('branch').onclick = e => {
   branch = b.dataset.b; [...$('branch').children].forEach(x => x.classList.toggle('on', x === b)); valid();
 };
 $('name').oninput = $('avg').oninput = valid;
+
+// ---- groups ----
 function renderGroups() {
-  $('groupsCard').hidden = !groups; if (!groups) return;
-  $('groups').innerHTML = `<div class="grid">${groups.list.map(grp => `<div class="grp"><h3>Group ${esc(grp.name)} <small>${t('ppl')(grp.players.length)}</small></h3>${
-    grp.players.map((p, i) => `<div class="pl"><span class="crown">${i === 0 ? '👑' : '👤'}</span><span class="nm">${esc(p.name)}${i === 0 ? '<span class="cap">Captain</span>' : ''}</span><span class="tag ${esc(p.branch)}">${esc(p.branch)}</span></div>`).join('')}</div>`).join('')}</div>`;
+  $('v-groups').innerHTML = !groups ? `<section class="card"><p class="mut">${t('noGroups')}</p></section>` :
+    `<section class="card"><h2>${t('groupsT')}</h2><div class="grid">${groups.list.map(grp => `<div class="grp"><h3>Group ${esc(grp.name)} <small>${t('ppl')(grp.players.length)}</small></h3>${
+      grp.players.map((p, i) => `<div class="pl"><span class="crown">${i === 0 ? '👑' : '👤'}</span><span class="nm">${esc(p.name)}${i === 0 ? '<span class="cap">Captain</span>' : ''}</span><span class="tag ${esc(p.branch)}">${esc(p.branch)}</span></div>`).join('')}</div>`).join('')}</div></section>`;
 }
+
+// ---- play: the group's Golf Live room, inside this page ----
+const roomOf = g => g && rooms[g]?.code;
+let shownRoom = null;
+function renderPlay(force) {
+  const code = roomOf(myGroup);
+  document.body.classList.toggle('play', tab === 'play' && !!code);
+  if (!code) {
+    shownRoom = null;
+    const names = Object.keys(rooms).sort();
+    const members = g => (groups?.list?.find(x => x.name === g)?.players || []).map(p => p.name).join(', ');
+    $('v-play').innerHTML = `<section class="card"><h2>${t('playT')}</h2>${names.length ? `<p class="mut">${t('playHelp')}</p>${
+      names.map(g => `<button class="gbtn" data-g="${esc(g)}"><b>Group ${esc(g)}</b><span>${esc(members(g))}</span></button>`).join('')}<p class="mut">${t('playRule')}</p>` : `<p class="mut">${t('noRooms')}</p>`}</section>`;
+    return;
+  }
+  if (shownRoom === code && !force) return;
+  shownRoom = code;
+  // The app is on the same site: start it in this page's language.
+  try { const p = JSON.parse(localStorage.getItem('golf2_prefs') || '{}'); if (p.lang !== L) localStorage.setItem('golf2_prefs', JSON.stringify({ ...p, lang: L })); } catch (e) {}
+  // The room's PIN from the organiser, so players go straight to picking their name (app.js reads golf2_pin_<code>).
+  const pin = rooms[myGroup]?.pin, dev = new URLSearchParams(location.search).has('mock') ? sessionStorage : localStorage;
+  if (pin) try { dev.setItem('golf2_pin_' + code, JSON.stringify(pin)); } catch (e) {}
+  const src = `../?g=${encodeURIComponent(code)}${new URLSearchParams(location.search).has('mock') ? '&mock=1' : ''}`;
+  $('v-play').innerHTML = `<div class="bar"><b>⛳ Group ${esc(myGroup)}</b><button id="chg">${t('change')}</button><button id="plang">${L === 'th' ? 'EN' : 'ไทย'}</button><a href="${src}" target="_blank">${t('full')}</a></div>
+    <iframe id="room" src="${src}" allow="geolocation; screen-wake-lock; clipboard-write" title="Group ${esc(myGroup)}"></iframe>`;
+}
+$('v-play').onclick = e => {
+  const g = e.target.closest('[data-g]')?.dataset.g;
+  if (g) { myGroup = g; localStorage.setItem('fspt_group', g); renderPlay(); return; }
+  if (e.target.id === 'plang') { L = L === 'th' ? 'en' : 'th'; localStorage.setItem('fspt_lang', L); applyLang(); renderPlay(true); return; }
+  if (e.target.id === 'chg') { myGroup = null; localStorage.removeItem('fspt_group'); renderPlay(); }
+};
+
+// ---- live results ----
+function calc() {
+  const list = Object.entries(rooms).filter(([, r]) => r?.code).sort((a, b) => a[0].localeCompare(b[0])).map(([name, r]) => ({ name, code: r.code, br: r.br || {}, G: data[r.code] }));
+  R = list.length ? results(list, groups) : null; if (tab === 'live') renderLive();
+}
+function renderLive() {
+  $('subs').innerHTML = R ? SUBS.map(([k, th, en]) => `<button data-s="${k}" class="${k === sub ? 'on' : ''}">${L === 'th' ? th : en}</button>`).join('') : '';
+  $('warn').innerHTML = warnings(R);
+  $('liveBody').innerHTML = liveView(R, prizes, sub, L);
+}
+
 applyLang();
+const hashTab = TABS.find(n => location.hash === '#' + n);
+if (hashTab) sessionStorage.setItem('fspt_tab', hashTab);
+show(hashTab || sessionStorage.getItem('fspt_tab') || 'signup');
 
 const { db, uid } = await connect();
 const me = `fspt/entries/${uid}`;
@@ -139,11 +232,20 @@ if (mine) {
   applyLang();
 }
 valid();
+let first = { groups: false, rooms: false };
+const settle = () => { if (first.groups && first.rooms && !sessionStorage.getItem('fspt_tab')) show(pickDefault()); };
 db.on('fspt/open', v => {
   open = v !== false; $('closed').hidden = open;
   ['name', 'avg'].forEach(i => $(i).disabled = !open); [...$('branch').children].forEach(b => b.disabled = !open); valid();
 });
-db.on('fspt/groups', g => { groups = g; renderGroups(); });
+db.on('fspt/groups', g => { groups = g; first.groups = true; settle(); calc(); render(); });
+db.on('fspt/prizes', v => { prizes = v || {}; calc(); });
+db.on('fspt/rooms', v => {
+  rooms = v || {}; first.rooms = true;
+  for (const r of Object.values(rooms)) if (r?.code && !subsOn[r.code]) subsOn[r.code] = db.on(`games/${r.code}`, d => { data[r.code] = d; calc(); });
+  if (myGroup && !rooms[myGroup]) { myGroup = null; localStorage.removeItem('fspt_group'); }
+  settle(); calc(); if (tab === 'play') renderPlay();
+});
 $('save').onclick = async () => {
   if (!valid()) { $('err').textContent = t('bad'); return; }
   $('err').textContent = ''; $('save').disabled = true;
