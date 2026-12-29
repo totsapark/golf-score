@@ -1,14 +1,14 @@
 // FSPT Golf 2027 results from the groups' ordinary Golf Live rooms.
 // Format: holes 1-9 individual stroke play; holes 10-18 team scramble, where every member of a group gets the team's score.
-// Ranking: System 36 net on those actual scores, with extra points under par (hole in one 6, albatross 5, eagle 4,
-// birdie 3, par 2, bogey 1, worse 0); HDC = 36 - points, never below 0; net = gross - HDC. Ties: lower HDC ranks higher. Groups and branches rank by their members' average net.
+// Ranking: System 36 net on those actual scores, with extra points under par (albatross 5, eagle 4, birdie 3,
+// par 2, bogey 1, worse 0; a hole in one counts by its score, so on a par 3 it is an eagle); HDC = 36 - points, never below 0; net = gross - HDC. Ties: lower HDC ranks higher. Groups and branches rank by their members' average net.
 import * as K from '../golf.js';
 
 export const OUT = 9; // hole index where the scramble starts (hole 10)
 // Score types from best to worst, with their points.
-export const KINDS = [['HIO', 6], ['Albatross', 5], ['Eagle', 4], ['Birdie', 3], ['Par', 2], ['Bogey', 1], ['Double+', 0]];
+export const KINDS = [['HIO', null], ['Albatross', 5], ['Eagle', 4], ['Birdie', 3], ['Par', 2], ['Bogey', 1], ['Double+', 0]];
 export const kind = (s, par) => s === 1 ? 0 : Math.min(6, Math.max(1, s - par + 4));
-export const pts = (s, par) => KINDS[kind(s, par)][1];
+export const pts = (s, par) => Math.max(0, Math.min(5, 2 + par - s));
 
 // Team score on a scramble hole: the value most members entered (one entry is enough, so the captain can enter it alone);
 // on a tie between different values, the lower one. `conflict` lists holes where members entered different numbers.
